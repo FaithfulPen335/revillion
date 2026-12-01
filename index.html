@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14163a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Revillion · GCSE revision</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap">
+<style>
+:root{--bg:#14163a;--card:#121436cc;--text:#fff;--mute:#e4e6ff;--acc:#ffd166;--bad:#ffb3bd}
+*{box-sizing:border-box}
+body{margin:0;background:#14163a;color:var(--text);font:17px/1.45 ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:560px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+h1{margin:0;font-size:2.4rem}h2{font-size:1.45rem}
+.mute{color:var(--mute)}
+.card{background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:20px;padding:16px;margin:14px 0}
+button,input,select{font:inherit;border-radius:999px;border:0;padding:14px 18px;width:100%}
+button{background:var(--acc);color:#2a1c00;font-weight:800;cursor:pointer;margin-top:10px}
+button.alt{background:#121436d9;color:#fff}
+input,select{background:#fff;color:#111;margin-top:8px}
+.bar{height:8px;background:#ffffff24;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc)}
+.row{display:flex;justify-content:space-between;gap:10px}
+.pts{font-size:3rem;font-weight:800;color:var(--acc)}
+.chip{display:inline-block;background:#121436e0;border-radius:20px;padding:5px 11px;margin:3px;font-size:.9rem}
+.chip.top{border:2px solid var(--acc)}
+#scene{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none;--a:0}
+#px{display:block;image-rendering:pixelated}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+#app>h2{background:var(--card);border-radius:20px;padding:16px;margin:12px 0 4px}
+#app>label{background:var(--card);border-radius:24px;padding:12px}
+@keyframes hover{50%{transform:translateY(-10px)}}
+@keyframes burn{to{transform:scale(.82,1.18)}}
+@keyframes twinkle{to{filter:brightness(.65)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+#app{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+#app>*{animation:rise .4s steps(4) backwards}
+#app>*{flex-shrink:0}
+#app>.gap{flex:1 0 200px;animation:none}
+h1,#app>.mute,#app>.row{text-shadow:0 2px 8px #000a}
+#msg{color:var(--bad);min-height:1.5em;margin:8px 0 0}
+@media(prefers-reduced-motion:reduce){#scene *,#app>*{transition:none!important;animation:none!important}}
+body,button,input,select{font-family:"Pixelify Sans",ui-monospace,monospace}
+.card,#app>h2,#app>label,#app>p.mute,.chip,button,input,select{border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.card,#app>h2,#app>label,button,input,select{border:3px solid #1d1b38;box-shadow:4px 4px 0 #1d1b38}
+:root{--card:#2b2a5cee}
+button.alt{background:#2b2a5c}
+button:active{translate:4px 4px;box-shadow:none}
+.chip{border:2px solid #1d1b38}.chip.top{border-color:var(--acc)}
+.bar,.bar i{border-radius:0}.bar{height:12px;border:2px solid #1d1b38}
+.bar i{background:repeating-linear-gradient(90deg,var(--acc) 0 8px,#b9862a 8px 10px)}
+h1{font-size:3.2rem;text-shadow:4px 4px 0 #1d1b38}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#app>p.mute,#app>.row{background:var(--card);padding:6px 10px}
+#app>.bar{flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true"><canvas id="px"></canvas></div>
+<main id="app"></main>
+<script>
+// ---------- Pixel-art scene: everything is drawn on one small canvas, then scaled up ----------
+const cv=document.getElementById("px"), cx=cv.getContext("2d"), still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let W,H,target=0,cur=0,rocketY,boostUntil=0;
+function fit(){const k=Math.max(3,Math.round(Math.min(innerWidth,innerHeight)/130));W=cv.width=Math.ceil(innerWidth/k);H=cv.height=Math.ceil(innerHeight/k);cv.style.width=W*k+"px";cv.style.height=H*k+"px";}
+addEventListener("resize",fit); fit();
+function fly(a){target=a;}
+const R=(c,x,y,w,h)=>{cx.fillStyle=c;cx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+const sprite=(rows,pal,x,y)=>rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(pal[ch])R(pal[ch],Math.round(x)+i,Math.round(y)+j,1,1);}));
+const rand=n=>{const v=Math.sin(n*91.7)*43758.5453;return v-Math.floor(v);};
+const ROCKET=[
+"........kk........",".......krrk.......","......krrrrk......",".....krrrrrrk.....",".....kwwwwwsk.....","....kwwwwwwwsk....",
+"....kwwkkkkwsk....","....kwkbbcbkwk....","....kwkbbbbksk....","....kwkbbbbksk....","....kwwkkkkwsk....","....kwwwwwwwsk....",
+"....kwwwwwwwsk....","...kkwwwwwwwskk...","..krkwwwrrwwskrk..",".krrkwwwrrwwskrrk.",".krrkwwwrrwwskrrk.",".krkkkkkkkkkkkkrk.",".kk...kggggk...kk."];
+const RP={k:"#1d1b38",r:"#ef476f",w:"#f8f9ff",s:"#c3c8e6",b:"#35b8ff",c:"#d6f6ff",g:"#8a8fb5"};
+const CLOUD=["........wwwwww..........","......wwwwwwwwww........","...wwwwwwwwwwwwwwwww....",".wwwwwwwwwwwwwwwwwwwwww.","wwwwwwwwwwwwwwwwwwwwwwww",".ssssssssssssssssssssss.","....ssssssssssssss......"];
+const BIRD=[["k.....k",".kk.kk.","...k..."],[".......","kkk.kkk","...k..."]];
+const SAT=["bbbb..gg..bbbb","bcbbkkggkkbcbb","bbbb..gg..bbbb","......kk......"];
+const UFO=[".....cccc.....","....cccccc....","..gggggggggg..","gyggyggyggyggg","..kkkkkkkkkk.."];
+const SKY=[[0,"#58b7ff","#c8f0ff"],[.2,"#3478d6","#9ad4ff"],[.35,"#3b2f7f","#ff9e7a"],[.5,"#101247","#4b3a8c"],[.7,"#060824","#17164a"],[1,"#02020c","#2a0f45"]];
+const hex=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+const mix=(a,b,t)=>`rgb(${hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t))})`;
+function skyAt(a){let i=0;while(i<SKY.length-2&&a>SKY[i+1][0])i++;const A=SKY[i],B=SKY[i+1],t=Math.max(0,Math.min(1,(a-A[0])/(B[0]-A[0])));return[mix(A[1],B[1],t),mix(A[2],B[2],t)];}
+function blend(p,q,t){const n=s=>s.match(/\d+/g).map(Number),x=n(p),y=n(q);return`rgb(${x.map((v,i)=>Math.round(v+(y[i]-v)*t))})`;}
+function disc(x,y,r,c){for(let j=-r;j<=r;j++){const w=Math.floor(Math.sqrt(r*r-j*j+r*.8));R(c,x-w,y+j,w*2+1,1);}}
+function draw(ms){
+  const t=still?0:ms/1000; cur=still?target:cur+(target-cur)*.04;
+  const [top,low]=skyAt(cur), bands=14;
+  for(let i=0;i<bands;i++)R(blend(top,low,i/(bands-1)),0,i*H/bands,W,H/bands+1);
+  // screen y of something that lives at altitude h
+  const at=(h,base)=>base*H+(cur-h)*H*2.6;
+  // stars
+  if(cur>.28)for(let i=0;i<90;i++){if(rand(i)>(cur-.28)*2.5||(!still&&Math.sin(t*2+i)>.9))continue;R(i%9?"#fff":"#ffd166",rand(i+1)*W,(rand(i+2)*H+cur*60)%H,i%17?1:2,i%17?1:2);}
+  // aurora
+  let y=at(.5,.4); if(y>-60&&y<H+20)for(let x=0;x<W;x+=2){const o=Math.sin(x/14+t)*8;R("#4dffb455",x,y+o,2,14+Math.sin(x/5)*6);R("#a77bff44",x,y+o+14,2,10);}
+  // moon
+  y=at(.66,.3); if(y>-40&&y<H+40){const x=W*.18;disc(x,y,15,"#d9dbe8");disc(x-5,y-4,3,"#aeb1c9");disc(x+6,y+3,4,"#aeb1c9");disc(x-3,y+8,2,"#aeb1c9");}
+  // ringed planet
+  y=at(.84,.28); if(y>-50&&y<H+50){const x=W*.82;disc(x,y,18,"#e0707f");disc(x-4,y-4,11,"#f59a7d");disc(x-7,y-7,5,"#ffd6a0");for(let i=-30;i<=30;i++){const d=Math.round(Math.sqrt(900-i*i)/5);R("#ffe4b8",x+i,y+d-i/6,1,2);}}
+  // galaxy
+  y=at(1.02,.3); if(y>-60)for(let i=0;i<260;i++){const d=rand(i)*32,an=d/7+(i%2)*Math.PI+rand(i+5)*.8+t*.15;R(["#fff","#c59bff","#6fd8ff"][i%3],W*.3+Math.cos(an)*d,y+Math.sin(an)*d*.5,1,1);}
+  // satellite and flying saucer
+  y=at(.58,.55); if(y>-10&&y<H)sprite(SAT,{b:"#3f7fd8",c:"#a9d4ff",g:"#d5d8ea",k:"#555a80"},(t*7)%(W+30)-15,y);
+  y=at(.92,.6); if(y>-10&&y<H)sprite(UFO,{c:"#8df6ff",g:"#9aa0c8",y:"#ffe066",k:"#4b4f78"},W-((t*11)%(W+30)),y+Math.sin(t*3)*3);
+  // birds
+  y=at(.08,.35); if(y<H)for(let i=0;i<3;i++)sprite(BIRD[Math.floor(t*4+i)%2],{k:"#23305a"},(t*9+i*17)%(W+20)-10,y+i*6);
+  // clouds
+  [[.05,.2,.08],[.1,.55,.7],[.17,.4,.35],[.24,.7,.05],[.27,.25,.65],[.32,.5,.3]].forEach(([h,b,px],i)=>{const cy=at(h,b);if(cy>-10&&cy<H)sprite(CLOUD,{w:i>3?"#ffd9d0":"#fff",s:i>3?"#e8a6b8":"#c4e4fa"},((px*W+t*(1+i%3))%(W+30))-24,cy);});
+  // mountains, city and ground
+  const g=H-12+cur*H*2.6;
+  if(g-70<H){
+    for(let x=0;x<W;x+=2){const m=22+Math.abs((x%58)-29)*1.1;R("#6f8fd0",x,g-70+m,2,70-m);if(m<30)R("#f4f8ff",x,g-70+m,2,30-m);}
+    for(let i=0,x=0;x<W;i++){const bw=9+Math.floor(rand(i)*8),bh=12+Math.floor(rand(i+3)*28);R(i%2?"#3d4a86":"#4b5a9e",x,g-bh,bw,bh);for(let j=3;j<bh-3;j+=4)for(let k=2;k<bw-2;k+=3)if(rand(i*50+j*7+k)>.45)R("#ffe58a",x+k,g-bh+j,1,2);x+=bw+1;}
+    R("#4cbb5b",0,g,W,3);R("#2f8449",0,g+3,W,H);for(let x=0;x<W;x+=5)R("#7edb78",x+rand(x)*4,g+4+rand(x+1)*6,2,1);
+  }
+  // rocket
+  const c=document.getElementById("scene").classList, goal=H*(c.contains("home")?.47:c.contains("reveal")?.33:.65);
+  rocketY=rocketY===undefined||still?goal:rocketY+(goal-rocketY)*.08;
+  const rx=Math.floor(W/2)-9, ry=rocketY+(still?0:Math.round(Math.sin(t*3)*2)), boost=ms<boostUntil;
+  const len=(boost?16:7)+(still?0:Math.floor(t*14)%2*3);
+  R("#ff7a45",rx+6,ry+19,6,len*.7);R("#ff7a45",rx+8,ry+19,2,len);R("#ffe27a",rx+7,ry+19,4,len*.45);
+  if(boost&&!still)for(let i=0;i<14;i++)R(i%2?"#fff":"#ffd166",rx+2+rand(i)*14,ry+22+(t*60+i*7)%40,1,2);
+  sprite(ROCKET,RP,rx,ry);
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+
+// Question format: [topic, prompt, answers]
+// answers: "Name/alias/alias=points" separated by ;
+const Q = [
+["1.1","Name a component inside the CPU","ALU/arithmetic logic unit/arithmetic and logic unit/arithmetic logic=40;Control unit/CU/control=40;Buses/bus/address bus/data bus/control bus=100;Cache/cache memory=40;Program counter/PC=60;Accumulator/ACC=60;Register/registers=40;MAR/memory address register=80;MDR/memory data register=80"],
+["1.1","Name a register used in Von Neumann architecture","Program counter/PC/programme counter=40;Accumulator/ACC=60;MAR/memory address register=60;MDR/memory data register=80"],
+["1.1","Name something that affects CPU performance","Clock speed/clock rate/clock/cpu speed/processor speed/ghz=20;Number of cores/cores/core count/number of processors/multiple cores/core=40;Cache size/cache/amount of cache=80"],
+["1.1","Name a device that contains an embedded system","Washing machine/washer=20;Microwave/microwave oven=20;Dishwasher=60;Smart watch/fitness tracker=60;Car/engine management system=40;Traffic light/traffic lights=60;Thermostat/central heating=60;Digital camera=80;Pacemaker=80;Fridge/refrigerator/smart fridge/freezer=60;Sat nav/satnav/gps=80;Vending machine=80;Alarm clock=80;Smart TV/tv/television=60"],
+["1.2","Name a type of primary storage","RAM/random access memory=20;ROM/read only memory=40;Cache=60;Register/registers=80"],
+["1.2","Name a type of secondary storage technology","Solid state/ssd/solid state drive/flash/ssds/solid state storage=40;Magnetic/hard disk/hdd/hard disk drive/hard drive=40;Optical/cd/dvd/blu ray/optical disc/optical disk/compact disc=60;Magnetic tape/tape=100;SD card/memory card=80;USB stick/usb/memory stick/flash drive/pen drive=60"],
+["1.2","Name a characteristic used to compare storage devices","Capacity/storage capacity/size/storage space=20;Speed/access speed/read speed/write speed/read write speed=20;Cost/price/cheapness/cost per gigabyte=40;Portability/portable=60;Durability/durable=80;Reliability/reliable=100;Robustness/robust=100"],
+["1.2","Name a unit of data capacity","Bit=40;Nibble=80;Byte=20;Kilobyte/kb=40;Megabyte/mb=40;Gigabyte/gb=40;Terabyte/tb=60;Petabyte/pb=100"],
+["1.2","Name something that affects the size or quality of a sound file","Sample rate/sampling rate/sample frequency/sampling frequency/sampling/frequency=40;Bit depth/sample resolution/bits per sample=60;Duration/length=80"],
+["1.2","Name a character set","ASCII=20;Unicode=40;Extended ASCII=100"],
+["1.3","Name a protocol","HTTP=20;HTTPS=40;FTP/file transfer protocol=60;SMTP=80;IMAP=80;POP/pop3=80;TCP=60;IP/internet protocol=60;TCP/IP=60;UDP=100;DHCP=100"],
+["1.3","Name a piece of hardware needed to connect a network","Router/wireless router=20;Switch/network switch=60;Wireless access point/wap/access point=80;Network interface card/nic/network interface controller=80;Ethernet cable/cable/cables=40;Fibre optic cable/fibre/fiber optic/fibre optics=80;Modem=60;Hub=60"],
+["1.3","Name a network topology","Star=20;Mesh=40;Full mesh=80;Partial mesh=100;Bus=80;Ring=80"],
+["1.3","Name something that affects network performance","Number of devices/number of users/users/devices=40;Bandwidth/speed of connection=40;Interference=80;Transmission media/connection type/wired or wireless=80;Distance/signal strength=80;Latency/lag/delay=80"],
+["1.3","Name a layer in the TCP/IP model","Application/application layer=40;Transport/transport layer=60;Internet/internet layer/network/network layer=60;Link/link layer/network access/data link=100"],
+["1.4","Name a threat to a computer system or network","Virus=20;Malware=20;Phishing/phishing email/phishing scam=40;Brute force/brute force attack=60;DoS/denial of service/ddos/denial of service attack/distributed denial of service=60;SQL injection=80;Data interception/interception=80;Social engineering=60;Trojan/trojan horse=60;Worm=80;Spyware=60;Ransomware=60;Shouldering/shoulder surfing=100;Blagging/pretexting=100"],
+["1.4","Name a way to protect a system from attack","Password/passwords/strong password=20;Firewall=20;Anti malware/antivirus/anti virus=40;Encryption/encrypting=40;Physical security/locks/lock/cctv/security guard=80;User access levels/access levels/access rights=80;Penetration testing/pen testing=100;Two factor authentication/2fa/mfa=60"],
+["1.5","Name a function of an operating system","Memory management/managing memory/ram management=40;User interface/ui/providing a user interface=40;Multitasking/multi tasking/process management=60;Peripheral management/device management=60;Drivers/device drivers/driver management/managing drivers=80;User management/user accounts=60;File management/managing files/file system=40"],
+["1.5","Name a type of utility software","Defragmentation/defrag/defragmenter=40;Encryption/encryption software=60;Compression/data compression/file compression=60;Backup/backup software=80;Antivirus/anti virus/anti malware=40"],
+["1.6","Name a law that applies to computing","Data Protection Act/dpa/data protection act 2018=20;Computer Misuse Act/computer misuse act 1990/cma=60;Copyright Designs and Patents Act/copyright act/copyright/copyright designs and patents act 1988/cdpa=80"],
+["1.6","Name an area of impact digital technology has on society","Ethical/ethics=40;Legal=60;Cultural/culture=80;Environmental/environment=40;Privacy=60"],
+["2.1","Name a sorting algorithm","Bubble sort/bubble/bubblesort=20;Merge sort/merge/mergesort=40;Insertion sort/insertion/insert sort/insertionsort=60;Quick sort/quick/quicksort=80;Selection sort/selection=100"],
+["2.1","Name a principle of computational thinking","Abstraction=20;Decomposition=40;Algorithmic thinking=80"],
+["2.2","Name a data type","Integer/int/whole number=20;String/str=20;Boolean/bool/true or false=40;Real=60;Float=60;Character/char=80"],
+["2.2","Name an arithmetic operator (symbol or name)","+/add/addition/plus=20;-/subtract/subtraction/minus=20;*/multiply/multiplication/times=40;//divide/division=40;MOD/modulus/modulo/%=80;DIV/integer division/quotient=100;^/exponent/exponentiation/power/**=80"],
+["2.2","Name a comparison operator (symbol or name)","==/equal to/equals=20;!=/not equal to/not equals=60;</less than=20;>/greater than/more than=20;<=/less than or equal to=80;>=/greater than or equal to=80"],
+["2.2","Name an SQL keyword on the J277 course","SELECT=20;FROM=40;WHERE=60"],
+["2.2","Name a programming construct","Sequence=60;Selection=40;Iteration/loop/loops=20"],
+["2.3","Name a type of test data","Normal=20;Boundary=40;Invalid=60;Erroneous=80"],
+["2.3","Name something that makes code easier to maintain","Comments/commenting/comment/annotation=20;Indentation/indenting=40;Meaningful variable names/variable names/naming conventions/sensible names/meaningful names/sensible variable names/good variable names/descriptive variable names=60;Subprograms/functions/procedures/sub programs/subroutines/function/procedure=80"],
+["2.4","Name a logic gate on the J277 course","AND=20;OR=40;NOT=60"],
+["2.5","Name a tool or facility found in an IDE","Editor/code editor=60;Error diagnostics/debugger/debugging tools=40;Run time environment/runtime environment=80;Translator/compiler/interpreter=60;Auto complete/autocomplete/auto completion=60;Syntax highlighting/colour coding/color coding=60;Breakpoint/breakpoints/break point=80;Stepping/step through=100;Variable watch/watch window=100;Line numbers/line numbering=80;Auto indent/auto indentation=100"]
+].map(([t,p,a])=>({t,p,a:a.split(";").map(s=>{
+  const i=s.lastIndexOf("="), body=s.slice(0,i);
+  // The divide operator is itself a slash
+  const names=body.startsWith("//")?["/",...body.slice(2).split("/")]:body.split("/");
+  if(names[0]==="TCP"&&names[1]==="IP") names.splice(0,2,"TCP/IP");
+  return {name:names[0],keys:names.map(norm),pts:+s.slice(i+1)};
+})}));
+
+function norm(s){return s.toLowerCase().replace(/&/g,"and").replace(/[\s.'’_]/g,"").replace(/(?<=[a-z0-9])-(?=[a-z0-9])/g,"");}
+function lev(a,b){let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const u=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,d+(a[i-1]!==b[j-1]));d=u;}}return r[b.length];}
+function dist(a,b){                         // edit distance where swapped letters count as one typo
+  const d=[...Array(a.length+1)].map((_,i)=>[i,...Array(b.length).fill(0)]); d[0]=[...Array(b.length+1).keys()];
+  for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){
+    d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]!==b[j-1]));
+    if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1);
+  }
+  return d[a.length][b.length];
+}
+function match(q,raw){
+  const v=norm(raw.trim().replace(/^(a|an|the)\s+/i,"")); if(!v) return null;
+  const tries=[v,v.replace(/s$/,""),v.replace(/es$/,""),v.replace(/(gate|protocol|topology|attack|software)s?$/,"")];
+  for(const x of tries){const h=x&&q.a.find(a=>a.keys.includes(x)); if(h) return h;}
+  // short words (RAM, ROM, TCP...) must be exact; longer ones may have 1 typo, 8+ letters may have 2
+  if(v.length<5) return null;
+  const limit=v.length>=8?2:1; let best=limit+1, hits=[];
+  for(const a of q.a){const d=Math.min(...a.keys.filter(k=>k.length>=5&&k[0]===v[0]).map(k=>dist(k,v)),99);
+    if(d<best){best=d;hits=[a];}else if(d===best)hits.push(a);}
+  return best<=limit&&hits.length===1?hits[0]:null;
+}
+function shuffle(seed){
+  let h=2166136261; for(const c of seed) h=Math.imul(h^c.charCodeAt(0),16777619);
+  const rnd=()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+  const a=Q.map((_,i)=>i); for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a;
+}
+const app=document.getElementById("app"), ROUNDS=7, SECS=40;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rank=p=>p>=100?"Deep space!":p>=80?"Orbit":p>=60?"Stratosphere":p>=40?"Above the clouds":p>0?"Lift-off":"Still on the launch pad";
+const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
+const store={get(){try{return +localStorage.rvBest||0}catch{return 0}},set(v){try{localStorage.rvBest=v}catch{}}};
+let G, timer;
+
+const MAX=()=>G.ids.length*100, GAP='<div class="gap"></div>';
+
+function altitude(){
+  const now=G.res.reduce((x,y)=>x+y,0), was=G.shown||0; G.shown=now; fly(now/MAX());
+  if(now>was)boostUntil=performance.now()+1600;
+  return `<div class="row"><b>Altitude ${now} km</b></div>`;
+}
+function home(){
+  clearInterval(timer); fly(0); document.getElementById("scene").classList.add("home");
+  const code=new URLSearchParams(location.search).get("game");
+  app.innerHTML=`<h1>Revillion</h1><p class="mute">GCSE revision · Subject: OCR Computer Science (J277)</p>
+  <div class="card">Up to 7 questions, ${SECS} seconds each. Each correct answer boosts your rocket. <b>Less obvious answers fly higher.</b></div>
+  ${GAP}
+  <label>Question set<select id="paper"><option value="0">Both papers</option><option value="1">Paper 1: Computer systems</option><option value="2">Paper 2: Algorithms and programming</option><optgroup label="Topic packs"><option value="a">Hardware and storage (1.1–1.2)</option><option value="b">Networks and security (1.3–1.4)</option><option value="c">Software and society (1.5–1.6)</option><option value="d">Programming and logic (2.1–2.5)</option></optgroup></select></label>
+  ${code?`<button id="ch">Play your friend's challenge</button>`:""}
+  ${FRESH?`<button id="fresh">New questions for today</button>`:""}<button id="day">Today's game</button><button id="rnd" class="alt">Unlimited practice</button>
+  <p class="mute">Best score on this device: ${store.get()} / 700</p>`;
+  const go=c=>start(c);
+  const p=()=>document.getElementById("paper").value;
+  document.getElementById("day").onclick=()=>go(p()+"-"+today());
+  if(FRESH) document.getElementById("fresh").onclick=()=>go("n-"+FRESH.date);
+  document.getElementById("rnd").onclick=()=>go(p()+"-"+Math.random().toString(36).slice(2,8));
+  if(code) document.getElementById("ch").onclick=()=>go(code);
+}
+function inSet(s,t){const packs={a:["1.1","1.2"],b:["1.3","1.4"],c:["1.5","1.6"]};
+  return packs[s]?packs[s].includes(t):s==="d"?t[0]==="2":s==="1"||s==="2"?t[0]===s:true;}
+let FRESH=null;
+async function loadDaily(){
+  try{
+    const d=await (await fetch("daily.json?d="+today(),{cache:"no-store"})).json();
+    if(d.date!==today()) return;
+    const qs=d.questions.filter(q=>/^[12]\.\d$/.test(q.t)&&q.p&&q.a.length).map(q=>({t:q.t,p:String(q.p),
+      a:q.a.map(a=>({name:String(a.names[0]),keys:a.names.map(n=>norm(String(n))),pts:Math.max(20,Math.min(100,+a.pts||20))}))}));
+    if(qs.length){FRESH={date:d.date,qs};if(document.getElementById("day"))home();}
+  }catch{}                                   // no file yet: the built-in questions still work
+}
+function start(code){
+  if(code[0]==="n"){
+    if(!FRESH||code!=="n-"+FRESH.date) return alert("That day's questions have expired. Try today's game.");
+    G={code,qs:FRESH.qs,n:0,res:[]};G.ids=G.qs.map((_,i)=>i);return ask();
+  }
+  document.getElementById("scene").classList.remove("home");
+  const paper=code[0];
+  const ids=shuffle(code).filter(i=>inSet(paper,Q[i].t)).slice(0,ROUNDS);
+  G={code,qs:Q,ids,n:0,res:[]}; ask();
+}
+function ask(){
+  document.getElementById("scene").classList.remove("reveal");
+  const q=G.qs[G.ids[G.n]], end=Date.now()+SECS*1000; let done=false;
+  app.innerHTML=`<div class="row mute"><span>Question ${G.n+1} of ${G.ids.length} · topic ${q.t}</span><span id="s"></span></div>
+  <div class="bar"><i id="b"></i></div>${altitude()}<h2>${esc(q.p)}</h2>
+  <form id="f"><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type one answer" aria-label="Your answer"><button>Lock it in</button></form>
+  <p id="msg" role="status"></p><button class="alt" id="skip">Skip</button>${GAP}`;
+  const inp=document.getElementById("in"); if(matchMedia("(pointer:fine)").matches) inp.focus();
+  const finish=(hit)=>{if(done)return;done=true;clearInterval(timer);reveal(q,hit);};
+  document.getElementById("f").onsubmit=e=>{e.preventDefault();if(Date.now()>=end)return finish(null);const h=match(q,inp.value);
+    if(h){G.typed=h.keys.includes(norm(inp.value))?"":inp.value.trim();finish(h);}else{document.getElementById("msg").textContent="Not on the list. Try another!";inp.select();}};
+  document.getElementById("skip").onclick=()=>finish(null);
+  const tick=()=>{const left=Math.max(0,end-Date.now());document.getElementById("s").textContent=Math.ceil(left/1000)+"s";
+    document.getElementById("b").style.width=left/(SECS*10)+"%";if(!left)finish(null);};
+  tick(); timer=setInterval(tick,200);
+}
+function reveal(q,hit){
+  if(!hit) G.typed="";
+  document.getElementById("scene").classList.add("reveal");
+  const pts=hit?hit.pts:0; G.res.push(pts);
+  const last=G.n===G.ids.length-1;
+  app.innerHTML=`${altitude()}<div class="card"><div class="pts">+${pts}</div><b>${rank(pts)}</b><div>${hit?esc(hit.name):"No answer"}</div>${hit&&G.typed?`<small>Autocorrected from “${esc(G.typed)}”</small>`:""}</div>
+  ${GAP}<h2>${esc(q.p)}</h2><p class="mute">Accepted answers (rarest first)</p>
+  <div>${[...q.a].sort((a,b)=>b.pts-a.pts).map(a=>`<span class="chip${a===hit?" top":""}">${esc(a.name)} · ${a.pts}</span>`).join("")}</div>
+  <button id="nx">${last?"See results":"Next question"}</button>`;
+  const b=document.getElementById("nx"); b.onclick=()=>{G.n++;last?results():ask();};
+  scrollTo(0,0);
+}
+function results(){
+  const total=G.res.reduce((a,b)=>a+b,0); if(G.ids.length===ROUNDS)store.set(Math.max(total,store.get()));
+  const squares=G.res.map(p=>p>=80?"🟩":p>=40?"🟨":p?"🟧":"⬛").join("");
+  const url=location.origin+location.pathname+"?game="+encodeURIComponent(G.code);
+  const text=`Revillion 🚀 ${total}/${G.ids.length*100}\n${squares}\nCan you beat me? ${url}`;
+  const weak=G.ids.filter((_,i)=>G.res[i]<40).map(i=>G.qs[i]);
+  app.innerHTML=`<h1>${total} / ${G.ids.length*100}</h1>${altitude()}<div class="card">${squares}</div>${GAP}
+  ${weak.length?`<div class="card"><b>Revise these</b>${weak.map(q=>`<p>${q.t}: ${esc(q.p)}</p>`).join("")}</div>`:""}
+  <button id="sh">Challenge friends</button><button class="alt" id="hm">Home</button><p id="msg" role="status"></p>`;
+  document.getElementById("sh").onclick=async()=>{
+    try{ if(navigator.share) await navigator.share({text}); else {await navigator.clipboard.writeText(text);document.getElementById("msg").textContent="Copied!";} }
+    catch(e){ if(e.name!=="AbortError") document.getElementById("msg").textContent=text; }
+  };
+  document.getElementById("hm").onclick=home;
+}
+home(); loadDaily();
+</script>
+</body>
+</html>
