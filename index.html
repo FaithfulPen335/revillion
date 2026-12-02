@@ -472,6 +472,16 @@ function results(){
    One device hosts (it runs the rules); the others connect to it with a 4-letter code. */
 let TURN_MS=20000, GAP_MS=7000;
 const HOT=8, LIVES=3, MAXP=8, PNAME="revillion-";
+// Free relay (TURN) so phones on different networks can connect.
+const ICE=[
+  {urls:"stun:stun.relay.metered.ca:80"},
+  {urls:"turn:global.relay.metered.ca:80",username:"f292e9c844e51ed8630c5953",credential:"3lfQkCGP0ScpOQRy"},
+  {urls:"turn:global.relay.metered.ca:80?transport=tcp",username:"f292e9c844e51ed8630c5953",credential:"3lfQkCGP0ScpOQRy"},
+  {urls:"turn:global.relay.metered.ca:443",username:"f292e9c844e51ed8630c5953",credential:"3lfQkCGP0ScpOQRy"},
+  {urls:"turns:global.relay.metered.ca:443?transport=tcp",username:"f292e9c844e51ed8630c5953",credential:"3lfQkCGP0ScpOQRy"}
+];
+const TURN={app:"set"};
+async function iceConfig(){return {iceServers:[{urls:"stun:stun.l.google.com:19302"},...ICE]};}
 let PM=null, seenSeq=0;
 const hearts=n=>"♥".repeat(Math.max(0,n))+"·".repeat(Math.max(0,LIVES-n));
 const rshuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -499,9 +509,9 @@ function partyHome(msg){
 }
 
 /* ----- host: owns the game state and the rules ----- */
-function hostGame(name){
+async function hostGame(name){
   const A="ABCDEFGHJKMNPQRSTUVWXYZ"; let code=""; for(let i=0;i<4;i++)code+=A[Math.floor(Math.random()*A.length)];
-  const peer=new Peer(PNAME+code);
+  const cfg=await iceConfig(); const peer=new Peer(PNAME+code,cfg?{config:cfg}:undefined);
   PM={role:"host",peer,conns:{},code,me:"host",name,
     S:{phase:"lobby",code,players:[{id:"host",name,lives:LIVES,named:0}],turn:0,cats:0,seq:0,hits:0,fails:0}};
   peer.on("open",()=>render());
@@ -569,15 +579,16 @@ function gameOver(){
 function playAgain(){const S=PM.S;S.players=S.players.filter(p=>!p.left);S.players.forEach(p=>{p.lives=LIVES;p.named=0;});S.phase="lobby";S.turn=0;broadcast();}
 
 /* ----- player: connects to the host ----- */
-function joinGame(name,code){
-  const peer=new Peer(); PM={role:"client",peer,code,me:null,name,S:null};
+async function joinGame(name,code){
+  app.innerHTML=`<h1>Party</h1><p class="mute">Connecting…</p>`;
+  const cfg=await iceConfig(); const peer=new Peer(undefined,cfg?{config:cfg}:undefined); PM={role:"client",peer,code,me:null,name,S:null};
   const fail=m=>{if(PM&&PM.peer===peer)partyHome(m);};
   peer.on("open",()=>{const c=peer.connect(PNAME+code,{reliable:true});PM.conn=c;
     c.on("open",()=>c.send({t:"join",name}));
     c.on("data",d=>{if(d.t==="state"){PM.S=d.S;PM.me=d.me;render();}else if(d.t==="msg")flash(d.text);else if(d.t==="deny")fail(d.why);});
     c.on("close",()=>fail("The host left the game."));});
   peer.on("error",e=>fail(e.type==="peer-unavailable"?"No party found with that code.":"Connection problem ("+e.type+")."));
-  setTimeout(()=>{if(PM&&PM.peer===peer&&!PM.S)fail("Couldn't reach that party. Try again, or join from the same Wi-Fi.");},12000);
+  setTimeout(()=>{if(PM&&PM.peer===peer&&!PM.S)fail("Couldn't reach that party. Check the code and that the host's page is open"+(TURN.app?".":", or try the same Wi-Fi as the host."));},12000);
   app.innerHTML=`<h1>Party</h1><p class="mute">Connecting…</p>`;
 }
 function flash(t){const m=document.getElementById("msg");if(m)m.textContent=t;const i=document.getElementById("in");if(i)i.select();}
