@@ -1,5 +1,5 @@
-// Asks Gemini (Google AI Studio) for new questions and writes site/daily.json
-import { writeFileSync, mkdirSync } from "node:fs";
+// Asks Gemini (Google AI Studio) for new questions and writes daily.json
+import { writeFileSync } from "node:fs";
 
 const key = process.env.GEMINI_API_KEY;
 if (!key) throw new Error("GEMINI_API_KEY secret is missing");
@@ -13,12 +13,14 @@ const schema = obj({ questions: list(obj({
   a: list(obj({ names: list(str), pts: { type: "integer" } })),
 })) });
 
-const input = `Today is ${date}. You are writing for the OCR GCSE Computer Science J277 specification.
-Write 7 new "name a ..." revision questions, each with at least 4 valid answers, mixing Paper 1 and Paper 2.
-For each: t = specification topic number such as "1.3"; p = the question;
-a = EVERY correct answer a student could give. names[0] is the display name, followed by all
-synonyms, abbreviations and British and American spellings. pts is 20, 40, 60, 80 or 100,
-higher for answers students are less likely to think of. Only include content on J277.`;
+const subjects = ["Computer Science (OCR)", "English Literature (AQA)", "English Language (AQA)", "Combined Science Trilogy (AQA)", "Triple Science (AQA)", "History (Edexcel)", "Economics (OCR)", "Maths (Edexcel)", "Further Maths (AQA)", "Spanish (AQA)", "Geography"];
+const input = `Today is ${date}. Write 10 revision questions for UK GCSE students, each for a different subject from this list (use the exact name for t, and follow the named exam board specification): ${subjects.join(", ")}.
+Questions must be VERY open-ended, in the style "Name any ...", with dozens of possible correct answers
+(for example "Name any organ in the human body"). Never ask something with fewer than 20 valid answers.
+For each: t = the subject name exactly as written above; p = the question;
+a = as many correct answers as you can, at least 20. names[0] is the display name, followed by
+synonyms, abbreviations, plurals and British and American spellings.
+pts is 20, 40, 60, 80 or 100, higher for answers students are less likely to think of.`;
 
 const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
 const res = await fetch(url, {
@@ -34,9 +36,8 @@ if (!res.ok) throw new Error(`Gemini error ${res.status}: ${await res.text()}`);
 const data = await res.json();
 const text = data.candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
 const questions = JSON.parse(text).questions.filter((q) =>
-  /^[12]\.\d$/.test(q.t) && q.p && q.a.length >= 3 && q.a.every((a) => a.names.length));
+  subjects.includes(q.t) && q.p && q.a.length >= 15 && q.a.every((a) => a.names.length));
 if (questions.length < 5) throw new Error("Too few usable questions returned");
 
-mkdirSync("site", { recursive: true });
-writeFileSync("site/daily.json", JSON.stringify({ date, questions: questions.slice(0, 7) }));
+writeFileSync("daily.json", JSON.stringify({ date, questions: questions.sort(() => Math.random() - 0.5).slice(0, 7) }));
 console.log(`Saved ${questions.length} questions for ${date}`);
