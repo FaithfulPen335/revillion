@@ -20,7 +20,9 @@ Questions must be VERY open-ended, in the style "Name any ...", with dozens of p
 For each: t = the subject name exactly as written above; p = the question;
 a = as many correct answers as you can, at least 20. names[0] is the display name, followed by
 synonyms, abbreviations, plurals and British and American spellings.
-pts is 20, 40, 60, 80 or 100, higher for answers students are less likely to think of.`;
+pts is 20, 40, 60, 80 or 100, higher for answers students are less likely to think of.
+Reply with JSON only, in exactly this shape:
+{"questions":[{"t":"Maths (Edexcel)","p":"Name any ...","a":[{"names":["Display name","synonym"],"pts":20}]}]}`;
 
 const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
 const res = await fetch(url, {
@@ -28,14 +30,15 @@ const res = await fetch(url, {
   headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
   body: JSON.stringify({
     contents: [{ parts: [{ text: input }] }],
-    generationConfig: { responseFormat: { text: { mimeType: "application/json", schema } } },
+    generationConfig: { responseMimeType: "application/json" },
   }),
 });
 if (!res.ok) throw new Error(`Gemini error ${res.status}: ${await res.text()}`);
 
 const data = await res.json();
 const text = data.candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
-const questions = JSON.parse(text).questions.filter((q) =>
+const json = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+const questions = JSON.parse(json).questions.filter((q) =>
   subjects.includes(q.t) && q.p && q.a.length >= 15 && q.a.every((a) => a.names.length));
 if (questions.length < 5) throw new Error("Too few usable questions returned");
 
