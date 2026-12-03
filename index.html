@@ -47,11 +47,15 @@ h2{font-size:1.35rem;line-height:1.3;font-weight:700}
 input,select{font-size:1.1rem}
 h1,button,.pts{font-family:"Pixelify Sans",ui-monospace,monospace}
 button{font-size:1.1rem;letter-spacing:.02em}
+.sub{width:auto;margin:3px;padding:8px 12px;font-size:.95rem;box-shadow:2px 2px 0 #1d1b38;background:#2b2a5c;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-weight:600}
+.sub.on{background:var(--acc);color:#2a1c00}
+.subs{margin:6px 0}
 .typing{min-height:1.5em;color:var(--acc);font-weight:600;margin:6px 0}
 #hb{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;width:auto;margin:0;padding:6px 12px;z-index:5;display:none;font-size:1rem}
 body.off #hb{display:block}
+#mb{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;width:auto;margin:0;padding:6px 12px;z-index:5;font-size:1rem;font-family:system-ui,sans-serif}
 body.off main{padding-top:calc(58px + env(safe-area-inset-top))}
-.logo{display:block;width:96px;height:96px;margin:0 auto 6px;image-rendering:pixelated}
+.logo{display:block;width:108px;height:108px;margin:0 auto 6px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #1d1b38aa)}
 .card,#app>h2,#app>label,#app>p.mute,.chip,button,input,select{border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
 .card,#app>h2,#app>label,button,input,select{border:3px solid #1d1b38;box-shadow:4px 4px 0 #1d1b38}
 :root{--card:#2b2a5cee}
@@ -68,7 +72,7 @@ h1{font-size:3.2rem;text-shadow:4px 4px 0 #1d1b38}
 </style>
 </head>
 <body>
-<button id="hb" class="alt" aria-label="Home">⌂ Home</button>
+<button id="hb" class="alt" aria-label="Home">⌂ Home</button><button id="mb" class="alt" aria-label="Sound on or off"></button>
 <div id="scene" aria-hidden="true"><canvas id="px"></canvas></div>
 <main id="app"></main>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
@@ -392,6 +396,17 @@ const rank=p=>p>=100?"Deep space!":p>=80?"Orbit":p>=60?"Stratosphere":p>=40?"Abo
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
 const store={get(){try{return +localStorage.rvBest||0}catch{return 0}},set(v){try{localStorage.rvBest=v}catch{}}};
 let G, timer;
+// ---------- Sound: tiny chiptune blips made with WebAudio (no files) ----------
+let AC=null, muted=(()=>{try{return localStorage.rvMute==="1"}catch{return false}})();
+const wake=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch{}};
+["pointerdown","keydown","touchstart"].forEach(e=>addEventListener(e,wake,{passive:true}));
+function blip(freqs,dur=.09,type="square",vol=.06){
+  if(muted||!AC)return; let t0=AC.currentTime;
+  freqs.forEach(f=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g).connect(AC.destination);o.start(t0);o.stop(t0+dur);t0+=dur*.9;});
+}
+const SFX={ok:()=>blip([523,659]),big:()=>blip([523,659,784,1047],.1),life:()=>blip([659,784,988,1319],.1),miss:()=>blip([220,165],.16,"sawtooth",.05),over:()=>blip([392,330,262,196],.18,"triangle",.07)};
+const sfx=n=>{try{SFX[n]();}catch{}};
 
 const MAX=()=>G.ids.length*100, GAP='<div class="gap"></div>';
 
@@ -400,21 +415,34 @@ function altitude(){
   if(now>was)boostUntil=performance.now()+1600;
   return `<div class="row"><b>Altitude ${now} km</b></div>`;
 }
+const KEYS=Object.keys(SUBJECTS);
+const subjOK=(keys,i)=>!keys||keys==="m"||[...keys].some(k=>Q[i].s.includes(k));
+const subjName=keys=>!keys||keys==="m"?"Mixed: all subjects":[...keys].map(k=>SUBJECTS[k]).join(", ");
+// A row of toggle chips: pick any number of subjects (none picked = all of them)
+function chips(keys,onchange){
+  const sel=new Set(keys==="m"?[]:[...keys]), el=document.createElement("div");el.className="subs";
+  const draw=()=>{el.innerHTML=`<button type="button" class="sub${!sel.size?" on":""}" data-k="">All subjects</button>`+KEYS.map(k=>`<button type="button" class="sub${sel.has(k)?" on":""}" data-k="${k}" aria-pressed="${sel.has(k)}">${SUBJECTS[k]}</button>`).join("");
+    el.querySelectorAll("button").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!k)sel.clear();else sel.has(k)?sel.delete(k):sel.add(k);onchange(KEYS.filter(x=>sel.has(x)).join("")||"m");draw();});};
+  draw();return el;
+}
 function home(){
   clearInterval(timer); fly(0); document.getElementById("scene").classList.add("home");
   const code=new URLSearchParams(location.search).get("game");
   app.innerHTML=`<img class="logo" id="logo" alt=""><h1>Revillion</h1><p class="mute">GCSE revision · 11 subjects</p>
   <div class="card">Up to 7 questions, ${SECS} seconds each. Each correct answer boosts your rocket. <b>Less obvious answers fly higher.</b></div>
   ${GAP}
-  <label>Subject<select id="paper"><option value="m">Mixed: all subjects</option>${Object.entries(SUBJECTS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>
+  <div class="card"><b>Pick your subjects</b><div id="subjbox"></div></div>
   ${code?`<button id="ch">Play your friend's challenge</button>`:""}
   ${FRESH?`<button id="fresh">Fresh flight: today's new questions</button>`:""}<button id="day">Daily flight</button><button id="rnd" class="alt">Free flight</button><button id="party" class="alt">Crew launch: friends on their own devices</button>
-  <p class="mute">Best score on this device: ${store.get()} / 700</p>`;
-  const lg=document.getElementById("logo");if(LOGO)lg.src=LOGO;else lg.remove();
+  <div id="acct"></div><p class="mute">Best score on this device: ${store.get()} / 700</p>`;
+  const lg=document.getElementById("logo");if(HOMELOGO)lg.src=HOMELOGO;else lg.remove();
+  acctUI();
   const go=c=>start(c);
-  const p=()=>document.getElementById("paper").value;
+  let pick=lsGet("rvSubj")||"m"; if(pick!=="m"&&![...pick].every(k=>SUBJECTS[k]))pick="m";
+  document.getElementById("subjbox").append(chips(pick,v=>{pick=v;lsSet("rvSubj",v);}));
+  const p=()=>pick;
   document.getElementById("day").onclick=()=>go(p()+"-"+today());
-  if(FRESH) document.getElementById("fresh").onclick=()=>go("daily-"+FRESH.date);
+  if(FRESH) document.getElementById("fresh").onclick=()=>go("daily-"+FRESH.date+(pick==="m"?"":"~"+pick));
   document.getElementById("party").onclick=()=>partyHome();
   document.getElementById("rnd").onclick=()=>go(p()+"-"+Math.random().toString(36).slice(2,8));
   if(code) document.getElementById("ch").onclick=()=>go(code);
@@ -431,12 +459,15 @@ async function loadDaily(){
 }
 function start(code){
   if(code.startsWith("daily-")){
-    if(!FRESH||code!=="daily-"+FRESH.date) return alert("That day's questions have expired. Try today's game.");
-    G={code,qs:FRESH.qs,n:0,res:[]};G.ids=G.qs.map((_,i)=>i);return ask();
+    const [dc,sk]=code.split("~");
+    if(!FRESH||dc!=="daily-"+FRESH.date) return alert("That day's questions have expired. Try today's game.");
+    const names=sk?[...sk].map(k=>SUBJECTS[k]):null;
+    let qs=names?FRESH.qs.filter(q=>names.includes(q.t)):FRESH.qs; if(!qs.length)qs=FRESH.qs;
+    G={code,qs,n:0,res:[]};G.ids=G.qs.map((_,i)=>i);return ask();
   }
   document.getElementById("scene").classList.remove("home");
-  const paper=code[0];
-  const ids=shuffle(code).filter(i=>!SUBJECTS[paper]||Q[i].s.includes(paper)).slice(0,ROUNDS);
+  const paper=code.split("-")[0];
+  const ids=shuffle(code).filter(i=>subjOK(paper,i)).slice(0,ROUNDS);
   G={code,qs:Q,ids,n:0,res:[]}; ask();
 }
 function ask(){
@@ -458,7 +489,7 @@ function ask(){
 function reveal(q,hit){
   if(!hit) G.typed="";
   document.getElementById("scene").classList.add("reveal");
-  const pts=hit?hit.pts:0; G.res.push(pts);
+  const pts=hit?hit.pts:0; G.res.push(pts); sfx(!hit?"miss":pts>=80?"big":"ok");
   const last=G.n===G.ids.length-1;
   app.innerHTML=`${altitude()}<div class="card"><div class="pts">+${pts}</div><b>${rank(pts)}</b><div>${hit?esc(hit.name):"No answer"}</div>${hit&&G.typed?`<small>Autocorrected from “${esc(G.typed)}”</small>`:""}</div>
   ${GAP}<h2>${esc(q.p)}</h2><p class="mute">Some accepted answers (rarest first)</p>
@@ -470,6 +501,7 @@ function reveal(q,hit){
 }
 function results(){
   const total=G.res.reduce((a,b)=>a+b,0); if(G.ids.length===ROUNDS)store.set(Math.max(total,store.get()));
+  try{recordRun(total,G.ids.length);}catch{}
   const squares=G.res.map(p=>p>=80?"🟩":p>=40?"🟨":p?"🟧":"⬛").join("");
   const url=location.origin+location.pathname+"?game="+encodeURIComponent(G.code);
   const text=`Revillion 🚀 ${total}/${G.ids.length*100}\n${squares}\nCan you beat me? ${url}`;
@@ -575,7 +607,7 @@ function hostLeft(id){
 }
 function resetPlayers(){const S=PM.S;S.players.forEach(p=>{p.lives=S.cfg.lives;p.named=0;p.score=0;p.earned=0;});}
 function startGame(){
-  const S=PM.S,sub=S.cfg.subject; PM.pool=Q.map((_,i)=>i).filter(i=>!SUBJECTS[sub]||Q[i].s.includes(sub)); PM.deck=rshuf(PM.pool);
+  const S=PM.S,sub=S.cfg.subject; PM.pool=Q.map((_,i)=>i).filter(i=>subjOK(sub,i)); PM.deck=rshuf(PM.pool);
   S.subject=sub; S.cats=0; S.turn=0; resetPlayers(); nextCategory();
 }
 function nextCategory(){
@@ -617,7 +649,7 @@ function gameOver(){
 function playAgain(){const S=PM.S;S.players=S.players.filter(p=>!p.left);resetPlayers();S.phase="lobby";S.turn=0;broadcast();}
 function setCfg(k,v){
   const S=PM.S,C=S.cfg; if(S.phase!=="lobby")return;
-  C[k]=k==="subject"?v:+v; if(C.maxLives<C.lives)C.maxLives=C.lives;
+  C[k]=+v; if(C.maxLives<C.lives)C.maxLives=C.lives;
   S.players.forEach(p=>p.lives=C.lives); broadcast();
 }
 
@@ -648,11 +680,11 @@ function render(){
   if(!PM||!PM.S)return; clearInterval(timer); scrollTo(0,0);
   const S=PM.S, C=S.cfg, me=PM.me, host=PM.role==="host", c=document.getElementById("scene").classList; c.remove("home");
   fly(Math.min(1,(S.cats||0)/10));
-  if(S.seq!==seenSeq){seenSeq=S.seq; if(S.last&&S.last.ok)boostUntil=performance.now()+1000;}
+  if(S.seq!==seenSeq){seenSeq=S.seq; if(S.last&&S.last.ok)boostUntil=performance.now()+1000; if(S.last)sfx(S.last.ok?(S.last.bonus?"life":"ok"):"miss"); if(S.phase==="over")setTimeout(()=>sfx("over"),400);}
   const board=`<div class="card">${S.players.map((p,i)=>`<div class="row"><span>${S.phase==="turn"&&i===S.turn?"▶ ":""}${esc(p.name)}${p.id===me?" (you)":""}</span><span>${p.left?"left":p.lives>0?hearts(p.lives,C)+" · "+p.score:"out · "+p.score}</span></div>`).join("")}</div>`;
   if(S.phase==="lobby"){
-    const link=location.origin+location.pathname+"?join="+S.code, subName=SUBJECTS[C.subject]||"Mixed: all subjects";
-    const subSel=`<label>Subject<select id="psub"><option value="m">Mixed: all subjects</option>${Object.entries(SUBJECTS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></label>`;
+    const link=location.origin+location.pathname+"?join="+S.code, subName=subjName(C.subject);
+    const subSel=`<div class="card"><b>Subjects</b><div id="psub"></div></div>`;
     const opts=host?Object.entries(CFG_OPTS).map(([k,[l,vals,f]])=>`<label>${l}<select data-k="${k}">${vals.map(v=>`<option value="${v}"${C[k]===v?" selected":""}>${f(v)}</option>`).join("")}</select></label>`).join(""):
       `<div class="card"><b>Rules</b><div>${esc(subName)}</div><div>${C.lives} ${C.lives===1?"life":"lives"} · ${C.turn}s per turn</div><div>${C.fails} ${C.fails===1?"miss ends":"misses end"} a round${C.hot?" (1 after "+C.hot+" answers)":""}</div><div>${C.earn?"Extra life every "+C.earn+" points (up to "+C.maxLives+")":"No extra lives"}</div></div>`;
     app.innerHTML=`<h1>Crew launch</h1><div class="card"><div class="mute">Crew code</div><div class="pts" style="letter-spacing:.25em">${esc(S.code)}</div>
@@ -660,7 +692,7 @@ function render(){
       <div class="card"><b>Crew (${S.players.length}/${MAXP})</b>${S.players.map(p=>`<div>${esc(p.name)}${p.id===me?" (you)":""}</div>`).join("")}</div>
       ${host?`<h2>Settings</h2>${subSel}${opts}`:`${opts}<p class="mute">Waiting for the host to start…</p>`}
       ${GAP}${host?`<button id="go"${S.players.length<2?" disabled":""}>${S.players.length<2?"Waiting for crew…":"Launch!"}</button>`:""}<button class="alt" id="lv">Leave</button>`;
-    if(host){const sel=document.getElementById("psub");sel.value=C.subject;sel.onchange=()=>setCfg("subject",sel.value);
+    if(host){document.getElementById("psub").append(chips(C.subject,v=>{C.subject=v;PM.S.cfg.subject=v;for(const id in PM.conns){try{PM.conns[id].send({t:"state",S:PM.S,me:id});}catch{}}}));
       app.querySelectorAll("select[data-k]").forEach(s=>s.onchange=()=>setCfg(s.dataset.k,s.value));
       document.getElementById("go").onclick=()=>{if(S.players.length>=2)startGame();};}
     document.getElementById("cp").onclick=async()=>{try{await navigator.clipboard.writeText(link);document.getElementById("cp").textContent="Copied!";}catch{document.getElementById("cp").textContent=link;}};
@@ -690,17 +722,93 @@ function render(){
   }
 }
 
-let LOGO="";
+let LOGO="", HOMELOGO="", LOGO_STYLE=1;
+function drawLogo(style,out){
+  const N=36, s=document.createElement("canvas"); s.width=s.height=N; const old=cx; cx=s.getContext("2d");
+  const band=(cols)=>cols.forEach((c,i)=>R(c,0,i*N/cols.length,N,N/cols.length+1));
+  const stars=p=>p.forEach(([x,y,c])=>R(c||"#fff",x,y,1,1));
+  const peaks=(base,c1,c2)=>{for(let x=0;x<N;x++){const h=base+Math.abs((x%14)-7)*.9;R(c1,x,N-h,1,h);}for(let x=0;x<N;x++){const h=base-3+Math.abs(((x+6)%11)-5.5)*.8;R(c2,x,N-h,1,h);}};
+  if(style===0){          // transparent: just the rocket, for the home screen
+    R("#ff7a45",16,25,4,8);R("#ffe27a",17,25,2,5);R("#ff7a45",15,31,1,1);R("#ff7a45",20,30,1,1);sprite(ROCKET,RP,9,5);
+  }else if(style===1){          // sunrise: sky bands, mountains, rocket climbing
+    band(["#0e1033","#1a1b4d","#2b2a73","#4b3a95","#8a4a9c","#e0707f","#ff9a62","#ffd166"]);
+    stars([[3,3],[30,5],[8,10],[27,13],[19,2],[33,20],[2,19,"#ffd166"]]);
+    peaks(5,"#3d4a86","#232a5c"); R("#1d1b38",0,N-4,N,4);
+    R("#ff7a45",16,25,4,6);R("#ffe27a",17,25,2,4);R("#fff",15,32,1,1);R("#fff",20,31,1,1);
+    sprite(ROCKET,RP,9,5);
+  }else if(style===2){    // orbit: ringed planet and rocket
+    band(["#0b0c26","#10123a","#161a4d","#161a4d","#10123a","#0b0c26"]);
+    stars([[3,4],[31,6],[6,26],[32,29],[14,2],[26,3,"#ffd166"],[2,14],[33,17]]);
+    for(let j=-9;j<=9;j++){const w=Math.floor(Math.sqrt(81-j*j));R("#e0707f",18-w,27+j,w*2+1,1);}
+    for(let j=-9;j<=-4;j++){const w=Math.floor(Math.sqrt(81-j*j));R("#f59a7d",18-w,27+j,w*2+1,1);}
+    for(let x=-15;x<=15;x++){const y=Math.round(27+x*.22);R("#ffd166",18+x,y,1,2);}
+    R("#ff7a45",16,24,4,5);R("#ffe27a",17,24,2,3);sprite(ROCKET,RP,9,3);
+  }else{                  // monogram: big R with a rocket launching off it
+    band(["#14163a","#1d1f55","#2b2a73","#3a3590","#4b3a95"]);
+    stars([[2,3],[33,4],[3,33],[33,31],[22,32,"#ffd166"]]);
+    const G=["1111.","1...1","1...1","1111.","1.1..","1..1.","1...1"];
+    G.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==="1"){R("#1d1b38",3+i*3+1,15+j*3+1,3,3);R(j<4?"#ffd166":"#fff",3+i*3,15+j*3,3,3);}}));
+    R("#ff7a45",26,22,4,5);R("#ffe27a",27,22,2,3);sprite(ROCKET,RP,18,2);
+  }
+  cx=old;
+  const b=document.createElement("canvas");b.width=b.height=out||216;const g=b.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(s,0,0,b.width,b.height);
+  return b.toDataURL("image/png");
+}
 try{
-  const s=document.createElement("canvas");s.width=s.height=32;const old=cx;cx=s.getContext("2d");
-  cx.fillStyle="#14163a";cx.fillRect(0,0,32,32);[[3,4],[27,6],[5,25],[26,22],[16,2],[2,14]].forEach(([x,y])=>R("#fff",x,y,1,1));
-  R("#ff7a45",14,26,4,4);R("#ffe27a",15,26,2,3);sprite(ROCKET,RP,7,3);cx=old;
-  const b=document.createElement("canvas");b.width=b.height=192;const g=b.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(s,0,0,192,192);
-  LOGO=b.toDataURL("image/png");document.getElementById("ic").href=LOGO;document.getElementById("ati").href=LOGO;
+  LOGO=drawLogo(LOGO_STYLE);HOMELOGO=drawLogo(0);document.getElementById("ic").href=LOGO;document.getElementById("ati").href=drawLogo(LOGO_STYLE,180);
 }catch(e){cx=cv.getContext("2d",{alpha:false});}
+/* ---------- Optional Google sign-in (Firebase). Leave FB_CONFIG as null and none of this shows. ----------
+   Signed in: your name, daily-play streak and best score are saved to your account and follow you between devices. */
+const FB_CONFIG=null; // paste your Firebase web config object here, e.g. {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
+const FBV="10.14.1";
+let FB=null, USER=null, ACCT=null;
+const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+function streakGet(){try{return JSON.parse(localStorage.rvStreak||"{}")}catch{return {}}}
+function streakNow(){const s=streakGet();return s.day&&dayNum()-s.day<=1?s.n||0:0;}
+function recordRun(total,n){
+  const s=streakGet(), d=dayNum();
+  if(s.day!==d){s.n=(s.day&&d-s.day===1?s.n||0:0)+1;s.day=d;try{localStorage.rvStreak=JSON.stringify(s);}catch{}}
+  if(FB&&USER){const best=n===ROUNDS?Math.max(total,ACCT&&ACCT.best||0,store.get()):ACCT&&ACCT.best||0;
+    ACCT={...(ACCT||{}),best,streak:Math.max(s.n||0,0),day:s.day};
+    FB.setDoc(FB.doc(FB.db,"users",USER.uid),{name:USER.displayName||"",best,streak:s.n||0,day:s.day,updated:Date.now()},{merge:true}).catch(()=>{});}
+}
+async function loadFB(){
+  if(!FB_CONFIG||FB)return FB;
+  const [a,au,fs]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-auth.js`),import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-firestore.js`)]);
+  const app_=a.initializeApp(FB_CONFIG), auth=au.getAuth(app_);
+  FB={auth,db:fs.getFirestore(app_),provider:new au.GoogleAuthProvider(),signInWithPopup:au.signInWithPopup,signInWithRedirect:au.signInWithRedirect,signOut:au.signOut,doc:fs.doc,getDoc:fs.getDoc,setDoc:fs.setDoc};
+  au.onAuthStateChanged(auth,async u=>{
+    USER=u; ACCT=null;
+    if(u){try{const d=await FB.getDoc(FB.doc(FB.db,"users",u.uid));ACCT=d.exists()?d.data():{};
+      const mine=streakGet();  // merge: keep the better of this device and the account
+      if(ACCT.day&&ACCT.day>(mine.day||0)){try{localStorage.rvStreak=JSON.stringify({day:ACCT.day,n:ACCT.streak||0});}catch{}}
+      if((ACCT.best||0)>store.get())store.set(ACCT.best);
+      if(!lsGet("rvName"))lsSet("rvName",cleanName((u.displayName||"").split(" ")[0]));}catch{}}
+    if(document.getElementById("acct"))acctUI();
+  });
+  return FB;
+}
+function acctUI(){
+  const el=document.getElementById("acct"); if(!el)return;
+  const st=streakNow(), streak=st?`<div>🔥 ${st}-day streak</div>`:"";
+  if(!FB_CONFIG){el.innerHTML=streak?`<div class="card">${streak}</div>`:"";return;}
+  if(USER){el.innerHTML=`<div class="card"><div class="row"><b>${esc((USER.displayName||"Signed in").split(" ")[0])}</b><span>Best ${store.get()} / 700</span></div>${streak}<button class="alt" id="so">Sign out</button></div>`;
+    document.getElementById("so").onclick=async()=>{await FB.signOut(FB.auth);};}
+  else{el.innerHTML=`<div class="card">${streak}<div class="mute">Sign in to keep your streak and best score on every device. You can play without it.</div><button class="alt" id="si">Sign in with Google</button><p class="mute" id="sim"></p></div>`;
+    document.getElementById("si").onclick=async()=>{
+      const m=document.getElementById("sim");
+      try{await loadFB();try{await FB.signInWithPopup(FB.auth,FB.provider);}catch(e){
+        if(e&&(e.code==="auth/popup-blocked"||e.code==="auth/operation-not-supported-in-this-environment"))await FB.signInWithRedirect(FB.auth,FB.provider);
+        else if(!e||e.code!=="auth/popup-closed-by-user"&&e.code!=="auth/cancelled-popup-request")throw e;}}
+      catch(e){if(m)m.textContent="Sign-in didn't work"+(e&&e.code?" ("+e.code+")":"")+". If you're on a school account, try a personal one.";}
+    };}
+}
+if(FB_CONFIG)loadFB().catch(()=>{});
 const hb=document.getElementById("hb");
 const sync=()=>document.body.classList.toggle("off",!app.querySelector("#rnd"));
 new MutationObserver(sync).observe(app,{childList:true});
+const mb=document.getElementById("mb"), showMute=()=>{mb.textContent=muted?"🔇":"🔊";mb.setAttribute("aria-pressed",muted);};
+mb.onclick=()=>{muted=!muted;try{localStorage.rvMute=muted?"1":"0";}catch{}showMute();wake();sfx("ok");};showMute();
 hb.onclick=()=>{
   if(PM){if(confirm("Leave this crew and go home?"))leaveParty();}
   else if(app.querySelector("#in")||app.querySelector("#f")){if(confirm("Leave this flight and go home? Your progress will be lost."))home();}
