@@ -518,8 +518,9 @@ function results(){
 /* ---------- Crew launch (party mode): every player on their own device ----------
    One device hosts (it runs the rules); the others connect to it with a 4-letter code. */
 let TURN_MS=20000, GAP_MS=7000;
-const MAXP=8, PNAME="revillion-";
-const DEF_CFG={lives:3,turn:20,fails:2,hot:8,earn:200,maxLives:5,subject:"m"};
+const PNAME="revillion-";
+const DEF_CFG={mode:"turns",maxp:8,rounds:5,rtime:25,lives:3,turn:20,fails:2,hot:8,earn:200,maxLives:5,subject:"m"};
+let RES_MS=12000;
 // Free relay (TURN) so phones on different networks can connect.
 const ICE=[
   {urls:"stun:stun.relay.metered.ca:80"},
@@ -576,10 +577,11 @@ function broadcast(){
 function hostMsg(c,d){
   const S=PM.S;
   if(d.t==="join"){
-    if(S.phase!=="lobby"||S.players.length>=MAXP){c.send({t:"deny",why:S.phase!=="lobby"?"That game has already started.":"That crew is full."});return;}
+    if(S.phase!=="lobby"||S.players.length>=S.cfg.maxp){c.send({t:"deny",why:S.phase!=="lobby"?"That game has already started.":"That crew is full."});return;}
     PM.conns[c.peer]=c; S.players.push({id:c.peer,name:cleanName(d.name)||"Player "+(S.players.length+1),lives:S.cfg.lives,named:0,score:0,earned:0}); broadcast();
   }else if(d.t==="ans"){const m=answer(c.peer,String(d.text||""));if(m)c.send({t:"msg",text:m});}
   else if(d.t==="pass"){if(S.phase==="turn"&&who().id===c.peer)fail("passed");}
+  else if(d.t==="sub"){rareSub(c.peer,String(d.text||""));}
   else if(d.t==="typ"){if(S.phase==="turn"&&who().id===c.peer)relayTyp(String(d.text||"").slice(0,40),c.peer);}
 }
 // Live typing: the player whose turn it is sends what they've typed; the host passes it on.
@@ -601,14 +603,18 @@ function hostLeft(id){
   const S=PM&&PM.S; if(!S)return; delete PM.conns[id];
   const i=S.players.findIndex(p=>p.id===id); if(i<0)return;
   if(S.phase==="lobby"){S.players.splice(i,1);return broadcast();}
+  if(S.cfg.mode==="rare"){S.players[i].left=true;if(PM.subs)delete PM.subs[id];const act=S.players.filter(p=>!p.left).length;
+    if(act<2&&S.phase!=="rover"){return rareOver();}
+    if(S.phase==="rturn"&&Object.keys(PM.subs).length>=act){clearTimeout(PM.timerH);return rareResolve();}
+    return broadcast();}
   const wasTurn=S.phase==="turn"&&S.turn===i; S.players[i].lives=0; S.players[i].left=true;
   if(alive().length<=1)return gameOver();
   if(wasTurn){clearTimeout(PM.timerH);advance();startTurn();}else broadcast();
 }
-function resetPlayers(){const S=PM.S;S.players.forEach(p=>{p.lives=S.cfg.lives;p.named=0;p.score=0;p.earned=0;});}
+function resetPlayers(){const S=PM.S;S.players.forEach(p=>{p.lives=S.cfg.lives;p.named=0;p.score=0;p.earned=0;p.wins=0;p.pts=0;});}
 function startGame(){
   const S=PM.S,sub=S.cfg.subject; PM.pool=Q.map((_,i)=>i).filter(i=>subjOK(sub,i)); PM.deck=rshuf(PM.pool);
-  S.subject=sub; S.cats=0; S.turn=0; resetPlayers(); nextCategory();
+  S.subject=sub; S.cats=0; S.turn=0; S.round=0; resetPlayers(); if(S.cfg.mode==="rare")rareNext(); else nextCategory();
 }
 function nextCategory(){
   const S=PM.S; if(!PM||S.phase==="over")return; if(!PM.deck.length)PM.deck=rshuf(PM.pool);
@@ -646,10 +652,39 @@ function endCategory(why){
 function gameOver(){
   const S=PM.S; clearTimeout(PM.timerH); clearTimeout(PM.nextH); S.phase="over"; const w=alive(); S.winner=w.length===1?w[0].name:""; S.seq++; broadcast();
 }
+/* ----- Rare race: everyone answers at once; the correct answer said by the fewest players wins the round ----- */
+function rareNext(){
+  const S=PM.S,C=S.cfg; clearTimeout(PM.nextH);
+  if(S.round>=C.rounds)return rareOver();
+  if(!PM.deck.length)PM.deck=rshuf(PM.pool);
+  PM.q=Q[PM.deck.pop()]; PM.subs={}; S.round++; S.prompt=PM.q.p; S.topic=PM.q.t; S.rr=null; S.phase="rturn";
+  const ms=C.rtime*1000; S.tms=ms; PM.timerEnd=Date.now()+ms; PM.timerH=setTimeout(rareResolve,ms); broadcast();
+}
+function sendCnt(n){for(const id in PM.conns){try{PM.conns[id].send({t:"cnt",n});}catch{}}showCnt(n);}
+function showCnt(n){const el=document.getElementById("cnt"),S=PM&&PM.S;if(el&&S)el.textContent=n+"/"+S.players.filter(p=>!p.left).length+" locked in";}
+function rareSub(pid,text){
+  const S=PM.S; if(S.phase!=="rturn")return; const p=S.players.find(x=>x.id===pid); if(!p||p.left)return;
+  PM.subs[pid]=text.slice(0,60); const n=Object.keys(PM.subs).length; sendCnt(n);
+  if(n>=S.players.filter(x=>!x.left).length){clearTimeout(PM.timerH);rareResolve();}
+}
+function rareResolve(){
+  const S=PM.S; if(S.phase!=="rturn")return; clearTimeout(PM.timerH);
+  const groups=new Map(), none=[];
+  S.players.filter(p=>!p.left).forEach(p=>{const tx=PM.subs[p.id],hit=tx?match(PM.q,tx):null;
+    if(!hit){none.push(p.name);return;} const g=groups.get(hit)||{name:hit.name,pts:hit.pts,ids:[],who:[]};g.ids.push(p.id);g.who.push(p.name);groups.set(hit,g);});
+  const rows=[...groups.values()].sort((a,b)=>a.ids.length-b.ids.length||b.pts-a.pts);
+  const best=rows[0], win=best?rows.filter(r=>r.ids.length===best.ids.length&&r.pts===best.pts):[];
+  rows.forEach(r=>r.ids.forEach(id=>{const p=S.players.find(x=>x.id===id);p.pts+=r.pts;}));
+  win.forEach(r=>r.ids.forEach(id=>{S.players.find(x=>x.id===id).wins++;}));
+  S.rr={rows:rows.map(r=>({name:r.name,pts:r.pts,n:r.ids.length,who:r.who.slice(0,10),more:Math.max(0,r.who.length-10),win:win.includes(r)})),none:none.slice(0,12),noneMore:Math.max(0,none.length-12),
+    winners:win.flatMap(r=>r.who).slice(0,8)};
+  S.phase="rres"; PM.timerEnd=Date.now()+RES_MS; PM.nextH=setTimeout(rareNext,RES_MS); broadcast();
+}
+function rareOver(){const S=PM.S;clearTimeout(PM.timerH);clearTimeout(PM.nextH);S.phase="rover";S.seq++;broadcast();}
 function playAgain(){const S=PM.S;S.players=S.players.filter(p=>!p.left);resetPlayers();S.phase="lobby";S.turn=0;broadcast();}
 function setCfg(k,v){
   const S=PM.S,C=S.cfg; if(S.phase!=="lobby")return;
-  C[k]=+v; if(C.maxLives<C.lives)C.maxLives=C.lives;
+  C[k]=(k==="mode")?v:+v; if(k==="mode")C.maxp=v==="rare"?20:8; if(C.maxLives<C.lives)C.maxLives=C.lives;
   S.players.forEach(p=>p.lives=C.lives); broadcast();
 }
 
@@ -660,7 +695,7 @@ async function joinGame(name,code){
   const fail=m=>{if(PM&&PM.peer===peer)partyHome(m);};
   peer.on("open",()=>{const c=peer.connect(PNAME+code,{reliable:true});PM.conn=c;
     c.on("open",()=>c.send({t:"join",name}));
-    c.on("data",d=>{if(d.t==="state"){PM.S=d.S;PM.me=d.me;render();}else if(d.t==="msg")flash(d.text);else if(d.t==="typ")showTyp(d.text);else if(d.t==="deny")fail(d.why);});
+    c.on("data",d=>{if(d.t==="state"){PM.S=d.S;PM.me=d.me;render();}else if(d.t==="msg")flash(d.text);else if(d.t==="typ")showTyp(d.text);else if(d.t==="cnt")showCnt(d.n);else if(d.t==="deny")fail(d.why);});
     c.on("close",()=>fail("The host left the game."));});
   peer.on("error",e=>fail(e.type==="peer-unavailable"?"No crew found with that code.":"Connection problem ("+e.type+")."));
   setTimeout(()=>{if(PM&&PM.peer===peer&&!PM.S)fail("Couldn't reach that crew. Check the code and that the host's page is open"+(TURN.app?".":", or try the same Wi-Fi as the host."));},12000);
@@ -669,27 +704,31 @@ function flash(t){const m=document.getElementById("msg");if(m)m.textContent=t;co
 
 /* ----- screen for everyone ----- */
 const CFG_OPTS={
-  lives:["Lives each",[1,2,3,4,5],v=>v],
-  turn:["Seconds per turn",[10,15,20,30,45],v=>v+"s"],
-  fails:["Misses that end a round",[1,2,3],v=>v],
-  hot:["After this many answers, one miss ends it",[0,5,8,12],v=>v?v+" answers":"Never"],
-  earn:["Extra life every … points",[0,100,200,300,500],v=>v?v+" points":"Off"],
-  maxLives:["Most lives you can hold",[3,4,5,6,8],v=>v]
+  mode:["Game mode",["turns","rare"],v=>v==="rare"?"Rare race (big groups, all at once)":"Take turns (last one flying wins)","all"],
+  maxp:["Most players",[4,8,12,20,30,40],v=>v,"all"],
+  rounds:["Rounds",[3,5,7,10,15],v=>v,"rare"],
+  rtime:["Seconds to answer",[15,20,25,30,45],v=>v+"s","rare"],
+  lives:["Lives each",[1,2,3,4,5],v=>v,"turns"],
+  turn:["Seconds per turn",[10,15,20,30,45],v=>v+"s","turns"],
+  fails:["Misses that end a round",[1,2,3],v=>v,"turns"],
+  hot:["After this many answers, one miss ends it",[0,5,8,12],v=>v?v+" answers":"Never","turns"],
+  earn:["Extra life every … points",[0,100,200,300,500],v=>v?v+" points":"Off","turns"],
+  maxLives:["Most lives you can hold",[3,4,5,6,8],v=>v,"turns"]
 };
 function render(){
   if(!PM||!PM.S)return; clearInterval(timer); scrollTo(0,0);
   const S=PM.S, C=S.cfg, me=PM.me, host=PM.role==="host", c=document.getElementById("scene").classList; c.remove("home");
-  fly(Math.min(1,(S.cats||0)/10));
+  const rare=C.mode==="rare"; fly(Math.min(1,((rare?S.round:S.cats)||0)/(rare?Math.max(1,C.rounds):10)));
   if(S.seq!==seenSeq){seenSeq=S.seq; if(S.last&&S.last.ok)boostUntil=performance.now()+1000; if(S.last)sfx(S.last.ok?(S.last.bonus?"life":"ok"):"miss"); if(S.phase==="over")setTimeout(()=>sfx("over"),400);}
   const board=`<div class="card">${S.players.map((p,i)=>`<div class="row"><span>${S.phase==="turn"&&i===S.turn?"▶ ":""}${esc(p.name)}${p.id===me?" (you)":""}</span><span>${p.left?"left":p.lives>0?hearts(p.lives,C)+" · "+p.score:"out · "+p.score}</span></div>`).join("")}</div>`;
   if(S.phase==="lobby"){
     const link=location.origin+location.pathname+"?join="+S.code, subName=subjName(C.subject);
     const subSel=`<div class="card"><b>Subjects</b><div id="psub"></div></div>`;
-    const opts=host?Object.entries(CFG_OPTS).map(([k,[l,vals,f]])=>`<label>${l}<select data-k="${k}">${vals.map(v=>`<option value="${v}"${C[k]===v?" selected":""}>${f(v)}</option>`).join("")}</select></label>`).join(""):
-      `<div class="card"><b>Rules</b><div>${esc(subName)}</div><div>${C.lives} ${C.lives===1?"life":"lives"} · ${C.turn}s per turn</div><div>${C.fails} ${C.fails===1?"miss ends":"misses end"} a round${C.hot?" (1 after "+C.hot+" answers)":""}</div><div>${C.earn?"Extra life every "+C.earn+" points (up to "+C.maxLives+")":"No extra lives"}</div></div>`;
+    const opts=host?Object.entries(CFG_OPTS).filter(([k,o])=>o[3]==="all"||o[3]===C.mode).map(([k,[l,vals,f]])=>`<label>${l}<select data-k="${k}">${vals.map(v=>`<option value="${v}"${C[k]===v?" selected":""}>${f(v)}</option>`).join("")}</select></label>`).join(""):
+      C.mode==="rare"?`<div class="card"><b>Rare race</b><div>${esc(subName)}</div><div>${C.rounds} rounds · ${C.rtime}s to answer</div><div>Everyone answers at once. The correct answer said by the fewest people wins the round. A tie goes to the rarest answer.</div></div>`:`<div class="card"><b>Rules</b><div>${esc(subName)}</div><div>${C.lives} ${C.lives===1?"life":"lives"} · ${C.turn}s per turn</div><div>${C.fails} ${C.fails===1?"miss ends":"misses end"} a round${C.hot?" (1 after "+C.hot+" answers)":""}</div><div>${C.earn?"Extra life every "+C.earn+" points (up to "+C.maxLives+")":"No extra lives"}</div></div>`;
     app.innerHTML=`<h1>Crew launch</h1><div class="card"><div class="mute">Crew code</div><div class="pts" style="letter-spacing:.25em">${esc(S.code)}</div>
       <button class="alt" id="cp">Copy invite link</button></div>
-      <div class="card"><b>Crew (${S.players.length}/${MAXP})</b>${S.players.map(p=>`<div>${esc(p.name)}${p.id===me?" (you)":""}</div>`).join("")}</div>
+      <div class="card"><b>Crew (${S.players.length}/${C.maxp})</b>${S.players.map(p=>`<div>${esc(p.name)}${p.id===me?" (you)":""}</div>`).join("")}</div>
       ${host?`<h2>Settings</h2>${subSel}${opts}`:`${opts}<p class="mute">Waiting for the host to start…</p>`}
       ${GAP}${host?`<button id="go"${S.players.length<2?" disabled":""}>${S.players.length<2?"Waiting for crew…":"Launch!"}</button>`:""}<button class="alt" id="lv">Leave</button>`;
     if(host){document.getElementById("psub").append(chips(C.subject,v=>{C.subject=v;PM.S.cfg.subject=v;for(const id in PM.conns){try{PM.conns[id].send({t:"state",S:PM.S,me:id});}catch{}}}));
@@ -697,6 +736,32 @@ function render(){
       document.getElementById("go").onclick=()=>{if(S.players.length>=2)startGame();};}
     document.getElementById("cp").onclick=async()=>{try{await navigator.clipboard.writeText(link);document.getElementById("cp").textContent="Copied!";}catch{document.getElementById("cp").textContent=link;}};
     document.getElementById("lv").onclick=leaveParty;
+  }else if(S.phase==="rturn"){
+    app.innerHTML=`<div class="row"><b>Round ${S.round} / ${C.rounds}</b><span id="s"></span></div><div class="bar"><i id="b"></i></div>
+      <h2>${esc(S.prompt)}</h2><p class="mute">Give a correct answer that few others will think of. The one said by the fewest players wins.</p>
+      <form id="f"><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Your answer" aria-label="Your answer"><button>Lock it in</button></form>
+      <p id="msg" role="status"></p><p class="mute" id="cnt">0/${S.players.filter(p=>!p.left).length} locked in</p>`;
+    const inp=document.getElementById("in"); if(matchMedia("(pointer:fine)").matches)inp.focus();
+    document.getElementById("f").onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;
+      if(host)rareSub("host",v);else PM.conn.send({t:"sub",text:v});document.getElementById("msg").textContent="Locked in: "+v+" ✓ You can change it until time's up.";};
+    const ms=S.tms||C.rtime*1000, end=Date.now()+S.left, tick=()=>{const l=Math.max(0,end-Date.now());const s=document.getElementById("s"),b=document.getElementById("b");if(s)s.textContent=Math.ceil(l/1000)+"s";if(b)b.style.width=l/ms*100+"%";};
+    tick(); timer=setInterval(tick,200);
+  }else if(S.phase==="rres"){
+    const R=S.rr, myName=(S.players.find(p=>p.id===me)||{}).name, mine=R.rows.find(r=>r.who.includes(myName)), standings=[...S.players].sort((a,b)=>b.wins-a.wins||b.pts-a.pts).slice(0,8);
+    app.innerHTML=`<h1>${R.winners.length?"🏆 "+esc(R.winners.join(", ")):"No winner"}</h1>
+      <h2>${esc(S.prompt)}</h2>
+      ${R.rows.length?`<p class="mute">Fewest players wins. A tie goes to the rarest answer.</p>`:`<p class="mute">Nobody gave a valid answer.</p>`}
+      <div class="card">${R.rows.map(r=>`<div class="row"><span>${r.win?"🏆 ":""}<b>${esc(r.name)}</b> <small>(${r.pts} pts)</small><br><small>${r.who.map(esc).join(", ")}${r.more?" +"+r.more+" more":""}</small></span><span>×${r.n}</span></div>`).join("")}
+      ${R.none.length?`<div class="row"><span class="mute">No valid answer: ${R.none.map(esc).join(", ")}${R.noneMore?" +"+R.noneMore+" more":""}</span></div>`:""}</div>
+      <div class="card"><b>Round wins</b>${standings.map(p=>`<div class="row"><span>${esc(p.name)}${p.id===me?" (you)":""}</span><span>${p.wins} · ${p.pts} pts</span></div>`).join("")}</div>
+      ${GAP}<p class="mute" id="s"></p>`;
+    const end=Date.now()+S.left, tick=()=>{const s=document.getElementById("s");if(s)s.textContent=(S.round>=C.rounds?"Final result in ":"Next round in ")+Math.ceil(Math.max(0,end-Date.now())/1000)+"s";};tick();timer=setInterval(tick,300);
+  }else if(S.phase==="rover"){
+    const rank=[...S.players].sort((a,b)=>b.wins-a.wins||b.pts-a.pts), top=rank.filter(p=>p.wins===rank[0].wins&&p.pts===rank[0].pts);
+    app.innerHTML=`<h1>${top.length===1?esc(top[0].name)+" wins!":"Tie: "+esc(top.map(p=>p.name).join(", "))}</h1>
+      <div class="card"><b>Final standings</b>${rank.slice(0,12).map((p,i)=>`<div class="row"><span>${i+1}. ${esc(p.name)}${p.id===me?" (you)":""}${p.left?" (left)":""}</span><span>${p.wins} wins · ${p.pts} pts</span></div>`).join("")}</div>${GAP}
+      ${host?`<button id="again">Play again</button>`:`<p class="mute">Waiting for the host…</p>`}<button class="alt" id="lv">Leave</button>`;
+    if(host)document.getElementById("again").onclick=playAgain; document.getElementById("lv").onclick=leaveParty;
   }else if(S.phase==="turn"){
     const p=S.players[S.turn], mine=p.id===me, last=S.last;
     const note=last?(last.ok?`✓ ${esc(last.who)}: ${esc(last.text)} (+${last.pts})${last.bonus?" · ♥ extra life!":""}`:`✗ ${esc(last.who)} ${esc(last.reason)}`):"";
