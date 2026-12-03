@@ -24,16 +24,38 @@ pts is 20, 40, 60, 80 or 100, higher for answers students are less likely to thi
 Reply with JSON only, in exactly this shape:
 {"questions":[{"t":"Maths (Edexcel)","p":"Name any ...","a":[{"names":["Display name","synonym"],"pts":20}]}]}`;
 
-const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent";
-const res = await fetch(url, {
-  method: "POST",
-  headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
-  body: JSON.stringify({
-    contents: [{ parts: [{ text: input }] }],
-    generationConfig: { responseMimeType: "application/json" },
-  }),
-});
-if (!res.ok) throw new Error(`Gemini error ${res.status}: ${await res.text()}`);
+const models = ["gemini-3.5-flash", "gemini-2.5-flash"];   // second one is the fallback
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function ask() {
+  let lastErr = "";
+  for (const model of models) {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
+    for (let attempt = 1; attempt <= 5; attempt++) {
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: input }] }],
+            generationConfig: { responseMimeType: "application/json" },
+          }),
+        });
+        if (res.ok) return res;
+        lastErr = `${model} ${res.status}: ${(await res.text()).slice(0, 300)}`;
+        // 429 / 5xx are temporary: wait and retry. Anything else (bad key, bad request) won't fix itself.
+        if (res.status !== 429 && res.status < 500) break;
+      } catch (e) {
+        lastErr = `${model} network error: ${e.message}`;
+      }
+      const wait = Math.min(60000, 5000 * 2 ** (attempt - 1)) + Math.random() * 1000;
+      console.log(`${lastErr}. Retrying in ${Math.round(wait / 1000)}s (attempt ${attempt}/5)`);
+      await sleep(wait);
+    }
+    console.log(`Giving up on ${model}, trying the next model if there is one`);
+  }
+  throw new Error(`Gemini failed: ${lastErr}`);
+}
+const res = await ask();
 
 const data = await res.json();
 const text = data.candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
