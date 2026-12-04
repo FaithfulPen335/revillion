@@ -63,6 +63,14 @@ button.alt{background:#2b2a5c}
 button:disabled{opacity:.5}
 button:active{translate:4px 4px;box-shadow:none}
 .chip{border:2px solid #1d1b38}.chip.top{border-color:var(--acc)}
+/* rarity colours: 20 common (white) up to 100 legendary (shimmering gold) */
+.r0{color:#9aa0c8}.r20{color:#f8f9ff}.r40{color:#5be584}.r60{color:#4cc2ff}.r80{color:#c58bff}
+.r100{background:linear-gradient(90deg,#ffd166,#ff7ad9,#7af0ff,#ffd166);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#ffd166;animation:shine 2.4s steps(12) infinite}
+@keyframes shine{to{background-position:300% 0}}
+.chip.r20{border-color:#f8f9ff}.chip.r40{border-color:#5be584}.chip.r60{border-color:#4cc2ff}.chip.r80{border-color:#c58bff}.chip.r100{border-color:#ffd166}
+.pts.r100{font-size:3rem}
+.legend{font-size:.8rem}.legend span{display:inline-block;margin:2px 8px 2px 0;font-weight:700}
+@media (prefers-reduced-motion:reduce){.r100{animation:none}}
 .bar,.bar i{border-radius:0}.bar{height:12px;border:2px solid #1d1b38}
 .bar i{background:repeating-linear-gradient(90deg,var(--acc) 0 8px,#b9862a 8px 10px)}
 h1{font-size:3.2rem;text-shadow:4px 4px 0 #1d1b38}
@@ -392,6 +400,8 @@ function shuffle(seed){
 }
 const app=document.getElementById("app"), ROUNDS=7, SECS=40;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const rc=p=>"r"+(p>=100?100:p>=80?80:p>=60?60:p>=40?40:p>0?20:0);
+const LEGEND=`<p class="legend mute"><span class="r20">20 Common</span><span class="r40">40 Uncommon</span><span class="r60">60 Rare</span><span class="r80">80 Epic</span><span class="r100">100 Legendary</span></p>`;
 const rank=p=>p>=100?"Deep space!":p>=80?"Orbit":p>=60?"Stratosphere":p>=40?"Above the clouds":p>0?"Lift-off":"Still on the launch pad";
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
 const store={get(){try{return +localStorage.rvBest||0}catch{return 0}},set(v){try{localStorage.rvBest=v}catch{}}};
@@ -491,10 +501,10 @@ function reveal(q,hit){
   document.getElementById("scene").classList.add("reveal");
   const pts=hit?hit.pts:0; G.res.push(pts); sfx(!hit?"miss":pts>=80?"big":"ok");
   const last=G.n===G.ids.length-1;
-  app.innerHTML=`${altitude()}<div class="card"><div class="pts">+${pts}</div><b>${rank(pts)}</b><div>${hit?esc(hit.name):"No answer"}</div>${hit&&G.typed?`<small>Autocorrected from “${esc(G.typed)}”</small>`:""}</div>
+  app.innerHTML=`${altitude()}<div class="card"><div class="pts ${rc(pts)}">+${pts}</div><b class="${rc(pts)}">${rank(pts)}</b><div class="${rc(pts)}">${hit?esc(hit.name):"No answer"}</div>${hit&&G.typed?`<small>Autocorrected from “${esc(G.typed)}”</small>`:""}</div>
   ${GAP}<h2>${esc(q.p)}</h2><p class="mute">Some accepted answers (rarest first)</p>
-  <div>${[...q.a].sort((a,b)=>b.pts-a.pts).filter((a,i)=>i<8||a===hit||(a.pts<100&&i%Math.ceil(q.a.length/20)===0)).map(a=>`<span class="chip${a===hit?" top":""}">${esc(a.name)} · ${a.pts}</span>`).join("")}</div>
-  <p class="mute">${q.a.length} answers accepted</p>
+  <div>${[...q.a].sort((a,b)=>b.pts-a.pts).filter((a,i)=>i<8||a===hit||(a.pts<100&&i%Math.ceil(q.a.length/20)===0)).map(a=>`<span class="chip ${rc(a.pts)}${a===hit?" top":""}">${esc(a.name)} · ${a.pts}</span>`).join("")}</div>
+  <p class="mute">${q.a.length} answers accepted</p>${LEGEND}
   <button id="nx">${last?"See results":"Next question"}</button>`;
   const b=document.getElementById("nx"); b.onclick=()=>{G.n++;last?results():ask();};
   scrollTo(0,0);
@@ -751,7 +761,7 @@ function render(){
     app.innerHTML=`<h1>${R.winners.length?"🏆 "+esc(R.winners.join(", ")):"No winner"}</h1>
       <h2>${esc(S.prompt)}</h2>
       ${R.rows.length?`<p class="mute">Fewest players wins. A tie goes to the rarest answer.</p>`:`<p class="mute">Nobody gave a valid answer.</p>`}
-      <div class="card">${R.rows.map(r=>`<div class="row"><span>${r.win?"🏆 ":""}<b>${esc(r.name)}</b> <small>(${r.pts} pts)</small><br><small>${r.who.map(esc).join(", ")}${r.more?" +"+r.more+" more":""}</small></span><span>×${r.n}</span></div>`).join("")}
+      <div class="card">${R.rows.map(r=>`<div class="row"><span>${r.win?"🏆 ":""}<b class="${rc(r.pts)}">${esc(r.name)}</b> <small class="${rc(r.pts)}">(${r.pts} pts)</small><br><small>${r.who.map(esc).join(", ")}${r.more?" +"+r.more+" more":""}</small></span><span>×${r.n}</span></div>`).join("")}
       ${R.none.length?`<div class="row"><span class="mute">No valid answer: ${R.none.map(esc).join(", ")}${R.noneMore?" +"+R.noneMore+" more":""}</span></div>`:""}</div>
       <div class="card"><b>Round wins</b>${standings.map(p=>`<div class="row"><span>${esc(p.name)}${p.id===me?" (you)":""}</span><span>${p.wins} · ${p.pts} pts</span></div>`).join("")}</div>
       ${GAP}<p class="mute" id="s"></p>`;
@@ -764,7 +774,7 @@ function render(){
     if(host)document.getElementById("again").onclick=playAgain; document.getElementById("lv").onclick=leaveParty;
   }else if(S.phase==="turn"){
     const p=S.players[S.turn], mine=p.id===me, last=S.last;
-    const note=last?(last.ok?`✓ ${esc(last.who)}: ${esc(last.text)} (+${last.pts})${last.bonus?" · ♥ extra life!":""}`:`✗ ${esc(last.who)} ${esc(last.reason)}`):"";
+    const note=last?(last.ok?`✓ ${esc(last.who)}: <b class="${rc(last.pts)}">${esc(last.text)} (+${last.pts})</b>${last.bonus?" · ♥ extra life!":""}`:`✗ ${esc(last.who)} ${esc(last.reason)}`):"";
     app.innerHTML=`<div class="row"><b>${mine?"Your turn!":esc(p.name)+"'s turn"}</b><span id="s"></span></div><div class="bar"><i id="b"></i></div>${board}
       ${note?`<p class="mute">${note}</p>`:""}<h2>${esc(S.prompt)}</h2><p class="mute">${S.hits} named so far · ${C.hot&&S.hits>=C.hot?"one miss ends the round":C.fails+(C.fails===1?" miss ends":" misses end")+" the round"}</p>
       ${mine?`<form id="f"><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type one answer" aria-label="Your answer"><button>Lock it in</button></form><p id="msg" role="status"></p><button class="alt" id="pass">I can't think of one</button>`:`<p class="mute">Waiting for ${esc(p.name)}…</p><p class="typing" id="typ"> </p>`}`;
@@ -824,7 +834,7 @@ try{
 }catch(e){cx=cv.getContext("2d",{alpha:false});}
 /* ---------- Optional Google sign-in (Firebase). Leave FB_CONFIG as null and none of this shows. ----------
    Signed in: your name, daily-play streak and best score are saved to your account and follow you between devices. */
-const FB_CONFIG=null; // paste your Firebase web config object here, e.g. {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
+const FB_CONFIG={apiKey:"AIzaSyA8rnE1PLhDwieii41IUwUyKT_QGFMykvo",authDomain:"revillion.firebaseapp.com",projectId:"revillion",storageBucket:"revillion.firebasestorage.app",messagingSenderId:"929584797001",appId:"1:929584797001:web:16c04713a46fc36470f698"}; // paste your Firebase web config object here, e.g. {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
 const FBV="10.14.1";
 let FB=null, USER=null, ACCT=null;
 const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
@@ -841,23 +851,55 @@ async function loadFB(){
   if(!FB_CONFIG||FB)return FB;
   const [a,au,fs]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-auth.js`),import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-firestore.js`)]);
   const app_=a.initializeApp(FB_CONFIG), auth=au.getAuth(app_);
-  FB={auth,db:fs.getFirestore(app_),provider:new au.GoogleAuthProvider(),signInWithPopup:au.signInWithPopup,signInWithRedirect:au.signInWithRedirect,signOut:au.signOut,doc:fs.doc,getDoc:fs.getDoc,setDoc:fs.setDoc};
+  FB={auth,db:fs.getFirestore(app_),provider:new au.GoogleAuthProvider(),signInWithPopup:au.signInWithPopup,signInWithRedirect:au.signInWithRedirect,signOut:au.signOut,doc:fs.doc,getDoc:fs.getDoc,setDoc:fs.setDoc,collection:fs.collection,query:fs.query,where:fs.where,getDocs:fs.getDocs,arrayUnion:fs.arrayUnion,arrayRemove:fs.arrayRemove,updateDoc:fs.updateDoc};
   au.onAuthStateChanged(auth,async u=>{
     USER=u; ACCT=null;
     if(u){try{const d=await FB.getDoc(FB.doc(FB.db,"users",u.uid));ACCT=d.exists()?d.data():{};
       const mine=streakGet();  // merge: keep the better of this device and the account
       if(ACCT.day&&ACCT.day>(mine.day||0)){try{localStorage.rvStreak=JSON.stringify({day:ACCT.day,n:ACCT.streak||0});}catch{}}
       if((ACCT.best||0)>store.get())store.set(ACCT.best);
-      if(!lsGet("rvName"))lsSet("rvName",cleanName((u.displayName||"").split(" ")[0]));}catch{}}
+      if(!lsGet("rvName"))lsSet("rvName",cleanName((u.displayName||"").split(" ")[0]));
+      if(!ACCT.code){ACCT.code=await newFriendCode();ACCT.friends=ACCT.friends||[];
+        await FB.setDoc(FB.doc(FB.db,"users",u.uid),{name:(u.displayName||"").split(" ")[0]||"Player",code:ACCT.code,friends:ACCT.friends,best:store.get(),streak:streakGet().n||0,day:streakGet().day||0,updated:Date.now()},{merge:true});}}catch(e){console.warn(e);}}
     if(document.getElementById("acct"))acctUI();
   });
   return FB;
+}
+const CODE_AL="ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+async function newFriendCode(){
+  for(let i=0;i<6;i++){let c="";for(let j=0;j<6;j++)c+=CODE_AL[Math.floor(Math.random()*CODE_AL.length)];
+    const r=await FB.getDocs(FB.query(FB.collection(FB.db,"users"),FB.where("code","==",c)));if(r.empty)return c;}
+  return Date.now().toString(36).toUpperCase().slice(-6);
+}
+async function friendsScreen(msg){
+  fly(0);document.getElementById("scene").classList.add("home");
+  app.innerHTML=`<h1>Friends</h1><div class="card"><div class="mute">Your friend code</div><div class="pts" style="letter-spacing:.15em;font-size:2rem">${esc(ACCT&&ACCT.code||"…")}</div><p class="mute">Share it so friends can add you. They'll see your name, best score and streak.</p></div>
+  <div class="card"><label>Add a friend's code<input id="fc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC123"></label><button id="fa">Add friend</button><p id="msg" role="status">${esc(msg||"")}</p></div>
+  <div id="fl" class="card"><p class="mute">Loading…</p></div>${GAP}<button class="alt" id="bk">Back</button>`;
+  document.getElementById("bk").onclick=home;
+  const msgEl=()=>document.getElementById("msg");
+  document.getElementById("fa").onclick=async()=>{
+    const c=document.getElementById("fc").value.trim().toUpperCase(); if(c.length<4)return msgEl().textContent="Enter a friend's code.";
+    if(c===ACCT.code)return msgEl().textContent="That's your own code!";
+    try{const r=await FB.getDocs(FB.query(FB.collection(FB.db,"users"),FB.where("code","==",c)));
+      if(r.empty)return msgEl().textContent="No one has that code.";
+      const uid=r.docs[0].id; if((ACCT.friends||[]).includes(uid))return msgEl().textContent="Already friends.";
+      await FB.updateDoc(FB.doc(FB.db,"users",USER.uid),{friends:FB.arrayUnion(uid)}); ACCT.friends=[...(ACCT.friends||[]),uid];
+      friendsScreen("Added "+(r.docs[0].data().name||"friend")+"!");
+    }catch(e){msgEl().textContent="Couldn't add that friend ("+(e.code||"error")+").";}};
+  try{
+    const ids=(ACCT&&ACCT.friends)||[], docs=await Promise.all(ids.map(id=>FB.getDoc(FB.doc(FB.db,"users",id)).then(d=>({id,d:d.exists()?d.data():null}))));
+    const rows=docs.filter(x=>x.d).sort((a,b)=>(b.d.best||0)-(a.d.best||0)), el=document.getElementById("fl"); if(!el)return;
+    el.innerHTML=rows.length?`<b>Friends</b>`+rows.map(x=>`<div class="row"><span>${esc(x.d.name||"Player")}${x.d.day&&dayNum()-x.d.day<=1&&x.d.streak?" 🔥"+x.d.streak:""}</span><span>${x.d.best||0} / 700 <button class="alt" style="width:auto;padding:2px 8px;margin:0 0 0 6px;font-size:.85rem" data-rm="${x.id}" aria-label="Remove friend">✕</button></span></div>`).join(""):`<p class="mute">No friends yet. Swap codes with someone!</p>`;
+    el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{await FB.updateDoc(FB.doc(FB.db,"users",USER.uid),{friends:FB.arrayRemove(b.dataset.rm)});ACCT.friends=ACCT.friends.filter(i=>i!==b.dataset.rm);friendsScreen();});
+  }catch(e){const el=document.getElementById("fl");if(el)el.innerHTML=`<p class="mute">Couldn't load friends (${esc(e.code||"error")}).</p>`;}
 }
 function acctUI(){
   const el=document.getElementById("acct"); if(!el)return;
   const st=streakNow(), streak=st?`<div>🔥 ${st}-day streak</div>`:"";
   if(!FB_CONFIG){el.innerHTML=streak?`<div class="card">${streak}</div>`:"";return;}
-  if(USER){el.innerHTML=`<div class="card"><div class="row"><b>${esc((USER.displayName||"Signed in").split(" ")[0])}</b><span>Best ${store.get()} / 700</span></div>${streak}<button class="alt" id="so">Sign out</button></div>`;
+  if(USER){el.innerHTML=`<div class="card"><div class="row"><b>${esc((USER.displayName||"Signed in").split(" ")[0])}</b><span>Best ${store.get()} / 700</span></div>${streak}<button id="fr">Friends</button><button class="alt" id="so">Sign out</button></div>`;
+    document.getElementById("fr").onclick=()=>friendsScreen();
     document.getElementById("so").onclick=async()=>{await FB.signOut(FB.auth);};}
   else{el.innerHTML=`<div class="card">${streak}<div class="mute">Sign in to keep your streak and best score on every device. You can play without it.</div><button class="alt" id="si">Sign in with Google</button><p class="mute" id="sim"></p></div>`;
     document.getElementById("si").onclick=async()=>{
