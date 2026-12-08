@@ -89,10 +89,11 @@ button:disabled{opacity:.5}
 button:active{translate:4px 4px;box-shadow:none}
 .chip{border:2px solid #1d1b38}.chip.top{border-color:var(--acc)}
 /* rarity colours: 20 common (white) up to 100 legendary (shimmering gold) */
-.r0{color:#9aa0c8}.r20{color:#f8f9ff}.r40{color:#5be584}.r60{color:#4cc2ff}.r80{color:#c58bff}
-.r100{color:#ffd166;text-shadow:2px 2px 0 #1d1b38;animation:shine 1.8s steps(6) infinite}
-@keyframes shine{0%{color:#ffd166}33%{color:#ff9bea}66%{color:#8ff3ff}100%{color:#ffd166}}
-.chip.r20{border-color:#f8f9ff}.chip.r40{border-color:#5be584}.chip.r60{border-color:#4cc2ff}.chip.r80{border-color:#c58bff}.chip.r100{border-color:#ffd166}
+.r0{color:#8f9bb5}.r20,.r40,.r60,.r80{text-shadow:1px 1px 0 #0a1a3399}.r20{color:#c9d4e6}.r40{color:#5cd0a6}.r60{color:#59aef5}.r80{color:#b08cf5}
+.r100{color:#f3c24f;text-shadow:2px 2px 0 #1d1b38;animation:shine 2s steps(6) infinite}
+@keyframes shine{0%{color:#f3c24f}50%{color:#fff0b0}100%{color:#f3c24f}}
+.chip.r20{border-left:6px solid #c9d4e6}.chip.r40{border-left:6px solid #5cd0a6}.chip.r60{border-left:6px solid #59aef5}.chip.r80{border-left:6px solid #b08cf5}.chip.r100{border-left:6px solid #f3c24f}
+.chip.top{box-shadow:0 0 0 2px #fff;border-color:#fff}
 .pts.r100{font-size:3rem}
 .legend{font-size:.8rem}.legend span{display:inline-block;margin:2px 8px 2px 0;font-weight:700}
 @media (prefers-reduced-motion:reduce){.r100{animation:none}}
@@ -205,7 +206,8 @@ requestAnimationFrame(draw);
 /* ---------- Deep-sea scene: the world scrolls upward as the submarine dives ---------- */
 const SEAF=4.2;                                   // screens of travel per full dive: bigger = a longer sink
 const DIG={"0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001","5":"111100111001111","6":"111100111101111","7":"111001001001001","8":"111101111101111","9":"111101111001111","m":"101111111101101"};
-function drawNum(s,x,y){for(const ch of s){const p=DIG[ch];if(p){for(let i=0;i<15;i++)if(p[i]==="1")R("#ffffff",x+i%3,y+Math.floor(i/3),1,1);}x+=4;}}
+Object.assign(DIG,{A:"010101111101101",B:"110101110101110",D:"110101101101110",E:"111100110100111",F:"111100110100100",G:"011100101101011",H:"101101111101101",I:"111010010010111",L:"100100100100111",M:"101111111101101",N:"110101101101101",R:"110101110101101",S:"011100010001110",T:"111010010010010",W:"101101101111101",Y:"101101010010010",U:"101101101101111"});
+function drawNum(s,x,y,col){for(const ch of s){const p=DIG[ch];if(p){for(let i=0;i<15;i++)if(p[i]==="1")R(col||"#ffffff",x+i%3,y+Math.floor(i/3),1,1);}x+=4;}}
 const SUBROWS=["..........kkkkk.........", "..........kywyk.........", "..........kyyyk.........", "....kkkkyyyyyyyykkkk....", "..kkyyyyyyyyyyyyyyyykk..", ".kyyyyyyyyyyyyyyyyyyyyk.", "kyyyyyywwyyywwyyywwyyyyk", "kyyyyyybbyyybbyyybbyyyyk", "kooooooooooooooooooooook", ".kooooooooooooooooooook.", "..kkooooooooooooooookk.."];
 const SUBP={k:"#1d1b38",y:"#ffd166",o:"#e0a030",w:"#d6f6ff",b:"#35b8ff"};
 const FISH=["..oo....",".oooo..o","ooowooo.",".oooo..o","..oo...."],FISHP={o:"#ff9f43",w:"#fff"};
@@ -262,7 +264,10 @@ function drawSea(ms,t){
   {const mx=(typeof G!=="undefined"&&G&&G.ids?G.ids.length*100:700),by=(rocketY===undefined?H*.65:rocketY)+6;cx.globalAlpha=.7;
    for(let d=0;d<=mx;d+=10){const ty=by+(d/mx-cur)*H*SEAF;if(ty<-6||ty>H+6)continue;const big=d%50===0;
      R("#ffffff",W-(big?7:4),ty,big?7:4,1);if(big){const s=d+"m";drawNum(s,W-9-s.length*4,ty-2);}}
-   cx.globalAlpha=1;}
+   cx.globalAlpha=1;
+   // where the ranks begin: a dashed line and a name at each zone
+   [[0,"SUNLIT"],[.25,"TWILIGHT"],[.5,"MIDNIGHT"],[.75,"ABYSS"],[1,"SEABED"]].forEach(([f,n])=>{const ty=by+(f-cur)*H*SEAF;if(ty<-8||ty>H+8)return;
+     cx.globalAlpha=.4;for(let x=0;x<W;x+=4)R("#ffffff",x,ty,2,1);cx.globalAlpha=1;drawNum(n,3,ty-7,"#0a1a33");drawNum(n,2,ty-8,"#ffffff");});}
   // the submarine (same slots as the rocket: home, reveal, question)
   const c=document.getElementById("scene").classList, goal=H*(c.contains("home")?.47:c.contains("reveal")?.33:.65);
   rocketY=rocketY===undefined||still?goal:rocketY+(goal-rocketY)*.16;
@@ -526,7 +531,7 @@ const app=document.getElementById("app"), ROUNDS=7, SECS=40;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rc=p=>"r"+(p>=100?100:p>=80?80:p>=60?60:p>=40?40:p>0?20:0);
 const LEGEND=`<p class="legend mute"><span class="r20">20 Common</span><span class="r40">40 Uncommon</span><span class="r60">60 Rare</span><span class="r80">80 Epic</span><span class="r100">100 Legendary</span></p>`;
-const rank=p=>THEME==="sea"?(p>=100?"The abyss!":p>=80?"Midnight zone":p>=60?"Twilight zone":p>=40?"Reef waters":p>0?"Splash!":"Still at the surface"):(p>=100?"Deep space!":p>=80?"Orbit":p>=60?"Stratosphere":p>=40?"Above the clouds":p>0?"Lift-off":"Still on the launch pad");
+const rank=p=>THEME==="sea"?(p>=100?"The abyss!":p>=80?"Midnight zone":p>=60?"Twilight zone":p>=40?"Sunlit zone":p>0?"Splash!":"Still at the surface"):(p>=100?"Deep space!":p>=80?"Orbit":p>=60?"Stratosphere":p>=40?"Above the clouds":p>0?"Lift-off":"Still on the launch pad");
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
 const store={get(){try{return +localStorage.rvBest||0}catch{return 0}},set(v){try{localStorage.rvBest=v}catch{}}};
 let G, timer;
@@ -546,7 +551,7 @@ const SFX={t1:()=>blip([523,659]),t2:()=>blip([523,659,784],.09),t3:()=>blip([52
 const sfx=n=>{try{SFX[n]();}catch{}};
 const tierOf=p=>p>=100?5:p>=80?4:p>=60?3:p>=40?2:p>0?1:0;
 /* ---------- Rarity effects: the rarer the answer, the bigger the show (pixel particles, glow, banner, shake) ---------- */
-const FXC={2:["#5be584","#b8ffd0"],3:["#4cc2ff","#c4ecff","#fff"],4:["#c58bff","#efd6ff","#fff","#ff9ad9"],5:["#ffd166","#ff7ad9","#7af0ff","#fff","#ffe9a8"]};
+const FXC={2:["#5cd0a6","#c2f5e2"],3:["#59aef5","#cfe8ff","#fff"],4:["#b08cf5","#e4d6ff","#fff"],5:["#f3c24f","#fff0b0","#fff","#ffe08a"]};
 const FXB={3:["RARE","#4cc2ff"],4:["EPIC!","#c58bff"],5:["LEGENDARY!","#ffd166"]};
 let fxP=[], fxRun=false, fxLast=0;
 function fx(pts){
@@ -700,19 +705,23 @@ function reveal(q,hit){
   if(!hit) G.typed="";
   const pts=hit?hit.pts:0, sinkMs=hit&&!still?1800+pts*14:0;
   if(!sinkMs)document.getElementById("scene").classList.add("reveal");
-   G.res.push(pts); (G.log=G.log||[]).push({q,hit,typed:hit?(G.typed||hit.name):"",tries:G.tries||[]}); sfx(!hit?"miss":"t"+tierOf(pts)); if(hit){fx(pts);if(G.qs===Q||FRESH&&G.qs===FRESH.qs)countAnswer(q,hit);}
+   G.res.push(pts); (G.log=G.log||[]).push({q,hit,typed:hit?(G.typed||hit.name):"",tries:G.tries||[]});
+  const fire=()=>{sfx(!hit?"miss":"t"+tierOf(pts));if(hit)fx(pts);};if(!sinkMs)fire();
+  if(hit&&(G.qs===Q||FRESH&&G.qs===FRESH.qs))countAnswer(q,hit);
   const last=G.n===G.ids.length-1;
   app.innerHTML=`${altitude()}<div class="card"><div class="pts ${rc(pts)}">+${pts}</div><b class="${rc(pts)}">${rank(pts)}</b><div class="${rc(pts)} ans">${hit?esc(hit.name):"No answer"}</div>${hit&&G.typed?`<small>Autocorrected from “${esc(G.typed)}”</small>`:""}</div>
   ${GAP}<h2>${esc(q.p)}</h2><p class="mute">Some accepted answers (rarest first)</p>
   <div>${[...q.a].sort((a,b)=>b.pts-a.pts).filter((a,i)=>i<8||a===hit||(a.pts<100&&i%Math.ceil(q.a.length/20)===0)).map(a=>`<span class="chip ${rc(a.pts)}${a===hit?" top":""}">${esc(a.name)} · ${a.pts}</span>`).join("")}</div>
   <p class="mute">${q.a.length} answers accepted</p>${LEGEND}
   <button id="nx">${last?"See results":"Next question"}</button>`;
-  if(hit&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const pe=app.querySelector(".pts"),t0=performance.now();
-    const up=t=>{const k=Math.min(1,(t-t0)/700);pe.textContent="+"+Math.round(pts*k);if(k<1)requestAnimationFrame(up);};requestAnimationFrame(up);}
+  const countUp=()=>{if(!hit||still)return;const pe=app.querySelector(".pts"),t0=performance.now();
+    app.querySelectorAll(".ans,.pts").forEach(e=>{e.style.animation="none";void e.offsetWidth;e.style.animation="";});
+    const up=t=>{const k=Math.min(1,(t-t0)/700);pe.textContent="+"+Math.round(pts*k);if(k<1)requestAnimationFrame(up);};requestAnimationFrame(up);};
+  if(!sinkMs)countUp();
   if(sinkMs){app.classList.add("sink");let off=false;
-    const lab=document.createElement("div");lab.id="sinkans";lab.innerHTML=`<span class="${rc(pts)}">+${pts}</span> <span>${esc(hit.name)}</span>`;
+    const lab=document.createElement("div");lab.id="sinkans";lab.textContent=hit.name;
     const k=parseFloat(cv.style.height)/H;lab.style.top=Math.max(8,H*.65*k-96)+"px";document.body.appendChild(lab);
-    const un=()=>{if(off)return;off=true;app.classList.remove("sink");lab.remove();document.getElementById("scene").classList.add("reveal");removeEventListener("pointerdown",un);};
+    const un=()=>{if(off)return;off=true;app.classList.remove("sink");lab.remove();document.getElementById("scene").classList.add("reveal");removeEventListener("pointerdown",un);fire();countUp();};
     setTimeout(un,sinkMs);setTimeout(()=>{if(!off)addEventListener("pointerdown",un);},600);}
   const b=document.getElementById("nx"); b.onclick=()=>{G.n++;last?results():ask();};
   scrollTo(0,0);
