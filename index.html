@@ -90,6 +90,11 @@ h1{font-size:3.2rem;text-shadow:4px 4px 0 #1d1b38}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 #app>p.mute,#app>.row{background:var(--card);padding:6px 10px}
 #app>.bar{flex-shrink:0}
+.card .ans{font-size:1.5rem;font-weight:bold;animation:ansrise .55s steps(7) both;transform-origin:center bottom}
+.card .pts{animation:ptspop .4s steps(5) both}
+@keyframes ansrise{0%{transform:translateY(26px) scale(.5);opacity:0}70%{transform:translateY(-5px) scale(1.12);opacity:1}100%{transform:none;opacity:1}}
+@keyframes ptspop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.card .ans,.card .pts{animation:none}}
 details.rv{background:var(--card,#16213e);border:2px solid #3a4a7a;margin:6px 0;padding:8px 10px;text-align:left}
 details.rv summary{cursor:pointer}.rp2{width:auto!important;padding:2px 8px!important;margin:0!important;font-size:.85rem!important}
 </style>
@@ -102,7 +107,8 @@ details.rv summary{cursor:pointer}.rp2{width:auto!important;padding:2px 8px!impo
 <script>
 // ---------- Pixel-art scene: everything is drawn on one small canvas, then scaled up ----------
 const cv=document.getElementById("px"), still=matchMedia("(prefers-reduced-motion:reduce)").matches;
-let cx=cv.getContext("2d",{alpha:false}),W,H,target=0,cur=0,rocketY,boostUntil=0;
+let cx=cv.getContext("2d",{alpha:false}),W,H,target=0,cur=0,rocketY,boostUntil=0,boostLv=0;
+function blast(pts){const lv=pts>=100?3:pts>=80?2:pts>=60?1:0;if(!lv)return;boostLv=lv;boostUntil=performance.now()+900+lv*600;}
 let scenery;
 function paintScenery(){
   scenery=document.createElement("canvas");scenery.width=W;scenery.height=90;const main=cx;cx=scenery.getContext("2d");const g=70;
@@ -175,9 +181,10 @@ function draw(ms){
   const c=document.getElementById("scene").classList, goal=H*(c.contains("home")?.47:c.contains("reveal")?.33:.65);
   rocketY=rocketY===undefined||still?goal:rocketY+(goal-rocketY)*.16;
   const rx=Math.floor(W/2)-9, ry=rocketY+(still?0:Math.round(Math.sin(t*3)*2)), boost=ms<boostUntil;
-  const len=(boost?16:7)+(still?0:Math.floor(t*14)%2*3);
-  R("#ff7a45",rx+6,ry+19,6,len*.7);R("#ff7a45",rx+8,ry+19,2,len);R("#ffe27a",rx+7,ry+19,4,len*.45);
-  if(boost&&!still)for(let i=0;i<14;i++)R(i%2?"#fff":"#ffd166",rx+2+rand(i)*14,ry+22+(t*60+i*7)%40,1,2);
+  const lv=boost?boostLv:0, len=[7,18,34,70][lv]+(still?0:Math.floor(t*14)%2*(2+lv*2)), ex=[0,1,3,6][lv];
+  R("#ff7a45",rx+6-ex,ry+19,6+ex*2,len*.7);R("#ff7a45",rx+8-ex,ry+19,2+ex*2,len);R("#ffe27a",rx+7-ex,ry+19,4+ex*2,len*.45);
+  if(lv>=2)R("#fff6c8",rx+8-ex/2,ry+19,2+ex,len*.3);
+  if(lv&&!still)for(let i=0;i<[0,14,26,50][lv];i++)R(i%2?"#fff":"#ffd166",rx+2-ex+rand(i)*(14+ex*2),ry+22+(t*60+i*7)%(30+lv*20),1,lv>2?3:2);
   sprite(ROCKET,RP,rx,ry);
 }
 requestAnimationFrame(draw);
@@ -454,6 +461,7 @@ const FXC={2:["#5be584","#b8ffd0"],3:["#4cc2ff","#c4ecff","#fff"],4:["#c58bff","
 const FXB={3:["RARE","#4cc2ff"],4:["EPIC!","#c58bff"],5:["LEGENDARY!","#ffd166"]};
 let fxP=[], fxRun=false;
 function fx(pts){
+  blast(pts);
   const tier=tierOf(pts); if(tier<2||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   let cv2=document.getElementById("fx");
   if(!cv2){cv2=document.createElement("canvas");cv2.id="fx";document.body.appendChild(cv2);}
@@ -467,14 +475,12 @@ function fx(pts){
       if(fxP.length)requestAnimationFrame(loop);else{fxRun=false;g.clearRect(0,0,cv2.width,cv2.height);}};
     requestAnimationFrame(loop);}
   if(tier>=4){const gl=document.createElement("div");gl.className="glow";gl.style.setProperty("--g",FXC[tier][0]);document.body.appendChild(gl);setTimeout(()=>gl.remove(),800);}
-  boostUntil=performance.now()+400+tier*200;
 }
 
 const MAX=()=>G.ids.length*100, GAP='<div class="gap"></div>';
 
 function altitude(){
   const now=G.res.reduce((x,y)=>x+y,0), was=G.shown||0; G.shown=now; fly(now/MAX());
-  if(now>was)boostUntil=performance.now()+1600;
   return `<div class="row"><b>Altitude ${now} km</b></div>`;
 }
 const KEYS=Object.keys(SUBJECTS);
@@ -520,7 +526,17 @@ function home(){
   document.getElementById("rnd").onclick=()=>go(p()+"-"+Math.random().toString(36).slice(2,8),true);
   if(code) document.getElementById("ch").onclick=()=>go(code);
 }
-let FRESH=null;
+let FRESH=null, RAR=null;
+const akey=n=>norm(String(n)).replace(/[^a-z0-9]+/g,"_").slice(0,40)||"x";
+function applyRarity(){ // player-measured rarity from the nightly job
+  if(!RAR)return;
+  for(const q of Q.concat(FRESH?FRESH.qs:[])){const r=RAR[qh(q)];if(!r)continue;
+    for(const a of q.a){const p=r[akey(a.name)];if(p)a.pts=p;}}
+}
+async function loadRarity(){try{RAR=await (await fetch("rarity.json?d="+today(),{cache:"no-store"})).json();applyRarity();}catch{}}
+async function countAnswer(q,hit){ // anonymous: only how often each answer is given
+  try{await loadFB();await FB.setDoc(FB.doc(FB.db,"stats",qh(q)),{n:FB.increment(1),c:{[akey(hit.name)]:FB.increment(1)}},{merge:true});}catch{}
+}
 async function loadAccepted(){ // answers Gemini approved from player reports
   try{
     const list=await (await fetch("accepted.json?d="+today(),{cache:"no-store"})).json();
@@ -530,14 +546,14 @@ async function loadAccepted(){ // answers Gemini approved from player reports
       q.a.push({name:String(x.names[0]),keys,pts:40});}
   }catch{}
 }
-loadAccepted();
+loadAccepted();loadRarity();
 async function loadDaily(){
   try{
     const d=await (await fetch("daily.json?d="+today(),{cache:"no-store"})).json();
     if(d.date!==today()) return;
     const qs=d.questions.filter(q=>Object.values(SUBJECTS).includes(q.t)&&q.p&&q.a.length).map(q=>({t:q.t,p:String(q.p),
       a:q.a.map(a=>({name:String(a.names[0]),keys:a.names.map(n=>norm(String(n))),pts:Math.max(20,Math.min(100,+a.pts||20))}))}));
-    if(qs.length){FRESH={date:d.date,qs};if(document.getElementById("day"))home();}
+    if(qs.length){FRESH={date:d.date,qs};applyRarity();if(document.getElementById("day"))home();}
   }catch{}                                   // no file yet: the built-in questions still work
 }
 const qh=q=>{let h=2166136261;for(const c of q.t+"|"+q.p){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)};
@@ -593,13 +609,15 @@ function ask(){
 function reveal(q,hit){
   if(!hit) G.typed="";
   document.getElementById("scene").classList.add("reveal");
-  const pts=hit?hit.pts:0; G.res.push(pts); (G.log=G.log||[]).push({q,hit,typed:hit?(G.typed||hit.name):"",tries:G.tries||[]}); sfx(!hit?"miss":"t"+tierOf(pts)); if(hit)fx(pts);
+  const pts=hit?hit.pts:0; G.res.push(pts); (G.log=G.log||[]).push({q,hit,typed:hit?(G.typed||hit.name):"",tries:G.tries||[]}); sfx(!hit?"miss":"t"+tierOf(pts)); if(hit){fx(pts);if(G.qs===Q||FRESH&&G.qs===FRESH.qs)countAnswer(q,hit);}
   const last=G.n===G.ids.length-1;
-  app.innerHTML=`${altitude()}<div class="card"><div class="pts ${rc(pts)}">+${pts}</div><b class="${rc(pts)}">${rank(pts)}</b><div class="${rc(pts)}">${hit?esc(hit.name):"No answer"}</div>${hit&&G.typed?`<small>Autocorrected from “${esc(G.typed)}”</small>`:""}</div>
+  app.innerHTML=`${altitude()}<div class="card"><div class="pts ${rc(pts)}">+${pts}</div><b class="${rc(pts)}">${rank(pts)}</b><div class="${rc(pts)} ans">${hit?esc(hit.name):"No answer"}</div>${hit&&G.typed?`<small>Autocorrected from “${esc(G.typed)}”</small>`:""}</div>
   ${GAP}<h2>${esc(q.p)}</h2><p class="mute">Some accepted answers (rarest first)</p>
   <div>${[...q.a].sort((a,b)=>b.pts-a.pts).filter((a,i)=>i<8||a===hit||(a.pts<100&&i%Math.ceil(q.a.length/20)===0)).map(a=>`<span class="chip ${rc(a.pts)}${a===hit?" top":""}">${esc(a.name)} · ${a.pts}</span>`).join("")}</div>
   <p class="mute">${q.a.length} answers accepted</p>${LEGEND}
   <button id="nx">${last?"See results":"Next question"}</button>`;
+  if(hit&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const pe=app.querySelector(".pts"),t0=performance.now();
+    const up=t=>{const k=Math.min(1,(t-t0)/700);pe.textContent="+"+Math.round(pts*k);if(k<1)requestAnimationFrame(up);};requestAnimationFrame(up);}
   const b=document.getElementById("nx"); b.onclick=()=>{G.n++;last?results():ask();};
   scrollTo(0,0);
 }
@@ -829,7 +847,7 @@ function render(){
   if(!PM||!PM.S)return; clearInterval(timer); scrollTo(0,0);
   const S=PM.S, C=S.cfg, me=PM.me, host=PM.role==="host", c=document.getElementById("scene").classList; c.remove("home");
   const rare=C.mode==="rare"; fly(Math.min(1,((rare?S.round:S.cats)||0)/(rare?Math.max(1,C.rounds):10)));
-  if(S.seq!==seenSeq){seenSeq=S.seq; if(S.last&&S.last.ok)boostUntil=performance.now()+1000; if(S.last&&S.phase!=="rres")sfx(S.last.ok?(S.last.bonus?"life":"t"+tierOf(S.last.pts)):"miss"); if(S.last&&S.last.ok&&S.phase!=="rres")fx(S.last.pts); if(S.phase==="rres"&&S.rr){const w=S.rr.rows.find(r=>r.win);if(w){sfx("t"+tierOf(w.pts));fx(w.pts);}} if(S.phase==="over")setTimeout(()=>sfx("over"),400);}
+  if(S.seq!==seenSeq){seenSeq=S.seq; if(S.last&&S.phase!=="rres")sfx(S.last.ok?(S.last.bonus?"life":"t"+tierOf(S.last.pts)):"miss"); if(S.last&&S.last.ok&&S.phase!=="rres")fx(S.last.pts); if(S.phase==="rres"&&S.rr){const w=S.rr.rows.find(r=>r.win);if(w){sfx("t"+tierOf(w.pts));fx(w.pts);}} if(S.phase==="over")setTimeout(()=>sfx("over"),400);}
   const board=`<div class="card">${S.players.map((p,i)=>`<div class="row"><span>${S.phase==="turn"&&i===S.turn?"▶ ":""}${esc(p.name)}${p.id===me?" (you)":""}</span><span>${p.left?"left":p.lives>0?hearts(p.lives,C)+" · "+p.score:"out · "+p.score}</span></div>`).join("")}</div>`;
   if(S.phase==="lobby"){
     const link=location.origin+location.pathname+"?join="+S.code, subName=subjName(C.subject);
@@ -967,7 +985,7 @@ async function loadFB(){
   if(!FB_CONFIG||FB)return FB;
   const [a,au,fs]=await Promise.all([import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-app.js`),import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-auth.js`),import(`https://www.gstatic.com/firebasejs/${FBV}/firebase-firestore.js`)]);
   const app_=a.initializeApp(FB_CONFIG), auth=au.getAuth(app_);
-  FB={auth,db:fs.getFirestore(app_),provider:new au.GoogleAuthProvider(),signInWithPopup:au.signInWithPopup,signInWithRedirect:au.signInWithRedirect,signOut:au.signOut,doc:fs.doc,getDoc:fs.getDoc,setDoc:fs.setDoc,collection:fs.collection,query:fs.query,where:fs.where,getDocs:fs.getDocs,arrayUnion:fs.arrayUnion,arrayRemove:fs.arrayRemove,updateDoc:fs.updateDoc,addDoc:fs.addDoc};
+  FB={auth,db:fs.getFirestore(app_),provider:new au.GoogleAuthProvider(),signInWithPopup:au.signInWithPopup,signInWithRedirect:au.signInWithRedirect,signOut:au.signOut,doc:fs.doc,getDoc:fs.getDoc,setDoc:fs.setDoc,collection:fs.collection,query:fs.query,where:fs.where,getDocs:fs.getDocs,arrayUnion:fs.arrayUnion,arrayRemove:fs.arrayRemove,updateDoc:fs.updateDoc,addDoc:fs.addDoc,increment:fs.increment};
   au.onAuthStateChanged(auth,async u=>{
     USER=u; ACCT=null;
     if(u){try{const d=await FB.getDoc(FB.doc(FB.db,"users",u.uid));ACCT=d.exists()?d.data():{};
