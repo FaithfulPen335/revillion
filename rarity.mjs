@@ -13,6 +13,9 @@ for (const d of docs) {
   const n = +(d.fields?.n?.integerValue || 0); if (n < MIN) continue;
   const c = d.fields?.c?.mapValue?.fields || {}, o = {};
   for (const [k, v] of Object.entries(c)) o[k] = pts((+v.integerValue || 0) / n);
+  const hundreds = Object.keys(o).filter((k) => o[k] === 100);   // only the single rarest answer keeps 100
+  hundreds.sort((x, y) => (+c[x].integerValue || 0) - (+c[y].integerValue || 0));
+  hundreds.slice(1).forEach((k) => { o[k] = 80; });
   out[d.name.split("/").pop()] = o;
 }
 writeFileSync("rarity.json", JSON.stringify(out));

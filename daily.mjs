@@ -65,6 +65,16 @@ async function ask(input) {
   throw new Error(`Gemini failed: ${lastErr}`);
 }
 
+function normTiers(q){   // every question: at least one answer per rank, and exactly one 100 (the abyss)
+  const T=[20,40,60,80,100],c=T.map(t=>q.a.filter(a=>a.pts===t).length);
+  if(q.a.length<5)return;
+  if(!c.includes(0)){if(c[4]>1)q.a.filter(a=>a.pts===100).slice(0,-1).forEach(a=>{a.pts=80;});return;}
+  const s=q.a.map((a,i)=>[a,i]).sort((x,y)=>x[0].pts-y[0].pts||x[1]-y[1]).map(x=>x[0]),m=s.length-1;
+  let c1=Math.max(1,Math.round(m*.35)),c2=Math.max(c1+1,Math.round(m*.6)),c3=Math.max(c2+1,Math.round(m*.8));
+  c3=Math.min(c3,m-1);c2=Math.min(c2,c3-1);c1=Math.min(c1,c2-1);
+  s.forEach((a,i)=>{a.pts=i===m?100:i<c1?20:i<c2?40:i<c3?60:80;});
+}
+
 const all = [];
 for (const subject of subjects) {
   try {
@@ -81,6 +91,7 @@ for (const subject of subjects) {
       good = cand.filter((q) => !used.has(canon(q.p))).slice(0, PER);
       if (!good.length) console.log(`${subject}: only repeats, retrying`);
     }
+    good.forEach(normTiers);
     good.forEach((q) => used.add(canon(q.p)));
     console.log(`${subject}: ${good.length} usable questions`);
     all.push(...good);

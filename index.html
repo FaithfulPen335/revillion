@@ -261,7 +261,7 @@ function drawSea(ms,t){
   // drifting specks of marine snow
   for(let i=0;i<60;i++){const sp=(boost2()?4:1);R("#ffffff",(rand(i)*W+Math.sin(t+i)*3+W)%W,((rand(i+9)*H*1.4-t*(6+i%5)*sp-cur*H*3)%H+H)%H,1,1);}
   // depth ruler on the right edge: ticks every 10 m, numbers every 50 m
-  {const mx=(typeof G!=="undefined"&&G&&G.ids?G.ids.length*100:700),by=(rocketY===undefined?H*.65:rocketY)+6;cx.globalAlpha=.7;
+  {const mx=(typeof G!=="undefined"&&G&&G.ids?G.ids.length*100:700),by=H*.8;cx.globalAlpha=.7;
    for(let d=0;d<=mx;d+=10){const ty=by+(d/mx-cur)*H*SEAF;if(ty<-6||ty>H+6)continue;const big=d%50===0;
      R("#ffffff",W-(big?7:4),ty,big?7:4,1);if(big){const s=d+"m";drawNum(s,W-9-s.length*4,ty-2);}}
    cx.globalAlpha=1;
@@ -521,7 +521,17 @@ f:[["Calculus",/calculus/],["Matrices",/matrix/],["Geometry, vectors & trig",/tr
 n:[["School & jobs",/school subject|job/],["Food, clothes & home",/food|clothing|room or piece/],["People & body",/family|personality|part of the body/],["Free time & town",/hobby|place in town|transport|spanish-speaking country/],["Nature & weather",/animal|colour|weather/],["Verbs",/verb/]],
 g:[["Countries & cities",/country|capital|city in the uk/],["Physical geography",/river|landform|rock|hazard|ocean/]]};
 const TOPICS=Object.fromEntries(Object.entries(TDEFS).map(([k,v])=>[k,v.map(x=>x[0])]));
-Q.forEach(q=>{const k=q.s.length>1?"s":q.s[0];const d=(TDEFS[k]||[]).find(x=>x[1].test(q.p.toLowerCase()));q.tp=d?d[0]:"Other";});
+
+function normTiers(q){   // every question: at least one answer per rank, and exactly one 100 (the abyss)
+  const T=[20,40,60,80,100],c=T.map(t=>q.a.filter(a=>a.pts===t).length);
+  if(q.a.length<5)return;
+  if(!c.includes(0)){if(c[4]>1)q.a.filter(a=>a.pts===100).slice(0,-1).forEach(a=>{a.pts=80;});return;}
+  const s=q.a.map((a,i)=>[a,i]).sort((x,y)=>x[0].pts-y[0].pts||x[1]-y[1]).map(x=>x[0]),m=s.length-1;
+  let c1=Math.max(1,Math.round(m*.35)),c2=Math.max(c1+1,Math.round(m*.6)),c3=Math.max(c2+1,Math.round(m*.8));
+  c3=Math.min(c3,m-1);c2=Math.min(c2,c3-1);c1=Math.min(c1,c2-1);
+  s.forEach((a,i)=>{a.pts=i===m?100:i<c1?20:i<c2?40:i<c3?60:80;});
+}
+Q.forEach(q=>{const k=q.s.length>1?"s":q.s[0];const d=(TDEFS[k]||[]).find(x=>x[1].test(q.p.toLowerCase()));q.tp=d?d[0]:"Other";normTiers(q);});
 function shuffle(seed,n){
   let h=2166136261; for(const c of seed) h=Math.imul(h^c.charCodeAt(0),16777619);
   const rnd=()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
@@ -626,7 +636,7 @@ const akey=n=>norm(String(n)).replace(/[^a-z0-9]+/g,"_").slice(0,40)||"x";
 function applyRarity(){ // player-measured rarity from the nightly job
   if(!RAR)return;
   for(const q of Q.concat(FRESH?FRESH.qs:[])){const r=RAR[qh(q)];if(!r)continue;
-    for(const a of q.a){const p=r[akey(a.name)];if(p)a.pts=p;}}
+    for(const a of q.a){const p=r[akey(a.name)];if(p)a.pts=p;}normTiers(q);}
 }
 async function loadRarity(){try{RAR=await (await fetch("rarity.json?d="+today(),{cache:"no-store"})).json();applyRarity();}catch{}}
 async function countAnswer(q,hit){ // anonymous: only how often each answer is given
@@ -648,6 +658,7 @@ async function loadDaily(){
     if(d.date!==today()) return;
     const qs=d.questions.filter(q=>Object.values(SUBJECTS).includes(q.t)&&q.p&&q.a.length).map(q=>({t:q.t,p:String(q.p),
       a:q.a.map(a=>({name:String(a.names[0]),keys:a.names.map(n=>norm(String(n))),pts:Math.max(20,Math.min(100,+a.pts||20))}))}));
+    qs.forEach(normTiers);
     if(qs.length){FRESH={date:d.date,qs};applyRarity();if(document.getElementById("day"))home();}
   }catch{}                                   // no file yet: the built-in questions still work
 }
