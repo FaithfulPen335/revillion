@@ -63,15 +63,19 @@ body.shake{animation:shk .12s steps(2) infinite}
 .tcard b{display:block;font-size:.9rem;margin:0 4px 2px}
 .sub.tp{font-size:.85rem;padding:6px 10px;background:#242252}
 .typing{min-height:1.5em;color:var(--acc);font-weight:600;margin:6px 0}
-#hb{position:fixed;top:calc(10px + env(safe-area-inset-top));left:62px;width:auto;margin:0;padding:6px 12px;z-index:5;display:none;font-size:1rem}
+#hb{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;width:auto;margin:0;padding:6px 12px;z-index:5;display:none;font-size:1rem}
 body.off #hb{display:block}
-#hb svg,#cog svg{vertical-align:-2px}
-#cog{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;width:auto;margin:0;padding:6px 10px;z-index:12;font-size:1rem}
+#hb svg{vertical-align:-2px}
 #set{position:fixed;inset:0;z-index:11;background:#02081acc;overflow:auto;padding:calc(64px + env(safe-area-inset-top)) 16px 24px}
 #set .card{max-width:520px;margin:0 auto}#set .x{width:auto;padding:4px 10px;margin:0}
-body.sea{--card:#0d2c4ced}
-body.sea button.alt{background:#0d2c4c}
-body.sea .sub{background:#164a78}body.sea .sub.on{background:var(--acc)}
+body.sea{--card:#0f4470f2}
+body.sea button.alt{background:#1a8fbf}
+body.sea .sub{background:#1a8fbf}body.sea .sub.tp{background:#14729b}body.sea .sub.on{background:var(--acc)}
+body.sea .tcard{background:#0b3358c0;border-left-color:#5be5d1}body.sea .chip{background:#0b3358}
+body.sea .card,body.sea #app>h2,body.sea #app>label{border-color:#3fb6d6}
+button.alt,.sub{background:#3b3a86}body:not(.sea) .sub.on{background:var(--acc)}
+:root{color-scheme:dark}
+#app.sink>*{opacity:0;pointer-events:none}#app>*{transition:opacity .3s}
 body.off main{padding-top:calc(58px + env(safe-area-inset-top))}
 .logo{display:block;width:108px;height:108px;margin:0 auto 6px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #1d1b38aa)}
 .card,#app>h2,#app>label,#app>p.mute,.chip,button,input,select{border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -105,7 +109,7 @@ details.rv summary{cursor:pointer}.rp2{width:auto!important;padding:2px 8px!impo
 </style>
 </head>
 <body>
-<button id="hb" class="alt" aria-label="Home"></button><button id="cog" class="alt" aria-label="Settings"></button>
+<button id="hb" class="alt" aria-label="Home"></button>
 <div id="scene" aria-hidden="true"><canvas id="px"></canvas></div>
 <main id="app"></main>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
@@ -533,7 +537,7 @@ const tierOf=p=>p>=100?5:p>=80?4:p>=60?3:p>=40?2:p>0?1:0;
 /* ---------- Rarity effects: the rarer the answer, the bigger the show (pixel particles, glow, banner, shake) ---------- */
 const FXC={2:["#5be584","#b8ffd0"],3:["#4cc2ff","#c4ecff","#fff"],4:["#c58bff","#efd6ff","#fff","#ff9ad9"],5:["#ffd166","#ff7ad9","#7af0ff","#fff","#ffe9a8"]};
 const FXB={3:["RARE","#4cc2ff"],4:["EPIC!","#c58bff"],5:["LEGENDARY!","#ffd166"]};
-let fxP=[], fxRun=false;
+let fxP=[], fxRun=false, fxLast=0;
 function fx(pts){
   blast(pts);
   const tier=tierOf(pts); if(tier<2||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
@@ -542,9 +546,10 @@ function fx(pts){
   const K=4; cv2.width=Math.ceil(innerWidth/K);cv2.height=Math.ceil(innerHeight/K);cv2.style.width=cv2.width*K+"px";cv2.style.height=cv2.height*K+"px";
   const n=[0,0,9,14,20,34][tier], cols=FXC[tier];
   for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=(tier>=4?1.2:.9)*(.4+Math.random());
-    fxP.push({x:cv2.width/2+(Math.random()-.5)*20,y:cv2.height*.28,vx:Math.cos(a)*sp*1.4,vy:Math.sin(a)*sp-.9,c:cols[i%cols.length],l:36+Math.random()*30,s:Math.random()<.2?2:1});}
+    fxP.push({x:cv2.width/2+(Math.random()-.5)*20,y:cv2.height*.28,vx:Math.cos(a)*sp*1.4,vy:Math.sin(a)*sp-.9,c:cols[i%cols.length],l:52+Math.random()*40,s:Math.random()<.2?2:1});}
+  if(fxRun&&performance.now()-fxLast>250)fxRun=false;   // a stalled loop must not swallow later confetti
   if(!fxRun){fxRun=true;const g=cv2.getContext("2d");let last=0;
-    const loop=t=>{if(t-last>=33){last=t;g.clearRect(0,0,cv2.width,cv2.height);
+    const loop=t=>{fxLast=performance.now();if(t-last>=33){last=t;g.clearRect(0,0,cv2.width,cv2.height);
       fxP=fxP.filter(p=>p.l>0);fxP.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l--;g.globalAlpha=Math.min(1,p.l/14);g.fillStyle=p.c;g.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s);});g.globalAlpha=1;}
       if(fxP.length)requestAnimationFrame(loop);else{fxRun=false;g.clearRect(0,0,cv2.width,cv2.height);}};
     requestAnimationFrame(loop);}
@@ -586,8 +591,8 @@ function home(){
   ${GAP}
   <div class="card"><b>Pick your subjects</b><div id="subjbox"></div></div>
   ${code?`<button id="ch">Play your friend's challenge</button>`:""}
-  ${FRESH?`<button id="fresh">Fresh ${THEME==="sea"?"dive":"flight"}: today's new questions</button>`:""}<button id="day">Daily ${THEME==="sea"?"dive":"flight"}</button><button id="rnd" class="alt">Free ${THEME==="sea"?"dive":"flight"}</button><button id="party" class="alt">Crew launch: friends on their own devices</button>
-  <p class="mute">Best score on this device: ${store.get()} / 700</p>`;
+  ${FRESH?`<button id="fresh">Fresh ${THEME==="sea"?"dive":"flight"}: today's new questions</button>`:""}<button id="day">Daily ${THEME==="sea"?"dive":"flight"}</button><button id="rnd" class="alt">Free ${THEME==="sea"?"dive":"flight"}</button><button id="party" class="alt">${CREW()}: friends on their own devices</button>
+  <button id="setb" class="alt">Settings &amp; account</button><p class="mute">Best score on this device: ${store.get()} / 700</p>`;
   const lg=document.getElementById("logo");if(HOMELOGO)lg.src=HOMELOGO;else lg.remove();
   const go=(c,mine)=>start(c,mine);
   let pick=lsGet("rvSubj")||"m"; {const ps=parseSel(pick);pick=encSel(ps.sel,ps.tsel);}
@@ -596,6 +601,7 @@ function home(){
   document.getElementById("day").onclick=()=>go(p()+"-"+today());
   if(FRESH) document.getElementById("fresh").onclick=()=>go("daily-"+FRESH.date+(pick==="m"?"":"~"+pick));
   document.getElementById("party").onclick=()=>partyHome();
+  document.getElementById("setb").onclick=openSet;
   document.getElementById("rnd").onclick=()=>go(p()+"-"+Math.random().toString(36).slice(2,8),true);
   if(code) document.getElementById("ch").onclick=()=>go(code);
 }
@@ -691,6 +697,8 @@ function reveal(q,hit){
   <button id="nx">${last?"See results":"Next question"}</button>`;
   if(hit&&!matchMedia("(prefers-reduced-motion:reduce)").matches){const pe=app.querySelector(".pts"),t0=performance.now();
     const up=t=>{const k=Math.min(1,(t-t0)/700);pe.textContent="+"+Math.round(pts*k);if(k<1)requestAnimationFrame(up);};requestAnimationFrame(up);}
+  if(hit&&!still){app.classList.add("sink");let off=false;const un=()=>{if(off)return;off=true;app.classList.remove("sink");removeEventListener("pointerdown",un);};
+    setTimeout(un,1900);setTimeout(()=>{if(!off)addEventListener("pointerdown",un);},500);}
   const b=document.getElementById("nx"); b.onclick=()=>{G.n++;last?results():ask();};
   scrollTo(0,0);
 }
@@ -716,6 +724,7 @@ function results(){
   document.getElementById("hm").onclick=home;
   document.querySelectorAll(".rp2").forEach(b=>b.onclick=async()=>{const r=G.log[+b.dataset.i];b.disabled=true;b.textContent="Sending…";b.textContent=await reportAnswer(r.q,r.tries[+b.dataset.k]);});
 }
+const CREW=()=>THEME==="sea"?"Crew dive":"Crew launch";
 /* ---------- Crew launch (party mode): every player on their own device ----------
    One device hosts (it runs the rules); the others connect to it with a 4-letter code. */
 let TURN_MS=20000, GAP_MS=7000;
@@ -744,13 +753,13 @@ function partyHome(msg){
   clearInterval(timer); fly(0); document.getElementById("scene").classList.add("home");
   if(PM){clearTimeout(PM.timerH);clearTimeout(PM.nextH);try{PM.peer.destroy();}catch{}PM=null;}
   const code=(new URLSearchParams(location.search).get("join")||"").toUpperCase().slice(0,4);
-  app.innerHTML=`<h1>Crew launch</h1><p class="mute">Everyone plays on their own device. Take turns naming one answer. Last one flying wins.</p>
+  app.innerHTML=`<h1>${CREW()}</h1><p class="mute">Everyone plays on their own device. Take turns naming one answer. Last one ${THEME==="sea"?"afloat":"flying"} wins.</p>
   <label>Your name<input id="nm" maxlength="14" autocomplete="off" value="${esc(lsGet("rvName"))}" placeholder="Name"></label>
   <button id="host">Launch a crew</button>
   <div class="card"><label>Board a crew with a code<input id="cd" maxlength="4" autocapitalize="characters" autocomplete="off" value="${esc(code)}" placeholder="ABCD"></label><button class="alt" id="join">Board</button></div>
   <p id="msg" role="status">${esc(msg||"")}</p>${GAP}<button class="alt" id="back">Back</button>`;
   const name=()=>{const n=cleanName(document.getElementById("nm").value);lsSet("rvName",n);return n;};
-  const need=()=>typeof Peer==="undefined"?(document.getElementById("msg").textContent="Crew launch needs the connection service to load. Check your internet and reload.",true):false;
+  const need=()=>typeof Peer==="undefined"?(document.getElementById("msg").textContent=CREW()+" needs the connection service to load. Check your internet and reload.",true):false;
   document.getElementById("host").onclick=()=>{if(!need()){if(!name())return document.getElementById("msg").textContent="Enter your name first.";hostGame(name());}};
   document.getElementById("join").onclick=()=>{if(need())return;const c=document.getElementById("cd").value.trim().toUpperCase();
     if(!name())return document.getElementById("msg").textContent="Enter your name first.";
@@ -891,7 +900,7 @@ function setCfg(k,v){
 
 /* ----- player: connects to the host ----- */
 async function joinGame(name,code){
-  app.innerHTML=`<h1>Crew launch</h1><p class="mute">Connecting…</p>`;
+  app.innerHTML=`<h1>${CREW()}</h1><p class="mute">Connecting…</p>`;
   const cfg=await iceConfig(); const peer=new Peer(undefined,cfg?{config:cfg}:undefined); PM={role:"client",peer,code,me:null,name,S:null};
   const fail=m=>{if(PM&&PM.peer===peer)partyHome(m);};
   peer.on("open",()=>{const c=peer.connect(PNAME+code,{reliable:true});PM.conn=c;
@@ -905,7 +914,7 @@ function flash(t){const m=document.getElementById("msg");if(m)m.textContent=t;co
 
 /* ----- screen for everyone ----- */
 const CFG_OPTS={
-  mode:["Game mode",["turns","rare"],v=>v==="rare"?"Rare race (big groups, all at once)":"Take turns (last one flying wins)","all"],
+  mode:["Game mode",["turns","rare"],v=>v==="rare"?"Rare race (big groups, all at once)":"Take turns (last one "+(THEME==="sea"?"afloat":"flying")+" wins)","all"],
   maxp:["Most players",[4,8,12,20,30,40],v=>v,"all"],
   rounds:["Rounds",[3,5,7,10,15],v=>v,"rare"],
   rtime:["Seconds to answer",[15,20,25,30,45],v=>v+"s","rare"],
@@ -927,7 +936,7 @@ function render(){
     const subSel=`<div class="card"><b>Subjects</b><div id="psub"></div></div>`;
     const opts=host?Object.entries(CFG_OPTS).filter(([k,o])=>o[3]==="all"||o[3]===C.mode).map(([k,[l,vals,f]])=>`<label>${l}<select data-k="${k}">${vals.map(v=>`<option value="${v}"${C[k]===v?" selected":""}>${f(v)}</option>`).join("")}</select></label>`).join(""):
       C.mode==="rare"?`<div class="card"><b>Rare race</b><div>${esc(subName)}</div><div>${C.rounds} rounds · ${C.rtime}s to answer</div><div>Everyone answers at once. The correct answer said by the fewest people wins the round. A tie goes to the rarest answer.</div></div>`:`<div class="card"><b>Rules</b><div>${esc(subName)}</div><div>${C.lives} ${C.lives===1?"life":"lives"} · ${C.turn}s per turn</div><div>${C.fails} ${C.fails===1?"miss ends":"misses end"} a round${C.hot?" (1 after "+C.hot+" answers)":""}</div><div>${C.earn?"Extra life every "+C.earn+" points (up to "+C.maxLives+")":"No extra lives"}</div></div>`;
-    app.innerHTML=`<h1>Crew launch</h1><div class="card"><div class="mute">Crew code</div><div class="pts" style="letter-spacing:.25em">${esc(S.code)}</div>
+    app.innerHTML=`<h1>${CREW()}</h1><div class="card"><div class="mute">Crew code</div><div class="pts" style="letter-spacing:.25em">${esc(S.code)}</div>
       <button class="alt" id="cp">Copy invite link</button></div>
       <div class="card"><b>Crew (${S.players.length}/${C.maxp})</b>${S.players.map(p=>`<div>${esc(p.name)}${p.id===me?" (you)":""}</div>`).join("")}</div>
       ${host?`<h2>Settings</h2>${subSel}${opts}`:`${opts}<p class="mute">Waiting for the host to start…</p>`}
@@ -1138,8 +1147,6 @@ const ICON_ON=["....X......","...XX...X..","XXXXX....X.","XXXXX.X..X.","XXXXX.X.
 const ICON_OFF=["....X......","...XX......","XXXXX.X...X","XXXXX..X.X.","XXXXX...X..","XXXXX..X.X.","...XX.X...X","....X......"];
 const ICON_HOME=["....XX....","...XXXX...","..XXXXXX..",".XXXXXXXX.","XXXXXXXXXX","..XX..XX..","..XX..XX..","..XXXXXX.."];
 document.getElementById("hb").innerHTML=pixIcon(ICON_HOME,2)+" Home";
-const ICON_COG=["....XXX....","..X.XXX.X..","...XXXXX...",".XXXX.XXXX.","XXXX...XXXX","XXXX...XXXX","XXXX...XXXX",".XXXX.XXXX.","...XXXXX...","..X.XXX.X..","....XXX...."];
-document.getElementById("cog").innerHTML=pixIcon(ICON_COG,2);
 const OLD_NEEDS_ACCOUNT=true;                          // flip to false to let everyone use the space theme
 const canOld=()=>!(OLD_NEEDS_ACCOUNT&&FB_CONFIG)||!!USER;
 function applyTheme(){
@@ -1170,7 +1177,7 @@ function fillSet(){
   acctUI();
   const fr=document.getElementById("fr");if(fr)fr.onclick=()=>{closeSet();friendsScreen();};
 }
-document.getElementById("cog").onclick=()=>{if(document.getElementById("set"))return closeSet();const d=document.createElement("div");d.id="set";document.body.appendChild(d);fillSet();};
+function openSet(){if(document.getElementById("set"))return closeSet();const d=document.createElement("div");d.id="set";document.body.appendChild(d);fillSet();}
 addEventListener("keydown",e=>{if(e.key==="Escape")closeSet();});
 applyTheme();
 hb.onclick=()=>{
