@@ -1,5 +1,11 @@
 // Asks Gemini (Google AI Studio) for new questions and writes daily.json
-import { writeFileSync } from "node:fs";
+import { writeFileSync, readFileSync, existsSync } from "node:fs";
+
+// Questions already used (history file) or built into the game, so nothing repeats
+const history = existsSync("daily-history.json") ? JSON.parse(readFileSync("daily-history.json", "utf8")) : [];
+const builtin = existsSync("index.html") ? [...readFileSync("index.html", "utf8").matchAll(/"((?:Name|Give|State|List|Write)[^"\n]{5,140})"/g)].map((m) => m[1]) : [];
+const canon = (p) => p.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+const used = new Set([...history.map((h) => canon(h.p)), ...builtin.map(canon)]);
 
 const key = process.env.GEMINI_API_KEY;
 if (!key) throw new Error("GEMINI_API_KEY secret is missing");
@@ -14,19 +20,22 @@ const schema = obj({ questions: list(obj({
 })) });
 
 const subjects = ["Computer Science (OCR)", "English Literature (AQA)", "English Language (AQA)", "Combined Science Trilogy (AQA)", "Triple Science (AQA)", "History (Edexcel)", "Economics (OCR)", "Maths (Edexcel)", "Further Maths (AQA)", "Spanish (AQA)", "Geography"];
-const input = `Today is ${date}. Write 10 revision questions for UK GCSE students, each for a different subject from this list (use the exact name for t, and follow the named exam board specification): ${subjects.join(", ")}.
-Questions must be VERY open-ended, in the style "Name any ...", with dozens of possible correct answers
-(for example "Name any organ in the human body"). Never ask something with fewer than 20 valid answers.
-For each: t = the subject name exactly as written above; p = the question;
+const PER = 1;   // new questions per subject, every night (11 subjects = 11 a day)
+const promptFor = (subject, extra = "") => `Today is ${date}. Write ${PER} NEW revision question${PER > 1 ? "s" : ""} for UK GCSE students for the subject "${subject}", following the named exam board specification.
+Questions may go beyond the specification, but must never conflict with it: use the board's terminology and mark-scheme wording, and leave out any answer you are not sure is correct.
+Do NOT repeat or closely reword any of these existing questions: ${history.filter((h) => h.t === subject).slice(-60).map((h) => h.p).join(" | ") || "(none)"}${extra}
+Pick a topic within the subject that students find hard to revise (vary it from day to day). The question must be VERY open-ended, in the style "Name any ...",
+with dozens of possible correct answers (for example "Name any organ in the human body"). Never ask something with fewer than 20 valid answers.
+For each: t = "${subject}" exactly; p = the question;
 a = as many correct answers as you can, at least 20. names[0] is the display name, followed by
-synonyms, abbreviations, plurals and British and American spellings.
+synonyms, abbreviations, plurals and British and American spellings. Only include answers that are definitely correct.
 pts is 20, 40, 60, 80 or 100, higher for answers students are less likely to think of.
 Reply with JSON only, in exactly this shape:
-{"questions":[{"t":"Maths (Edexcel)","p":"Name any ...","a":[{"names":["Display name","synonym"],"pts":20}]}]}`;
+{"questions":[{"t":"${subject}","p":"Name any ...","a":[{"names":["Display name","synonym"],"pts":20}]}]}`;
 
 const models = ["gemini-3.5-flash", "gemini-2.5-flash"];   // second one is the fallback
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function ask() {
+async function ask(input) {
   let lastErr = "";
   for (const model of models) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
@@ -55,14 +64,34 @@ async function ask() {
   }
   throw new Error(`Gemini failed: ${lastErr}`);
 }
-const res = await ask();
 
-const data = await res.json();
-const text = data.candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
-const json = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
-const questions = JSON.parse(json).questions.filter((q) =>
-  subjects.includes(q.t) && q.p && q.a.length >= 15 && q.a.every((a) => a.names.length));
-if (questions.length < 5) throw new Error("Too few usable questions returned");
+const all = [];
+for (const subject of subjects) {
+  try {
+    let good = [];
+    for (let tryN = 0; tryN < 2 && !good.length; tryN++) {
+      const res = await ask(promptFor(subject, tryN ? " | " + [...good, ...(globalThis.lastDup || [])].join(" | ") : ""));
+      const data = await res.json();
+      const text = data.candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
+      const json = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+      const cand = JSON.parse(json).questions
+        .filter((q) => q.p && Array.isArray(q.a) && q.a.length >= 15 && q.a.every((a) => a.names && a.names.length))
+        .map((q) => ({ ...q, t: subject }));
+      globalThis.lastDup = cand.filter((q) => used.has(canon(q.p))).map((q) => q.p);
+      good = cand.filter((q) => !used.has(canon(q.p))).slice(0, PER);
+      if (!good.length) console.log(`${subject}: only repeats, retrying`);
+    }
+    good.forEach((q) => used.add(canon(q.p)));
+    console.log(`${subject}: ${good.length} usable questions`);
+    all.push(...good);
+  } catch (e) {
+    console.log(`${subject}: skipped (${e.message})`);
+  }
+  await sleep(4000);   // be gentle with the rate limit
+}
+const covered = new Set(all.map((q) => q.t)).size;
+if (covered < 6) throw new Error(`Only ${covered} subjects produced questions, keeping yesterday's file`);
 
-writeFileSync("daily.json", JSON.stringify({ date, questions: questions.sort(() => Math.random() - 0.5).slice(0, 7) }));
-console.log(`Saved ${questions.length} questions for ${date}`);
+writeFileSync("daily-history.json", JSON.stringify([...history, ...all.map((q) => ({ d: date, t: q.t, p: q.p }))].slice(-2000)));
+writeFileSync("daily.json", JSON.stringify({ date, questions: all }));
+console.log(`Saved ${all.length} questions across ${covered} subjects for ${date}`);
