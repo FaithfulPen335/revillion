@@ -16,11 +16,16 @@ jobs:
         run: node daily.mjs
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Review answer reports
+        continue-on-error: true
+        run: node review-reports.mjs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - name: Save them to the repository
         run: |
           git config user.name "revillion-bot"
           git config user.email "revillion-bot@users.noreply.github.com"
-          git add daily.json
+          for f in daily.json daily-history.json REPORTS.md reports-seen.json reports-verdicts.json accepted.json; do if [ -e "$f" ]; then git add "$f"; fi; done
           if ! git diff --cached --quiet; then
             git commit -m "Daily questions"
             git push
