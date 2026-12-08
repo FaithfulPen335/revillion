@@ -63,10 +63,15 @@ body.shake{animation:shk .12s steps(2) infinite}
 .tcard b{display:block;font-size:.9rem;margin:0 4px 2px}
 .sub.tp{font-size:.85rem;padding:6px 10px;background:#242252}
 .typing{min-height:1.5em;color:var(--acc);font-weight:600;margin:6px 0}
-#hb{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;width:auto;margin:0;padding:6px 12px;z-index:5;display:none;font-size:1rem}
+#hb{position:fixed;top:calc(10px + env(safe-area-inset-top));left:62px;width:auto;margin:0;padding:6px 12px;z-index:5;display:none;font-size:1rem}
 body.off #hb{display:block}
-#hb svg,#mb svg{vertical-align:-2px}
-#mb{position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;width:auto;margin:0;padding:6px 12px;z-index:5;font-size:1rem;font-family:system-ui,sans-serif}
+#hb svg,#cog svg{vertical-align:-2px}
+#cog{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;width:auto;margin:0;padding:6px 10px;z-index:12;font-size:1rem}
+#set{position:fixed;inset:0;z-index:11;background:#02081acc;overflow:auto;padding:calc(64px + env(safe-area-inset-top)) 16px 24px}
+#set .card{max-width:520px;margin:0 auto}#set .x{width:auto;padding:4px 10px;margin:0}
+body.sea{--card:#0d2c4ced}
+body.sea button.alt{background:#0d2c4c}
+body.sea .sub{background:#164a78}body.sea .sub.on{background:var(--acc)}
 body.off main{padding-top:calc(58px + env(safe-area-inset-top))}
 .logo{display:block;width:108px;height:108px;margin:0 auto 6px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #1d1b38aa)}
 .card,#app>h2,#app>label,#app>p.mute,.chip,button,input,select{border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -100,13 +105,14 @@ details.rv summary{cursor:pointer}.rp2{width:auto!important;padding:2px 8px!impo
 </style>
 </head>
 <body>
-<button id="hb" class="alt" aria-label="Home"></button><button id="mb" class="alt" aria-label="Sound on or off"></button>
+<button id="hb" class="alt" aria-label="Home"></button><button id="cog" class="alt" aria-label="Settings"></button>
 <div id="scene" aria-hidden="true"><canvas id="px"></canvas></div>
 <main id="app"></main>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
 <script>
 // ---------- Pixel-art scene: everything is drawn on one small canvas, then scaled up ----------
 const cv=document.getElementById("px"), still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let THEME=(()=>{try{return localStorage.rvTheme==="space"?"space":"sea"}catch{return"sea"}})();
 let cx=cv.getContext("2d",{alpha:false}),W,H,target=0,cur=0,rocketY,boostUntil=0,boostLv=0;
 function blast(pts){const lv=pts>=100?3:pts>=80?2:pts>=60?1:0;if(!lv)return;boostLv=lv;boostUntil=performance.now()+900+lv*600;}
 let scenery;
@@ -153,6 +159,7 @@ function draw(ms){
   requestAnimationFrame(draw);
   if(ms-last<32) return; last=ms;
   const t=still?0:ms/1000; cur=still?target:cur+(target-cur)*.08;
+  if(THEME==="sea"){drawSea(ms,t);return;}
   const [top,low]=skyAt(cur), bands=14;
   for(let i=0;i<bands;i++)R(blend(top,low,i/(bands-1)),0,i*H/bands,W,H/bands+1);
   // screen y of something that lives at altitude h
@@ -188,6 +195,73 @@ function draw(ms){
   sprite(ROCKET,RP,rx,ry);
 }
 requestAnimationFrame(draw);
+/* ---------- Deep-sea scene: the world scrolls upward as the submarine dives ---------- */
+const SUBROWS=["..........kkkkk.........", "..........kywyk.........", "..........kyyyk.........", "....kkkkyyyyyyyykkkk....", "..kkyyyyyyyyyyyyyyyykk..", ".kyyyyyyyyyyyyyyyyyyyyk.", "kyyyyyywwyyywwyyywwyyyyk", "kyyyyyybbyyybbyyybbyyyyk", "kooooooooooooooooooooook", ".kooooooooooooooooooook.", "..kkooooooooooooooookk.."];
+const SUBP={k:"#1d1b38",y:"#ffd166",o:"#e0a030",w:"#d6f6ff",b:"#35b8ff"};
+const FISH=["..oo....",".oooo..o","ooowooo.",".oooo..o","..oo...."],FISHP={o:"#ff9f43",w:"#fff"};
+const FISH2=["..cc....",".cccc..c","cccwccc.",".cccc..c","..cc...."],FISH2P={c:"#6fe3ff",w:"#fff"};
+const JELLY=["..ppppp..",".ppppppp.","ppppppppp","pPpPpPpPp",".p.p.p.p.",".p.p.p.p.","p..p.p..p"],JELLYP={p:"#ff9ad5",P:"#ffd9f0"};
+const ANGLER=["......y.....","....yyg.....",".....g......","..ggggggg...",".gggggggggg.","ggwkgggggggg","gggkkkkkkkgg",".ggggggggg.."],ANGP={g:"#4a3a6e",y:"#fff3a0",w:"#fff",k:"#1b1432"};
+const SEA=[[0,"#59d2ff","#bdf0ff"],[.18,"#1f9bdc","#7fd7f5"],[.4,"#1456a8","#2a86c8"],[.6,"#0b2d6b","#14498a"],[.8,"#050f35","#0a1c54"],[1,"#02030f","#0b1030"]];
+function seaAt(a){let i=0;while(i<SEA.length-2&&a>SEA[i+1][0])i++;const A=SEA[i],B=SEA[i+1],t=Math.max(0,Math.min(1,(a-A[0])/(B[0]-A[0])));return[mix(A[1],B[1],t),mix(A[2],B[2],t)];}
+function drawSub(x,y,t,lv){          // x,y = top-left of the 24x11 body
+  const prop=still?0:Math.floor(t*12)%2;
+  sprite(SUBROWS,SUBP,x,y);
+  R("#8a8fb5",x-3,y+5+prop,3,2);R("#c3c8e6",x-4,y+4-prop*2,1,2+prop*3);   // spinning propeller
+}
+function drawSea(ms,t){
+  const [top,low]=seaAt(cur), bands=14;
+  for(let i=0;i<bands;i++)R(blend(top,low,i/(bands-1)),0,i*H/bands,W,H/bands+1);
+  const at=(h,base)=>base*H+(h-cur)*H*2.6;               // deeper things sit lower, then rise as you dive
+  // sky and waves above the surface
+  const sy=at(0,.2);
+  if(sy>0){for(let i=0;i<8;i++)R(blend("#9fdcff","#fff1d6",i/7),0,i*sy/8,W,sy/8+1);
+    disc(W*.78,sy*.45,Math.min(11,sy*.4),"#fff3b0");
+    for(let x=0;x<W;x+=2){const o=Math.round(Math.sin(x/5+t*1.5)*1.5);R("#d8f6ff",x,sy+o-1,2,2);R("#7fd7f5",x,sy+o+1,2,2);}}
+  // sunbeams
+  if(cur<.45)for(let i=0;i<5;i++){const x0=W*(.1+i*.2)+Math.sin(t*.4+i)*6,hh=Math.max(0,H*.7-cur*H*1.2),aa=(.45-cur)*.35;
+    if(hh>0){cx.globalAlpha=Math.max(0,aa);for(let j=0;j<hh;j+=2)R("#ffffff",x0+j*.25,Math.max(0,sy)+j,8-j*.01,2);cx.globalAlpha=1;}}
+  // schools of fish
+  [[.07,.5,0,1],[.14,.7,1,2],[.26,.35,0,1.4],[.45,.55,1,.9]].forEach(([h,b,k,sp],i)=>{const y=at(h,b);if(y<-8||y>H+8)return;
+    for(let n=0;n<4;n++)sprite(k?FISH2:FISH,k?FISH2P:FISHP,W-(((t*8*sp)+i*23+n*11)%(W+30)),y+Math.sin(t*2+n)*3+n*5-6);});
+  // whale
+  let y=at(.33,.45);if(y>-20&&y<H+20){const x=((t*3)%(W+120))-60;
+    for(let j=-7;j<=7;j++){const w=Math.floor(24*Math.sqrt(Math.max(0,1-(j/7.6)**2)));R(j>3?"#c9d8ee":"#5a7fb0",x-w,y+j,w*2,1);}
+    R("#5a7fb0",x-34,y-5,8,2);R("#5a7fb0",x-37,y-8,5,2);R("#5a7fb0",x-37,y+0,5,2);R("#1d1b38",x+15,y-2,2,2);}
+  // jellyfish
+  [[.4,.3,.2],[.52,.7,.6],[.66,.4,.4],[.74,.65,.8]].forEach(([h,b,px],i)=>{y=at(h,b)+Math.sin(t*1.5+i)*4;if(y>-12&&y<H+12){const x=W*px+Math.sin(t*.5+i)*5;
+    cx.globalAlpha=.28;disc(x+4,y+3,9,"#ff9ad5");cx.globalAlpha=1;sprite(JELLY,JELLYP,x,y);}});
+  // shipwreck
+  y=at(.62,.62);if(y>-30&&y<H+10){const x=W*.12;
+    for(let j=0;j<9;j++)R(j<2?"#6b5a46":"#4a3d30",x+j*1.2,y+j,36-j*2.4,1);
+    R("#4a3d30",x+14,y-12,2,12);R("#4a3d30",x+22,y-9,2,9);R("#6b5a46",x+14,y-12,8,1);
+    for(let k=0;k<4;k++)R("#ffe58a",x+6+k*7,y+3,2,2);
+    for(let k=0;k<5;k++)R("#2f8449",x+k*8,y+8,1,3+k%3);}
+  // anglerfish with a glowing lure
+  y=at(.8,.5);if(y>-12&&y<H+12){const x=W*.62+Math.sin(t*.6)*10;cx.globalAlpha=.35;disc(x+6,y-3,8,"#fff3a0");cx.globalAlpha=1;sprite(ANGLER,ANGP,x,y);}
+  // seabed with an ancient ruin
+  const gy=at(1.04,.7);
+  if(gy<H+60){R("#c9a86a",0,gy,W,H-gy+80);R("#8a6d3b",0,gy+8,W,H-gy+80);
+    for(let x=0;x<W;x+=7)R("#e3c88a",x+rand(x)*5,gy+2+rand(x+3)*5,2,1);
+    for(let k=0;k<5;k++){const x=W*(.12+k*.18),hh=18+rand(k)*22;R("#5fe3d1",x,gy-hh,4,hh);R("#a6fff2",x,gy-hh,4,2);R("#2b8f86",x+3,gy-hh,1,hh);}
+    cx.globalAlpha=.3;disc(W*.5,gy-14,30,"#5fe3d1");cx.globalAlpha=1;
+    R("#8a4b1e",W*.46,gy-6,14,7);R("#ffd166",W*.46,gy-6,14,2);R("#ffd166",W*.46+6,gy-4,2,3);}
+  // drifting specks of marine snow
+  for(let i=0;i<60;i++){const sp=(boost2()?4:1);R("#ffffff",(rand(i)*W+Math.sin(t+i)*3+W)%W,((rand(i+9)*H*1.4-t*(6+i%5)*sp-cur*H*3)%H+H)%H,1,1);}
+  // the submarine (same slots as the rocket: home, reveal, question)
+  const c=document.getElementById("scene").classList, goal=H*(c.contains("home")?.47:c.contains("reveal")?.33:.65);
+  rocketY=rocketY===undefined||still?goal:rocketY+(goal-rocketY)*.16;
+  const sx=Math.floor(W/2)-12, sy2=rocketY+(still?0:Math.round(Math.sin(t*2)*2)), lv=ms<boostUntil?boostLv:0;
+  // headlamp beam grows with the boost
+  const beam=[18,34,60,110][lv];cx.globalAlpha=.18+lv*.06;for(let j=0;j<beam;j+=2){const sp=2+j*.18;R("#fff6c8",sx+25+j,sy2+6-sp/2,2,sp);}cx.globalAlpha=1;
+  // bubble trail
+  if(!still)for(let i=0;i<[4,14,26,50][lv];i++){const a=(t*40*(1+lv)+i*9)%(40+lv*20),bx=sx-6-a*(.8+lv*.3)+rand(i)*6,by=sy2+5-a*.3*(i%3)-rand(i+4)*(4+lv*3);
+    R(i%3?"#d6f6ff":"#ffffff",bx,by,lv>2&&i%4===0?2:1,lv>2&&i%4===0?2:1);}
+  if(lv>=2){cx.globalAlpha=.5;for(let k=0;k<lv;k++)R("#ffffff",sx-8-k*4,sy2+3-k*2,2,8+k*4);cx.globalAlpha=1;}
+  drawSub(sx,sy2,t,lv);
+}
+const boost2=()=>performance.now()<boostUntil;
+
 
 // Question format: [topic, prompt, answers]
 // answers: "Name/alias/alias=points" separated by ;
@@ -437,7 +511,7 @@ const app=document.getElementById("app"), ROUNDS=7, SECS=40;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rc=p=>"r"+(p>=100?100:p>=80?80:p>=60?60:p>=40?40:p>0?20:0);
 const LEGEND=`<p class="legend mute"><span class="r20">20 Common</span><span class="r40">40 Uncommon</span><span class="r60">60 Rare</span><span class="r80">80 Epic</span><span class="r100">100 Legendary</span></p>`;
-const rank=p=>p>=100?"Deep space!":p>=80?"Orbit":p>=60?"Stratosphere":p>=40?"Above the clouds":p>0?"Lift-off":"Still on the launch pad";
+const rank=p=>THEME==="sea"?(p>=100?"The abyss!":p>=80?"Midnight zone":p>=60?"Twilight zone":p>=40?"Reef waters":p>0?"Splash!":"Still at the surface"):(p>=100?"Deep space!":p>=80?"Orbit":p>=60?"Stratosphere":p>=40?"Above the clouds":p>0?"Lift-off":"Still on the launch pad");
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
 const store={get(){try{return +localStorage.rvBest||0}catch{return 0}},set(v){try{localStorage.rvBest=v}catch{}}};
 let G, timer;
@@ -481,7 +555,7 @@ const MAX=()=>G.ids.length*100, GAP='<div class="gap"></div>';
 
 function altitude(){
   const now=G.res.reduce((x,y)=>x+y,0), was=G.shown||0; G.shown=now; fly(now/MAX());
-  return `<div class="row"><b>Altitude ${now} km</b></div>`;
+  return `<div class="row"><b>${THEME==="sea"?"Depth "+now+" m":"Altitude "+now+" km"}</b></div>`;
 }
 const KEYS=Object.keys(SUBJECTS);
 // A selection is a short string: "m" = everything, "cl" = two subjects, "y0+1" after "_" narrows a subject to some of its topics
@@ -508,14 +582,13 @@ function home(){
   clearInterval(timer); fly(0); document.getElementById("scene").classList.add("home");
   const code=new URLSearchParams(location.search).get("game");
   app.innerHTML=`<img class="logo" id="logo" alt=""><h1>Revillion</h1><p class="mute">GCSE revision · 11 subjects</p>
-  <div class="card">Up to 7 questions, ${SECS} seconds each. Each correct answer boosts your rocket. <b>Less obvious answers fly higher.</b></div>
+  <div class="card">Up to 7 questions, ${SECS} seconds each. ${THEME==="sea"?"Each correct answer sends your submarine deeper. <b>Less obvious answers dive further.</b>":"Each correct answer boosts your rocket. <b>Less obvious answers fly higher.</b>"}</div>
   ${GAP}
   <div class="card"><b>Pick your subjects</b><div id="subjbox"></div></div>
   ${code?`<button id="ch">Play your friend's challenge</button>`:""}
-  ${FRESH?`<button id="fresh">Fresh flight: today's new questions</button>`:""}<button id="day">Daily flight</button><button id="rnd" class="alt">Free flight</button><button id="party" class="alt">Crew launch: friends on their own devices</button>
-  <div id="acct"></div><p class="mute">Best score on this device: ${store.get()} / 700</p>`;
+  ${FRESH?`<button id="fresh">Fresh ${THEME==="sea"?"dive":"flight"}: today's new questions</button>`:""}<button id="day">Daily ${THEME==="sea"?"dive":"flight"}</button><button id="rnd" class="alt">Free ${THEME==="sea"?"dive":"flight"}</button><button id="party" class="alt">Crew launch: friends on their own devices</button>
+  <p class="mute">Best score on this device: ${store.get()} / 700</p>`;
   const lg=document.getElementById("logo");if(HOMELOGO)lg.src=HOMELOGO;else lg.remove();
-  acctUI();
   const go=(c,mine)=>start(c,mine);
   let pick=lsGet("rvSubj")||"m"; {const ps=parseSel(pick);pick=encSel(ps.sel,ps.tsel);}
   document.getElementById("subjbox").append(chips(pick,v=>{pick=v;lsSet("rvSubj",v);saveSubj(v);}));
@@ -626,7 +699,7 @@ function results(){
   try{recordRun(total,G.ids.length);}catch{}
   const squares=G.res.map(p=>p>=80?"🟩":p>=40?"🟨":p?"🟧":"⬛").join("");
   const url=location.origin+location.pathname+"?game="+encodeURIComponent(G.code);
-  const text=`Revillion 🚀 ${total}/${G.ids.length*100}\n${squares}\nCan you beat me? ${url}`;
+  const text=`Revillion ${THEME==="sea"?"🌊":"🚀"} ${total}/${G.ids.length*100}\n${squares}\nCan you beat me? ${url}`;
   const weak=G.ids.filter((_,i)=>G.res[i]<40).map(i=>G.qs[i]);
   app.innerHTML=`<h1>${total} / ${G.ids.length*100}</h1>${altitude()}<div class="card">${squares}</div>${GAP}
   ${weak.length?`<div class="card"><b>Revise these</b>${weak.map(q=>`<p>${q.t}: ${esc(q.p)}</p>`).join("")}</div>`:""}
@@ -962,9 +1035,18 @@ function drawLogo(style,out){
   const b=document.createElement("canvas");b.width=b.height=out||216;const g=b.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(s,0,0,b.width,b.height);
   return b.toDataURL("image/png");
 }
-try{
-  LOGO=drawLogo(0);HOMELOGO=LOGO;document.getElementById("ic").href=LOGO;document.getElementById("ati").href=drawLogo(10,180);
-}catch(e){cx=cv.getContext("2d",{alpha:false});}
+function subLogo(bg,out){
+  const s=document.createElement("canvas");s.width=s.height=36;const old=cx;cx=s.getContext("2d");
+  if(bg)R(bg,0,0,36,36);drawSub(6,12,0,0);R("#d6f6ff",4,8,1,1);R("#ffffff",2,12,1,1);R("#d6f6ff",1,9,1,1);
+  cx=old;const b=document.createElement("canvas");b.width=b.height=out||216;const g=b.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(s,0,0,b.width,b.height);return b.toDataURL("image/png");
+}
+function setLogos(){
+  try{
+    if(THEME==="sea"){LOGO=subLogo();HOMELOGO=LOGO;document.getElementById("ic").href=LOGO;document.getElementById("ati").href=subLogo("#0d3b66",180);}
+    else{LOGO=drawLogo(0);HOMELOGO=LOGO;document.getElementById("ic").href=LOGO;document.getElementById("ati").href=drawLogo(10,180);}
+  }catch(e){cx=cv.getContext("2d",{alpha:false});}
+}
+setLogos();
 /* ---------- Optional Google sign-in (Firebase). Leave FB_CONFIG as null and none of this shows. ----------
    Signed in: your name, daily-play streak and best score are saved to your account and follow you between devices. */
 const FB_CONFIG={apiKey:"AIzaSyA8rnE1PLhDwieii41IUwUyKT_QGFMykvo",authDomain:"revillion.firebaseapp.com",projectId:"revillion",storageBucket:"revillion.firebasestorage.app",messagingSenderId:"929584797001",appId:"1:929584797001:web:16c04713a46fc36470f698"}; // paste your Firebase web config object here, e.g. {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
@@ -997,7 +1079,8 @@ async function loadFB(){
       if(!lsGet("rvName"))lsSet("rvName",cleanName((u.displayName||"").split(" ")[0]));
       if(!ACCT.code){ACCT.code=await newFriendCode();ACCT.friends=ACCT.friends||[];
         await FB.setDoc(FB.doc(FB.db,"users",u.uid),{name:(u.displayName||"").split(" ")[0]||"Player",code:ACCT.code,friends:ACCT.friends,best:store.get(),streak:streakGet().n||0,day:streakGet().day||0,updated:Date.now()},{merge:true});}}catch(e){console.warn(e);}}
-    if(document.getElementById("acct"))acctUI();
+    if(!u&&THEME==="space"&&OLD_NEEDS_ACCOUNT)setTheme("sea");
+    if(document.getElementById("set"))fillSet();
   });
   return FB;
 }
@@ -1055,11 +1138,44 @@ const ICON_ON=["....X......","...XX...X..","XXXXX....X.","XXXXX.X..X.","XXXXX.X.
 const ICON_OFF=["....X......","...XX......","XXXXX.X...X","XXXXX..X.X.","XXXXX...X..","XXXXX..X.X.","...XX.X...X","....X......"];
 const ICON_HOME=["....XX....","...XXXX...","..XXXXXX..",".XXXXXXXX.","XXXXXXXXXX","..XX..XX..","..XX..XX..","..XXXXXX.."];
 document.getElementById("hb").innerHTML=pixIcon(ICON_HOME,2)+" Home";
-const mb=document.getElementById("mb"), showMute=()=>{mb.innerHTML=pixIcon(muted?ICON_OFF:ICON_ON,3);mb.setAttribute("aria-pressed",muted);};
-mb.onclick=()=>{muted=!muted;try{localStorage.rvMute=muted?"1":"0";}catch{}showMute();wake();sfx("ok");};showMute();
+const ICON_COG=["....XXX....","..X.XXX.X..","...XXXXX...",".XXXX.XXXX.","XXXX...XXXX","XXXX...XXXX","XXXX...XXXX",".XXXX.XXXX.","...XXXXX...","..X.XXX.X..","....XXX...."];
+document.getElementById("cog").innerHTML=pixIcon(ICON_COG,2);
+const OLD_NEEDS_ACCOUNT=true;                          // flip to false to let everyone use the space theme
+const canOld=()=>!(OLD_NEEDS_ACCOUNT&&FB_CONFIG)||!!USER;
+function applyTheme(){
+  document.body.classList.toggle("sea",THEME==="sea");
+  document.querySelector('meta[name="theme-color"]').content=THEME==="sea"?"#0b2d6b":"#14163a";
+  setLogos();rocketY=undefined;
+}
+function setTheme(t){
+  if(t==="space"&&!canOld())return;
+  THEME=t;try{localStorage.rvTheme=t;}catch{}applyTheme();
+  if(app.querySelector("#rnd"))home();
+  if(document.getElementById("set"))fillSet();
+}
+function toggleMute(){muted=!muted;try{localStorage.rvMute=muted?"1":"0";}catch{}wake();sfx("ok");fillSet();}
+function closeSet(){const d=document.getElementById("set");if(d)d.remove();}
+function fillSet(){
+  const d=document.getElementById("set");if(!d)return;
+  d.innerHTML=`<div class="card"><div class="row"><b>Settings</b><button class="alt x" id="sx" aria-label="Close settings">Close</button></div>
+  <button id="ssnd" class="alt">${pixIcon(muted?ICON_OFF:ICON_ON,3)} Sound: ${muted?"off":"on"}</button>
+  <div class="mute" style="margin-top:14px">Theme</div>
+  <div><button class="sub ${THEME==="sea"?"on":""}" id="tsea">Deep sea</button><button class="sub ${THEME==="space"?"on":""}" id="tsp" ${canOld()?"":"disabled"}>Space (classic)</button></div>
+  ${canOld()?"":`<p class="mute">The classic space theme is unlocked when you sign in.</p>`}
+  <div id="acct"></div></div>`;
+  document.getElementById("sx").onclick=closeSet;
+  document.getElementById("ssnd").onclick=toggleMute;
+  document.getElementById("tsea").onclick=()=>setTheme("sea");
+  document.getElementById("tsp").onclick=()=>setTheme("space");
+  acctUI();
+  const fr=document.getElementById("fr");if(fr)fr.onclick=()=>{closeSet();friendsScreen();};
+}
+document.getElementById("cog").onclick=()=>{if(document.getElementById("set"))return closeSet();const d=document.createElement("div");d.id="set";document.body.appendChild(d);fillSet();};
+addEventListener("keydown",e=>{if(e.key==="Escape")closeSet();});
+applyTheme();
 hb.onclick=()=>{
   if(PM){if(confirm("Leave this crew and go home?"))leaveParty();}
-  else if(app.querySelector("#in")||app.querySelector("#f")){if(confirm("Leave this flight and go home? Your progress will be lost."))home();}
+  else if(app.querySelector("#in")||app.querySelector("#f")){if(confirm("Leave this game and go home? Your progress will be lost."))home();}
   else home();
 };
 home(); sync(); loadDaily(); if(new URLSearchParams(location.search).get("join")) partyHome();
