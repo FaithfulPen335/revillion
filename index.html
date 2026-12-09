@@ -89,10 +89,10 @@ button:disabled{opacity:.5}
 button:active{translate:4px 4px;box-shadow:none}
 .chip{border:2px solid #1d1b38}.chip.top{border-color:var(--acc)}
 /* rarity colours: 20 common (white) up to 100 legendary (shimmering gold) */
-.r0{color:#8f9bb5}.r20,.r40,.r60,.r80{text-shadow:1px 1px 0 #0a1a3399}.r20{color:#c9d4e6}.r40{color:#5cd0a6}.r60{color:#59aef5}.r80{color:#b08cf5}
+.r0{color:#8f9bb5}.r20,.r40,.r60,.r80{text-shadow:1px 1px 0 #0a1a3399}.r20{color:#d3d8e0}.r40{color:#8fd6ff}.r60{color:#ff6b78}.r80{color:#b58cf7}
 .r100{color:#f3c24f;text-shadow:2px 2px 0 #1d1b38;animation:shine 2s steps(6) infinite}
 @keyframes shine{0%{color:#f3c24f}50%{color:#fff0b0}100%{color:#f3c24f}}
-.chip.r20{border-left:6px solid #c9d4e6}.chip.r40{border-left:6px solid #5cd0a6}.chip.r60{border-left:6px solid #59aef5}.chip.r80{border-left:6px solid #b08cf5}.chip.r100{border-left:6px solid #f3c24f}
+.chip.r20{border-left:6px solid #d3d8e0}.chip.r40{border-left:6px solid #8fd6ff}.chip.r60{border-left:6px solid #ff6b78}.chip.r80{border-left:6px solid #b58cf7}.chip.r100{border-left:6px solid #f3c24f}
 .chip.top{box-shadow:0 0 0 2px #fff;border-color:#fff}
 .pts.r100{font-size:3rem}
 .legend{font-size:.8rem}.legend span{display:inline-block;margin:2px 8px 2px 0;font-weight:700}
@@ -133,7 +133,7 @@ function paintScenery(){
 }
 let fitW=0,maxH=0;
 function fit(){const coarse=matchMedia("(pointer:coarse)").matches;fitW=innerWidth;maxH=Math.max(innerHeight+(coarse?120:0),maxH);
-  const k=Math.max(3,Math.round(Math.min(innerWidth,innerHeight)/130));W=cv.width=Math.ceil(innerWidth/k);H=cv.height=Math.ceil(maxH/k);cv.style.width=W*k+"px";cv.style.height=H*k+"px";}
+  const k=Math.max(2,Math.round(Math.min(innerWidth,innerHeight)/170));W=cv.width=Math.ceil(innerWidth/k);H=cv.height=Math.ceil(maxH/k);cv.style.width=W*k+"px";cv.style.height=H*k+"px";}
 // Only rebuild when the width changes (rotation) or the window really grows; the phone address bar sliding away must not redraw.
 addEventListener("resize",()=>{if(innerWidth!==fitW){maxH=0;fit();paintScenery();}else if(innerHeight>maxH){fit();paintScenery();}});
 function fly(a){target=a;}
@@ -166,7 +166,7 @@ let last=0;
 function draw(ms){
   requestAnimationFrame(draw);
   if(ms-last<32) return; last=ms;
-  const t=still?0:ms/1000; cur=still?target:cur+(target-cur)*.05;
+  const t=still?0:ms/1000; cur=still?target:cur+(target-cur)*(THEME==="sea"?.035:.08);
   if(THEME==="sea"){drawSea(ms,t);return;}
   const [top,low]=skyAt(cur), bands=14;
   for(let i=0;i<bands;i++)R(blend(top,low,i/(bands-1)),0,i*H/bands,W,H/bands+1);
@@ -204,10 +204,12 @@ function draw(ms){
 }
 requestAnimationFrame(draw);
 /* ---------- Deep-sea scene: the world scrolls upward as the submarine dives ---------- */
-const SEAF=4.2;                                   // screens of travel per full dive: bigger = a longer sink
+const SEAF=3.2;                                   // screens of travel per full dive: bigger = a longer sink
 const DIG={"0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001","5":"111100111001111","6":"111100111101111","7":"111001001001001","8":"111101111101111","9":"111101111001111","m":"101111111101101"};
 Object.assign(DIG,{A:"010101111101101",B:"110101110101110",D:"110101101101110",E:"111100110100111",F:"111100110100100",G:"011100101101011",H:"101101111101101",I:"111010010010111",L:"100100100100111",M:"101111111101101",N:"110101101101101",R:"110101110101101",S:"011100010001110",T:"111010010010010",W:"101101101111101",Y:"101101010010010",U:"101101101101111"});
-function drawNum(s,x,y,col){for(const ch of s){const p=DIG[ch];if(p){for(let i=0;i<15;i++)if(p[i]==="1")R(col||"#ffffff",x+i%3,y+Math.floor(i/3),1,1);}x+=4;}}
+Object.assign(DIG,{K:"101101110101101",J:"001001001101111",Q:"111101101111001",O:"111101101101111",C:"111100100100111",V:"101101101101010",P:"111101111100100",M:"1000111011101011000110001",W:"1000110001101011101110001"});
+const numW=s=>[...s].reduce((a,ch)=>a+(DIG[ch]||"...............").length/5+1,0)-1;
+function drawNum(s,x,y,col){for(const ch of s){const p=DIG[ch];if(!p){x+=4;continue;}const w=p.length/5;for(let i=0;i<p.length;i++)if(p[i]==="1")R(col||"#ffffff",x+i%w,y+Math.floor(i/w),1,1);x+=w+1;}}
 const SUBROWS=["..........kkkkk.........", "..........kywyk.........", "..........kyyyk.........", "....kkkkyyyyyyyykkkk....", "..kkyyyyyyyyyyyyyyyykk..", ".kyyyyyyyyyyyyyyyyyyyyk.", "kyyyyyywwyyywwyyywwyyyyk", "kyyyyyybbyyybbyyybbyyyyk", "kooooooooooooooooooooook", ".kooooooooooooooooooook.", "..kkooooooooooooooookk.."];
 const SUBP={k:"#1d1b38",y:"#ffd166",o:"#e0a030",w:"#d6f6ff",b:"#35b8ff"};
 const FISH=["..oo....",".oooo..o","ooowooo.",".oooo..o","..oo...."],FISHP={o:"#ff9f43",w:"#fff"};
@@ -260,14 +262,14 @@ function drawSea(ms,t){
     R("#8a4b1e",W*.46,gy-6,14,7);R("#ffd166",W*.46,gy-6,14,2);R("#ffd166",W*.46+6,gy-4,2,3);}
   // drifting specks of marine snow
   for(let i=0;i<60;i++){const sp=(boost2()?4:1);R("#ffffff",(rand(i)*W+Math.sin(t+i)*3+W)%W,((rand(i+9)*H*1.4-t*(6+i%5)*sp-cur*H*3)%H+H)%H,1,1);}
-  // depth ruler on the right edge: ticks every 10 m, numbers every 50 m
-  {const mx=(typeof G!=="undefined"&&G&&G.ids?G.ids.length*100:700),by=H*.8;cx.globalAlpha=.7;
-   for(let d=0;d<=mx;d+=10){const ty=by+(d/mx-cur)*H*SEAF;if(ty<-6||ty>H+6)continue;const big=d%50===0;
-     R("#ffffff",W-(big?7:4),ty,big?7:4,1);if(big){const s=d+"m";drawNum(s,W-9-s.length*4,ty-2);}}
-   cx.globalAlpha=1;
-   // where the ranks begin: a dashed line and a name at each zone
-   [[0,"SUNLIT"],[.25,"TWILIGHT"],[.5,"MIDNIGHT"],[.75,"ABYSS"],[1,"SEABED"]].forEach(([f,n])=>{const ty=by+(f-cur)*H*SEAF;if(ty<-8||ty>H+8)return;
-     cx.globalAlpha=.4;for(let x=0;x<W;x+=4)R("#ffffff",x,ty,2,1);cx.globalAlpha=1;drawNum(n,3,ty-7,"#0a1a33");drawNum(n,2,ty-8,"#ffffff");});}
+  // depth ruler, kept faint: small ticks every 25 m, numbers every 100 m, and the fish whose water begins at each line
+  {const by=H*.8,Z=["PLANKTON","SCHOOLER","RARE","DEEP CUT","ONE IN A REVILLION"];cx.globalAlpha=.3;
+   for(let d=0;d<=SEAD;d+=25){const ty=by+(d/SEAD-cur)*H*SEAF;if(ty<-6||ty>H+6)continue;const big=d%100===0;
+     R("#ffffff",W-(big?4:2),ty,big?4:2,1);if(big){const s=String(d);drawNum(s,W-6-numW(s),ty-2);}}
+   Z.forEach((n,i)=>{const ty=by+([0,200,400,600,800][i]/SEAD-cur)*H*SEAF;if(ty<-8||ty>H+8)return;
+     cx.globalAlpha=.18;for(let x=0;x<W;x+=6)R("#ffffff",x,ty,3,1);
+     cx.globalAlpha=.3;drawNum(n,3,ty-6,"#0a1a33");cx.globalAlpha=.6;drawNum(n,2,ty-7,"#ffffff");});
+   cx.globalAlpha=1;}
   // the submarine (same slots as the rocket: home, reveal, question)
   const c=document.getElementById("scene").classList, goal=H*(c.contains("home")?.47:c.contains("reveal")?.33:.65);
   rocketY=rocketY===undefined||still?goal:rocketY+(goal-rocketY)*.16;
@@ -498,16 +500,22 @@ function dist(a,b){                         // edit distance where swapped lette
   }
   return d[a.length][b.length];
 }
+let lastFuzzy=false;
 function match(q,raw){
+  lastFuzzy=false;
   const v=norm(raw.trim().replace(/^(a|an|the|el|la|los|las|un|una)\s+/i,"")); if(!v) return null;
   const tries=[norm(raw),v,v.replace(/s$/,""),v.replace(/es$/,""),v.replace(/(gate|protocol|topology|attack|software)s?$/,"")];
   for(const x of tries){const h=x&&q.a.find(a=>a.keys.includes(x)); if(h) return h;}
-  // short words (RAM, ROM, TCP...) must be exact; longer ones may have 1 typo, 8+ letters may have 2
-  if(v.length<5) return null;
-  const limit=v.length>=8?2:1; let best=limit+1, hits=[];
-  for(const a of q.a){const d=Math.min(...a.keys.filter(k=>k.length>=5&&k[0]===v[0]).map(k=>dist(k,v)),99);
+  // generous on purpose: 4+ letters may have a typo, 6+ two, 10+ three; a word that starts or ends the answer counts too.
+  if(v.length<4) return null;
+  const limit=v.length>=10?3:v.length>=6?2:1; let best=99, hits=[];
+  for(const a of q.a){let d=99;
+    for(const k of a.keys){if(k.length<4)continue;if(v.length<6&&k[0]!==v[0])continue;
+      let x=dist(k,v);if(v.length>=5&&k.length>=5&&(k.startsWith(v)||v.startsWith(k)))x=Math.min(x,.5);if(x<d)d=x;}
     if(d<best){best=d;hits=[a];}else if(d===best)hits.push(a);}
-  return best<=limit&&hits.length===1?hits[0]:null;
+  if(best>limit) return null;
+  lastFuzzy=true;
+  return hits.sort((a,b)=>b.pts-a.pts)[0];      // a tie goes to the answer worth more
 }
 const SCI=[["Cells & tissues",/part of a cell|specialised cell/],["Human body",/organ in the human|hormone|enzyme|digestive|heart or blood|nervous system|kidney/],["Disease & health",/disease or infection|microorganism|non communicable/],["Plants & ecology",/part of a plant|plant hormone|biotic|human cause of environmental/],["Genetics",/genetics/],["Atoms, elements & bonding",/chemical element|name any compound|state symbol|metal or alloy|bonding|transition metal/],["Reactions, acids & tests",/type of chemical reaction|acid or alkali|name any gas|test for an ion/],["Organic chemistry & materials",/alkane|crude oil|alcohol or carboxylic|material or polymer/],["Lab methods & units",/separating a mixture|laboratory equipment|unit of measurement/],["Energy & electricity",/energy store|energy resource|circuit component|electrical appliance/],["Forces & motion",/name any force|scalar or vector|motion, force/],["Waves, radiation & space",/wave|ionising|object in space|triple physics/]];
 const TDEFS={s:SCI,t:SCI,
@@ -541,7 +549,12 @@ const app=document.getElementById("app"), ROUNDS=7, SECS=40;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rc=p=>"r"+(p>=100?100:p>=80?80:p>=60?60:p>=40?40:p>0?20:0);
 const LEGEND=`<p class="legend mute"><span class="r20">20 Common</span><span class="r40">40 Uncommon</span><span class="r60">60 Rare</span><span class="r80">80 Epic</span><span class="r100">100 Legendary</span></p>`;
-const rank=p=>THEME==="sea"?(p>=100?"The abyss!":p>=80?"Midnight zone":p>=60?"Twilight zone":p>=40?"Sunlit zone":p>0?"Splash!":"Still at the surface"):(p>=100?"Deep space!":p>=80?"Orbit":p>=60?"Stratosphere":p>=40?"Above the clouds":p>0?"Lift-off":"Still on the launch pad");
+const FISHR=[["Empty net","Nothing in the net this time."],["Plankton","Tiny, but everything starts here."],["Schooler","Swimming with the school."],["Rare catch","Not many nets pull one of these up."],["Deep cut","Now that's a deep cut."],["One in a Revillion","Few ever see this one."]];
+const SPACER=[["Launch pad","Try again next time."],["Lift-off","Nice start."],["Above the clouds","Climbing well."],["Stratosphere","Great find."],["Orbit","Superb answer."],["Deep space","Out of this world."]];
+const rankIdx=p=>p>=100?5:p>=80?4:p>=60?3:p>=40?2:p>0?1:0;
+const rank=p=>(THEME==="sea"?FISHR:SPACER)[rankIdx(p)][0], tagline=p=>(THEME==="sea"?FISHR:SPACER)[rankIdx(p)][1];
+const SEAD=1000;                                                      // metres from surface to seabed
+const depthFor=p=>[0,100,300,500,700,900][rankIdx(p)];                 // each rank always sinks to the middle of its own water
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
 const store={get(){try{return +localStorage.rvBest||0}catch{return 0}},set(v){try{localStorage.rvBest=v}catch{}}};
 let G, timer;
@@ -561,7 +574,7 @@ const SFX={t1:()=>blip([523,659]),t2:()=>blip([523,659,784],.09),t3:()=>blip([52
 const sfx=n=>{try{SFX[n]();}catch{}};
 const tierOf=p=>p>=100?5:p>=80?4:p>=60?3:p>=40?2:p>0?1:0;
 /* ---------- Rarity effects: the rarer the answer, the bigger the show (pixel particles, glow, banner, shake) ---------- */
-const FXC={2:["#5cd0a6","#c2f5e2"],3:["#59aef5","#cfe8ff","#fff"],4:["#b08cf5","#e4d6ff","#fff"],5:["#f3c24f","#fff0b0","#fff","#ffe08a"]};
+const FXC={2:["#8fd6ff","#d8f1ff"],3:["#ff6b78","#ffc2c8","#fff"],4:["#b58cf7","#e4d6ff","#fff"],5:["#f3c24f","#fff0b0","#fff","#ffe08a"]};
 const FXB={3:["RARE","#4cc2ff"],4:["EPIC!","#c58bff"],5:["LEGENDARY!","#ffd166"]};
 let fxP=[], fxRun=false, fxLast=0;
 function fx(pts){
@@ -576,7 +589,7 @@ function fx(pts){
   if(fxRun&&performance.now()-fxLast>250)fxRun=false;   // a stalled loop must not swallow later confetti
   if(!fxRun){fxRun=true;const g=cv2.getContext("2d");let last=0;
     const loop=t=>{fxLast=performance.now();if(t-last>=33){last=t;g.clearRect(0,0,cv2.width,cv2.height);
-      fxP=fxP.filter(p=>p.l>0);fxP.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.l--;g.globalAlpha=Math.min(1,p.l/14);g.fillStyle=p.c;g.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s);});g.globalAlpha=1;}
+      fxP=fxP.filter(p=>p.l>0);fxP.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.06;if(!p.L)p.L=p.l+1;p.l--;g.globalAlpha=Math.max(0,Math.min(1,p.l/(p.L*.7)));g.fillStyle=p.c;g.fillRect(Math.round(p.x),Math.round(p.y),p.s,p.s);});g.globalAlpha=1;}
       if(fxP.length)requestAnimationFrame(loop);else{fxRun=false;g.clearRect(0,0,cv2.width,cv2.height);}};
     requestAnimationFrame(loop);}
   if(tier>=4){const gl=document.createElement("div");gl.className="glow";gl.style.setProperty("--g",FXC[tier][0]);document.body.appendChild(gl);setTimeout(()=>gl.remove(),800);}
@@ -584,9 +597,10 @@ function fx(pts){
 
 const MAX=()=>G.ids.length*100, GAP='<div class="gap"></div>';
 
-function altitude(){
-  const now=G.res.reduce((x,y)=>x+y,0), was=G.shown||0; G.shown=now; fly(now/MAX());
-  return `<div class="row"><b>${THEME==="sea"?"Depth "+now+" m":"Altitude "+now+" km"}</b></div>`;
+function altitude(p){
+  const now=G.res.reduce((x,y)=>x+y,0), was=G.shown||0; G.shown=now;
+  if(THEME==="sea"){fly(p===undefined?0:depthFor(p)/SEAD);return `<div class="row"><b>${p===undefined?"Score "+now:"Depth "+depthFor(p)+" m · Score "+now}</b></div>`;}
+  fly(now/MAX());return `<div class="row"><b>Altitude ${now} km</b></div>`;
 }
 const KEYS=Object.keys(SUBJECTS);
 // A selection is a short string: "m" = everything, "cl" = two subjects, "y0+1" after "_" narrows a subject to some of its topics
@@ -704,8 +718,15 @@ function ask(){
   <p id="msg" role="status"></p><button class="alt" id="skip">Skip</button>${GAP}`;
   const inp=document.getElementById("in"); if(matchMedia("(pointer:fine)").matches) inp.focus();
   const finish=(hit)=>{if(done)return;done=true;clearInterval(timer);reveal(q,hit);};
-  document.getElementById("f").onsubmit=e=>{e.preventDefault();if(Date.now()>=end)return finish(null);const h=match(q,inp.value);
-    if(h){G.typed=h.keys.includes(norm(inp.value))?"":inp.value.trim();finish(h);}else{const m=document.getElementById("msg"),tx=inp.value.trim();if(tx&&!G.tries.includes(tx))G.tries.push(tx);m.innerHTML=`Not on the list. Try another! <button type="button" class="alt" id="rp" style="width:auto;padding:4px 10px;margin:6px 0 0;font-size:.9rem">My answer should count</button>`;
+  let pend=null;
+  const confirmFuzzy=(raw,hh)=>{pend={raw,h:hh};const m=document.getElementById("msg");
+    m.innerHTML=`<span style="color:#fff;background:var(--card);display:inline-block;padding:6px 10px;border:2px solid var(--acc)">Autocorrect: “${esc(raw)}” will count as <b>${esc(hh.name)}</b>.</span><br><button type="button" id="ay" style="width:auto;padding:6px 12px;margin:6px 6px 0 0;font-size:.95rem">Yes, use it</button><button type="button" class="alt" id="an" style="width:auto;padding:6px 12px;margin:6px 0 0;font-size:.95rem">No, retype</button>`;
+    document.getElementById("ay").onclick=()=>{G.typed=raw;finish(hh);};
+    document.getElementById("an").onclick=()=>{pend=null;m.textContent="";inp.select();};};
+  document.getElementById("f").onsubmit=e=>{e.preventDefault();if(Date.now()>=end)return finish(null);const raw=inp.value;
+    if(pend&&pend.raw===raw.trim()){G.typed=pend.raw;return finish(pend.h);}
+    pend=null;const h=match(q,raw),fz=lastFuzzy;
+    if(h&&fz){confirmFuzzy(raw.trim(),h);}else if(h){G.typed="";finish(h);}else{const m=document.getElementById("msg"),tx=inp.value.trim();if(tx&&!G.tries.includes(tx))G.tries.push(tx);m.innerHTML=`Not on the list. Try another! <button type="button" class="alt" id="rp" style="width:auto;padding:4px 10px;margin:6px 0 0;font-size:.9rem">My answer should count</button>`;
       document.getElementById("rp").onclick=async()=>{const b=document.getElementById("rp");b.disabled=true;b.textContent="Sending…";b.textContent=await reportAnswer(q,tx);};inp.select();}};
   document.getElementById("skip").onclick=()=>finish(null);
   const tick=()=>{const left=Math.max(0,end-Date.now());document.getElementById("s").textContent=Math.ceil(left/1000)+"s";
@@ -714,18 +735,16 @@ function ask(){
 }
 function reveal(q,hit){
   if(!hit) G.typed="";
-  const pts=hit?hit.pts:0, sinkMs=hit&&!still?1800+pts*14:0;
+  const pts=hit?hit.pts:0, sinkMs=hit&&!still?1400+depthFor(pts)/SEAD*2200:0;
   if(!sinkMs)document.getElementById("scene").classList.add("reveal");
    G.res.push(pts); (G.log=G.log||[]).push({q,hit,typed:hit?(G.typed||hit.name):"",tries:G.tries||[]});
   const fire=()=>{sfx(!hit?"miss":"t"+tierOf(pts));if(hit)fx(pts);};if(!sinkMs)fire();
   if(hit&&(G.qs===Q||FRESH&&G.qs===FRESH.qs))countAnswer(q,hit);
   const last=G.n===G.ids.length-1;
-  app.innerHTML=`${altitude()}<div class="card"><div class="pts ${rc(pts)}">+${pts}</div><b class="${rc(pts)}">${rank(pts)}</b><div class="${rc(pts)} ans">${hit?esc(hit.name):"No answer"}</div>${hit&&G.typed?`<small>Autocorrected from “${esc(G.typed)}”</small>`:""}</div>
-  ${GAP}<h2>${esc(q.p)}</h2><p class="mute">Some accepted answers (rarest first)</p>
-  <div>${[...q.a].sort((a,b)=>b.pts-a.pts).filter((a,i)=>i<8||a===hit||(a.pts<100&&i%Math.ceil(q.a.length/20)===0)).map(a=>`<span class="chip ${rc(a.pts)}${a===hit?" top":""}">${esc(a.name)} · ${a.pts}</span>`).join("")}</div>
-  <p class="mute">${q.a.length} answers accepted</p>${LEGEND}
-  <button id="nx">${last?"See results":"Next question"}</button>`;
-  const countUp=()=>{if(!hit||still)return;const pe=app.querySelector(".pts"),t0=performance.now();
+  const ex=[...q.a].sort((a,b)=>a.pts-b.pts).slice(0,3).map(a=>esc(a.name)).join(", ");
+  app.innerHTML=`${altitude(pts)}<div class="card" style="text-align:center"><b class="${rc(pts)}" style="font-size:1.7rem">${rank(pts)}</b><div class="${rc(pts)} ans">${hit?esc(hit.name):"No answer"}</div>${hit&&G.typed?`<small>Autocorrected from “${esc(G.typed)}”</small>`:""}<p class="mute">${tagline(pts)}</p>${hit?"":`<p class="mute">It could have been: ${ex}</p>`}</div>
+  ${GAP}<button id="nx">${last?"See results":"Next question"}</button>`;
+  const countUp=()=>{if(!hit||still)return;const pe=app.querySelector(".pts");if(!pe)return;const t0=performance.now();
     app.querySelectorAll(".ans,.pts").forEach(e=>{e.style.animation="none";void e.offsetWidth;e.style.animation="";});
     const up=t=>{const k=Math.min(1,(t-t0)/700);pe.textContent="+"+Math.round(pts*k);if(k<1)requestAnimationFrame(up);};requestAnimationFrame(up);};
   if(!sinkMs)countUp();
