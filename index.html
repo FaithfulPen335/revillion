@@ -68,13 +68,27 @@ body.off #hb{display:block}
 #hb svg{vertical-align:-2px}
 #set{position:fixed;inset:0;z-index:11;background:#02081acc;overflow:auto;padding:calc(64px + env(safe-area-inset-top)) 16px 24px}
 #set .card{max-width:520px;margin:0 auto}#set .x{width:auto;padding:4px 10px;margin:0}
-body.sea{--card:#0f4470f2}
-body.sea button.alt{background:#1a8fbf}
-body.sea .sub{background:#1a8fbf}body.sea .sub.tp{background:#14729b}body.sea .sub.on{background:var(--acc)}
-body.sea .tcard{background:#0b3358c0;border-left-color:#5be5d1}body.sea .chip{background:#0b3358}
-body.sea .card,body.sea #app>h2,body.sea #app>label{border-color:#3fb6d6}
+body.sea{--card:#0b2150f2;--acc:#ff4d5e}
+body.sea button{color:#fff}
+body.sea button.alt,body.sea .sub{background:#17407f}body.sea .sub.tp{background:#102f63}body.sea .sub.on{background:var(--acc);color:#fff}
+body.sea .tcard{background:#08183ac0;border-left-color:var(--acc)}body.sea .chip{background:#08183a}
+body.sea .card,body.sea #app>h2,body.sea #app>label{border-color:#2f5fb3;border-top-color:var(--acc)}
+body.sea .bar i{background:repeating-linear-gradient(90deg,#ff4d5e 0 8px,#a8212f 8px 10px)}
+body.sea #sinkans{border-color:var(--acc)}
+body.sea :focus-visible{outline-color:var(--acc)}
 button.alt,.sub{background:#3b3a86}body:not(.sea) .sub.on{background:var(--acc)}
 :root{color-scheme:dark}
+#app{position:relative;z-index:1}
+#dimv{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(ellipse at 50% 42%,rgba(3,12,32,.3) 0,rgba(3,12,32,.78) 100%)}
+body.dim #dimv{opacity:1}
+#rv{text-align:center}#rv .rico{display:flex;justify-content:center;margin:0 0 10px;filter:drop-shadow(3px 3px 0 #0a1a33)}
+#rv .rname{font:700 2rem/1.1 "Pixelify Sans",ui-monospace,monospace;letter-spacing:.1em;text-shadow:3px 3px 0 #0a1a33}
+#rv .rans{font-size:1.45rem;font-weight:700;margin:12px 0 4px;text-shadow:2px 2px 0 #0a1a33;overflow-wrap:anywhere}
+#rv .rpts{font:700 1.15rem "Pixelify Sans",ui-monospace,monospace;text-shadow:2px 2px 0 #0a1a33}
+#rv .rdesc{max-width:30ch;margin:12px auto;text-shadow:1px 1px 0 #0a1a33}
+#rv>*{animation:rvin .45s steps(5) both}#rv>:nth-child(2){animation-delay:.08s}#rv>:nth-child(3){animation-delay:.18s}#rv>:nth-child(4){animation-delay:.28s}#rv>:nth-child(n+5){animation-delay:.4s}
+@keyframes rvin{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:reduce){#rv>*{animation:none}}
 #app.sink>*{opacity:0;pointer-events:none}
 #sinkans{position:fixed;left:50%;transform:translateX(-50%);z-index:6;max-width:88vw;text-align:center;font:700 1.35rem/1.25 "Pixelify Sans",system-ui,sans-serif;background:var(--card);border:3px solid #3fb6d6;box-shadow:4px 4px 0 #1d1b38;padding:8px 14px;animation:bobl 1.2s steps(4) infinite;pointer-events:none}
 @keyframes bobl{50%{margin-top:5px}}
@@ -114,6 +128,7 @@ details.rv summary{cursor:pointer}.rp2{width:auto!important;padding:2px 8px!impo
 </head>
 <body>
 <button id="hb" class="alt" aria-label="Home"></button>
+<div id="dimv" aria-hidden="true"></div>
 <div id="scene" aria-hidden="true"><canvas id="px"></canvas></div>
 <main id="app"></main>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
@@ -216,7 +231,7 @@ const FISH=["..oo....",".oooo..o","ooowooo.",".oooo..o","..oo...."],FISHP={o:"#f
 const FISH2=["..cc....",".cccc..c","cccwccc.",".cccc..c","..cc...."],FISH2P={c:"#6fe3ff",w:"#fff"};
 const JELLY=["..ppppp..",".ppppppp.","ppppppppp","pPpPpPpPp",".p.p.p.p.",".p.p.p.p.","p..p.p..p"],JELLYP={p:"#ff9ad5",P:"#ffd9f0"};
 const ANGLER=["......y.....","....yyg.....",".....g......","..ggggggg...",".gggggggggg.","ggwkgggggggg","gggkkkkkkkgg",".ggggggggg.."],ANGP={g:"#4a3a6e",y:"#fff3a0",w:"#fff",k:"#1b1432"};
-const SEA=[[0,"#59d2ff","#bdf0ff"],[.18,"#1f9bdc","#7fd7f5"],[.4,"#1456a8","#2a86c8"],[.6,"#0b2d6b","#14498a"],[.8,"#050f35","#0a1c54"],[1,"#02030f","#0b1030"]];
+const SEA=[[0,"#1f6fb2","#4aa3de"],[.18,"#14509a","#2a7cc0"],[.4,"#0d3274","#17509a"],[.6,"#081c52","#0d2f6e"],[.8,"#040d33","#081a50"],[1,"#02030f","#0b1030"]];
 function seaAt(a){let i=0;while(i<SEA.length-2&&a>SEA[i+1][0])i++;const A=SEA[i],B=SEA[i+1],t=Math.max(0,Math.min(1,(a-A[0])/(B[0]-A[0])));return[mix(A[1],B[1],t),mix(A[2],B[2],t)];}
 function drawSub(x,y,t,lv){          // x,y = top-left of the 24x11 body
   const prop=still?0:Math.floor(t*12)%2;
@@ -229,9 +244,9 @@ function drawSea(ms,t){
   const at=(h,base)=>base*H+(h-cur)*H*SEAF;               // deeper things sit lower, then rise as you dive
   // sky and waves above the surface
   const sy=at(0,.2);
-  if(sy>0){for(let i=0;i<8;i++)R(blend("#9fdcff","#fff1d6",i/7),0,i*sy/8,W,sy/8+1);
-    disc(W*.78,sy*.45,Math.min(11,sy*.4),"#fff3b0");
-    for(let x=0;x<W;x+=2){const o=Math.round(Math.sin(x/5+t*1.5)*1.5);R("#d8f6ff",x,sy+o-1,2,2);R("#7fd7f5",x,sy+o+1,2,2);}}
+  if(sy>0){for(let i=0;i<8;i++)R(mix("#14295e","#ff7a6e",i/7),0,i*sy/8,W,sy/8+1);
+    disc(W*.78,sy*.55,Math.min(11,sy*.4),"#ffb199");
+    for(let x=0;x<W;x+=2){const o=Math.round(Math.sin(x/5+t*1.5)*1.5);R("#8fc0f2",x,sy+o-1,2,2);R("#3f86cf",x,sy+o+1,2,2);}}
   // sunbeams
   if(cur<.45)for(let i=0;i<5;i++){const x0=W*(.1+i*.2)+Math.sin(t*.4+i)*6,hh=Math.max(0,H*.7-cur*H*1.2),aa=(.45-cur)*.35;
     if(hh>0){cx.globalAlpha=Math.max(0,aa);for(let j=0;j<hh;j+=2)R("#ffffff",x0+j*.25,Math.max(0,sy)+j,8-j*.01,2);cx.globalAlpha=1;}}
@@ -263,7 +278,7 @@ function drawSea(ms,t){
   // drifting specks of marine snow
   for(let i=0;i<60;i++){const sp=(boost2()?4:1);R("#ffffff",(rand(i)*W+Math.sin(t+i)*3+W)%W,((rand(i+9)*H*1.4-t*(6+i%5)*sp-cur*H*3)%H+H)%H,1,1);}
   // depth ruler, kept faint: small ticks every 25 m, numbers every 100 m, and the fish whose water begins at each line
-  {const by=H*.8,Z=["PLANKTON","SCHOOLER","RARE","DEEP CUT","ONE IN A REVILLION"];cx.globalAlpha=.3;
+  {const by=H*.8,Z=["SUNLIT","TWILIGHT","MIDNIGHT","ABYSS","TRENCH"];cx.globalAlpha=.3;
    for(let d=0;d<=SEAD;d+=25){const ty=by+(d/SEAD-cur)*H*SEAF;if(ty<-6||ty>H+6)continue;const big=d%100===0;
      R("#ffffff",W-(big?4:2),ty,big?4:2,1);if(big){const s=String(d);drawNum(s,W-6-numW(s),ty-2);}}
    Z.forEach((n,i)=>{const ty=by+([0,200,400,600,800][i]/SEAD-cur)*H*SEAF;if(ty<-8||ty>H+8)return;
@@ -271,7 +286,7 @@ function drawSea(ms,t){
      cx.globalAlpha=.3;drawNum(n,3,ty-6,"#0a1a33");cx.globalAlpha=.6;drawNum(n,2,ty-7,"#ffffff");});
    cx.globalAlpha=1;}
   // the submarine (same slots as the rocket: home, reveal, question)
-  const c=document.getElementById("scene").classList, goal=H*(c.contains("home")?.47:c.contains("reveal")?.33:.65);
+  const c=document.getElementById("scene").classList, goal=H*(c.contains("home")?.47:c.contains("reveal")?.72:.65);
   rocketY=rocketY===undefined||still?goal:rocketY+(goal-rocketY)*.16;
   const sx=Math.floor(W/2)-12, sy2=rocketY+(still?0:Math.round(Math.sin(t*2)*2)), lv=ms<boostUntil?boostLv:0;
   // headlamp beam grows with the boost
@@ -551,10 +566,22 @@ const rc=p=>"r"+(p>=100?100:p>=80?80:p>=60?60:p>=40?40:p>0?20:0);
 const LEGEND=`<p class="legend mute"><span class="r20">20 Common</span><span class="r40">40 Uncommon</span><span class="r60">60 Rare</span><span class="r80">80 Epic</span><span class="r100">100 Legendary</span></p>`;
 const FISHR=[["Empty net","Nothing in the net this time."],["Plankton","Tiny, but everything starts here."],["Schooler","Swimming with the school."],["Rare catch","Not many nets pull one of these up."],["Deep cut","Now that's a deep cut."],["One in a Revillion","Few ever see this one."]];
 const SPACER=[["Launch pad","Try again next time."],["Lift-off","Nice start."],["Above the clouds","Climbing well."],["Stratosphere","Great find."],["Orbit","Superb answer."],["Deep space","Out of this world."]];
+const mkIcon=(w,hh,parts)=>{const g=Array.from({length:hh},()=>Array(w).fill("."));parts.forEach(([rows,ox,oy])=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==="X")g[oy+j][ox+i]="X";})));return g.map(r=>r.join(""));};
+const FSH=[".XXX.X","XXXXXX",".XXX.X"];
+const RICON=[
+ ["XXXXXXXXX","X.X.X.X.X","XXXXXXXXX","X.X.X.X.X","XXXXXXXXX"],
+ mkIcon(11,6,[[["X"],1,0],[["XX","XX"],4,1],[["X"],9,0],[["X"],3,4],[["XX","XX"],7,3],[["X"],10,5],[["X"],0,3]]),
+ mkIcon(15,8,[[FSH,0,0],[FSH,8,1],[FSH,3,5]]),
+ ["...XXXXX...X",".XXXXXXXXXXX","XXXX.XXXXXXX",".XXXXXXXXXXX","...XXXXX...X"],
+ ["...XXX...",".XXXXXXX.","XXXXXXXXX","XXXX.XXXX","XXX...XXX","XXXX.XXXX","XXXXXXXXX",".XXXXXXX.","...XXX..."],
+ ["....X....","....X....","...XXX...","..XXXXX..","XXXXXXXXX","..XXXXX..","...XXX...","....X....","....X...."]];
 const rankIdx=p=>p>=100?5:p>=80?4:p>=60?3:p>=40?2:p>0?1:0;
 const rank=p=>(THEME==="sea"?FISHR:SPACER)[rankIdx(p)][0], tagline=p=>(THEME==="sea"?FISHR:SPACER)[rankIdx(p)][1];
 const SEAD=1000;                                                      // metres from surface to seabed
-const depthFor=p=>[0,100,300,500,700,900][rankIdx(p)];                 // each rank always sinks to the middle of its own water
+const RW=[0,.2,.4,.6,.8,1];                                            // share of a full step each rank sinks
+const distFor=p=>Math.round(SEAD/Math.max(1,G.ids.length)*RW[rankIdx(p)]);   // a run of all 100s ends exactly on the seabed
+const depthNow=()=>G.res.reduce((a,r)=>a+distFor(r),0);
+const dim=on=>document.body.classList.toggle("dim",on);
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
 const store={get(){try{return +localStorage.rvBest||0}catch{return 0}},set(v){try{localStorage.rvBest=v}catch{}}};
 let G, timer;
@@ -597,9 +624,9 @@ function fx(pts){
 
 const MAX=()=>G.ids.length*100, GAP='<div class="gap"></div>';
 
-function altitude(p){
+function altitude(){
   const now=G.res.reduce((x,y)=>x+y,0), was=G.shown||0; G.shown=now;
-  if(THEME==="sea"){fly(p===undefined?0:depthFor(p)/SEAD);return `<div class="row"><b>${p===undefined?"Score "+now:"Depth "+depthFor(p)+" m · Score "+now}</b></div>`;}
+  if(THEME==="sea"){const d=depthNow();fly(d/SEAD);return `<div class="row"><b>Score ${now}</b></div>`;}
   fly(now/MAX());return `<div class="row"><b>Altitude ${now} km</b></div>`;
 }
 const KEYS=Object.keys(SUBJECTS);
@@ -617,7 +644,7 @@ function chips(code,onchange){
   const fire=()=>onchange(encSel(sel,tsel));
   const draw=()=>{
     el.innerHTML=`<button type="button" class="sub${!sel.size?" on":""}" data-k="">All subjects</button>`+KEYS.map(k=>`<button type="button" class="sub${sel.has(k)?" on":""}" data-k="${k}" aria-pressed="${sel.has(k)}">${SUBJECTS[k]}</button>`).join("")+
-    KEYS.filter(k=>sel.has(k)&&TOPICS[k]).map(k=>{const ts=tsel[k]||new Set();return `<div class="tcard"><b>${SUBJECTS[k]}: topics</b><div><button type="button" class="sub tp${!ts.size?" on":""}" data-tk="${k}" data-ti="">All topics</button>${TOPICS[k].map((n,i)=>`<button type="button" class="sub tp${ts.has(i)?" on":""}" data-tk="${k}" data-ti="${i}" aria-pressed="${ts.has(i)}">${n}</button>`).join("")}</div></div>`;}).join("")+`<p class="mute" style="margin:6px 4px 0"><small>${Q.reduce((n,_,i)=>n+(subjOK(encSel(sel,tsel),i)?1:0),0)} built-in questions in this mix${sel.size?"":" (Fresh flight adds new ones each day)"}</small></p>`;
+    KEYS.filter(k=>sel.has(k)&&TOPICS[k]).map(k=>{const ts=tsel[k]||new Set();return `<div class="tcard"><b>${SUBJECTS[k]}: topics</b><div><button type="button" class="sub tp${!ts.size?" on":""}" data-tk="${k}" data-ti="">All topics</button>${TOPICS[k].map((n,i)=>`<button type="button" class="sub tp${ts.has(i)?" on":""}" data-tk="${k}" data-ti="${i}" aria-pressed="${ts.has(i)}">${n}</button>`).join("")}</div></div>`;}).join("")+`<p class="mute" style="margin:6px 4px 0"><small>${Q.reduce((n,_,i)=>n+(subjOK(encSel(sel,tsel),i)?1:0),0)} built-in questions in this mix${sel.size?"":" (the daily dive adds new ones each day)"}</small></p>`;
     el.querySelectorAll("button[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(!k){sel.clear();}else if(sel.has(k)){sel.delete(k);delete tsel[k];}else sel.add(k);fire();draw();});
     el.querySelectorAll("button[data-tk]").forEach(b=>b.onclick=()=>{const k=b.dataset.tk,i=b.dataset.ti;tsel[k]=tsel[k]||new Set();if(i==="")tsel[k].clear();else{const n=+i;tsel[k].has(n)?tsel[k].delete(n):tsel[k].add(n);}fire();draw();});
   };
@@ -631,15 +658,14 @@ function home(){
   ${GAP}
   <div class="card"><b>Pick your subjects</b><div id="subjbox"></div></div>
   ${code?`<button id="ch">Play your friend's challenge</button>`:""}
-  ${FRESH?`<button id="fresh">Fresh ${THEME==="sea"?"dive":"flight"}: today's new questions</button>`:""}<button id="day">Daily ${THEME==="sea"?"dive":"flight"}</button><button id="rnd" class="alt">Free ${THEME==="sea"?"dive":"flight"}</button><button id="party" class="alt">${CREW()}: friends on their own devices</button>
+  <button id="day">Daily ${THEME==="sea"?"dive":"flight"}</button><button id="rnd" class="alt">Free ${THEME==="sea"?"dive":"flight"}</button><button id="party" class="alt">${CREW()}: friends on their own devices</button>
   <button id="setb" class="alt">Settings &amp; account</button><p class="mute">Best score on this device: ${store.get()} / 700</p>`;
   const lg=document.getElementById("logo");if(HOMELOGO)lg.src=HOMELOGO;else lg.remove();
   const go=(c,mine)=>start(c,mine);
   let pick=lsGet("rvSubj")||"m"; {const ps=parseSel(pick);pick=encSel(ps.sel,ps.tsel);}
   document.getElementById("subjbox").append(chips(pick,v=>{pick=v;lsSet("rvSubj",v);saveSubj(v);}));
   const p=()=>pick;
-  document.getElementById("day").onclick=()=>go(p()+"-"+today());
-  if(FRESH) document.getElementById("fresh").onclick=()=>go("daily-"+FRESH.date+(pick==="m"?"":"~"+pick));
+  document.getElementById("day").onclick=()=>go(FRESH?"daily-"+FRESH.date+(pick==="m"?"":"~"+pick):p()+"-"+today());
   document.getElementById("party").onclick=()=>partyHome();
   document.getElementById("setb").onclick=openSet;
   document.getElementById("rnd").onclick=()=>go(p()+"-"+Math.random().toString(36).slice(2,8),true);
@@ -685,8 +711,10 @@ function start(code,mine){
     if(!FRESH||dc!=="daily-"+FRESH.date) return alert("That day's questions have expired. Try today's game.");
     const {sel}=parseSel(sk||"m"), names=sel.size?[...sel].map(k=>k==="s"||k==="t"?SUBJECTS[k]:SUBJECTS[k]):null;
     let pool=FRESH.qs.map((_,i)=>i).filter(i=>!names||names.includes(FRESH.qs[i].t)); if(!pool.length)pool=FRESH.qs.map((_,i)=>i);
-    const order=shuffle(code,FRESH.qs.length).filter(i=>pool.includes(i)).slice(0,ROUNDS);
-    G={code,qs:FRESH.qs,ids:order,n:0,res:[],log:[]};document.getElementById("scene").classList.remove("home");return ask();
+    const nf=FRESH.qs.length, fresh=shuffle(code,nf).filter(i=>pool.includes(i)).slice(0,ROUNDS), order=[...fresh];
+    const paper=sk||"m";                                   // top up with the day's seeded built-in questions
+    for(const i of shuffle(code)){if(order.length>=ROUNDS)break;if(subjOK(paper,i))order.push(nf+i);}
+    G={code,qs:FRESH.qs.concat(Q),ids:order,n:0,res:[],log:[]};document.getElementById("scene").classList.remove("reveal");return ask();
   }
   document.getElementById("scene").classList.remove("home");
   if(code.includes("!")){ // exact question list shared by a friend
@@ -711,7 +739,7 @@ async function reportAnswer(q,text){
 }
 function ask(){
   document.getElementById("scene").classList.remove("reveal");
-  const q=G.qs[G.ids[G.n]], end=Date.now()+SECS*1000; let done=false; G.tries=[]; if(G.qs===Q)markSeen(q);
+  const q=G.qs[G.ids[G.n]], end=Date.now()+SECS*1000; let done=false; G.tries=[]; markSeen(q);
   app.innerHTML=`<div class="row mute"><span>Question ${G.n+1} of ${G.ids.length} · ${esc(q.t)}</span><span id="s"></span></div>
   <div class="bar"><i id="b"></i></div>${altitude()}<h2>${esc(q.p)}</h2>
   <form id="f"><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type one answer" aria-label="Your answer"><button>Lock it in</button></form>
@@ -735,23 +763,26 @@ function ask(){
 }
 function reveal(q,hit){
   if(!hit) G.typed="";
-  const pts=hit?hit.pts:0, sinkMs=hit&&!still?1400+depthFor(pts)/SEAD*2200:0;
+  const pts=hit?hit.pts:0, sinkMs=hit&&!still?1500+RW[rankIdx(pts)]*1700:0;
   if(!sinkMs)document.getElementById("scene").classList.add("reveal");
    G.res.push(pts); (G.log=G.log||[]).push({q,hit,typed:hit?(G.typed||hit.name):"",tries:G.tries||[]});
   const fire=()=>{sfx(!hit?"miss":"t"+tierOf(pts));if(hit)fx(pts);};if(!sinkMs)fire();
-  if(hit&&(G.qs===Q||FRESH&&G.qs===FRESH.qs))countAnswer(q,hit);
+  if(hit)countAnswer(q,hit);
   const last=G.n===G.ids.length-1;
-  const ex=[...q.a].sort((a,b)=>a.pts-b.pts).slice(0,3).map(a=>esc(a.name)).join(", ");
-  app.innerHTML=`${altitude(pts)}<div class="card" style="text-align:center"><b class="${rc(pts)}" style="font-size:1.7rem">${rank(pts)}</b><div class="${rc(pts)} ans">${hit?esc(hit.name):"No answer"}</div>${hit&&G.typed?`<small>Autocorrected from “${esc(G.typed)}”</small>`:""}<p class="mute">${tagline(pts)}</p>${hit?"":`<p class="mute">It could have been: ${ex}</p>`}</div>
-  ${GAP}<button id="nx">${last?"See results":"Next question"}</button>`;
-  const countUp=()=>{if(!hit||still)return;const pe=app.querySelector(".pts");if(!pe)return;const t0=performance.now();
-    app.querySelectorAll(".ans,.pts").forEach(e=>{e.style.animation="none";void e.offsetWidth;e.style.animation="";});
-    const up=t=>{const k=Math.min(1,(t-t0)/700);pe.textContent="+"+Math.round(pts*k);if(k<1)requestAnimationFrame(up);};requestAnimationFrame(up);};
-  if(!sinkMs)countUp();
+  const ex=[...q.a].sort((a,b)=>a.pts-b.pts).slice(0,3).map(a=>esc(a.name)).join(", "), idx=rankIdx(pts);
+  app.innerHTML=`${altitude()}<div class="gap" style="flex:1 0 30px"></div><div id="rv"><div class="rico ${rc(pts)}">${pixIcon(RICON[idx],5)}</div>
+  <div class="rname ${rc(pts)}">${rank(pts).toUpperCase()}</div>
+  <div class="rans">${hit?"“"+esc(hit.name)+"”":"No answer"}</div>
+  <div class="rpts">+${pts} • ↓${distFor(pts)} m</div>
+  ${hit&&G.typed?`<small>Autocorrected from “${esc(G.typed)}”</small>`:""}
+  <p class="rdesc">${tagline(pts)}</p>${hit?"":`<p class="rdesc">It could have been: ${ex}</p>`}</div>
+  ${GAP}<button id="nx">${last?"See results":(THEME==="sea"?"Descend":"Next question")}</button>`;
+  const countUp=()=>app.querySelectorAll("#rv>*").forEach(e=>{e.style.animation="none";void e.offsetWidth;e.style.animation="";});
+  if(!sinkMs){dim(true);countUp();}
   if(sinkMs){app.classList.add("sink");let off=false;
     const lab=document.createElement("div");lab.id="sinkans";lab.textContent=hit.name;
     const k=parseFloat(cv.style.height)/H;lab.style.top=Math.max(8,H*.65*k-96)+"px";document.body.appendChild(lab);
-    const un=()=>{if(off)return;off=true;app.classList.remove("sink");lab.remove();document.getElementById("scene").classList.add("reveal");removeEventListener("pointerdown",un);fire();countUp();};
+    const un=()=>{if(off)return;off=true;app.classList.remove("sink");lab.remove();document.getElementById("scene").classList.add("reveal");removeEventListener("pointerdown",un);dim(true);fire();countUp();};
     setTimeout(un,sinkMs);setTimeout(()=>{if(!off)addEventListener("pointerdown",un);},600);}
   const b=document.getElementById("nx"); b.onclick=()=>{G.n++;last?results():ask();};
   scrollTo(0,0);
@@ -1105,7 +1136,7 @@ function subLogo(bg,out){
 }
 function setLogos(){
   try{
-    if(THEME==="sea"){LOGO=subLogo();HOMELOGO=LOGO;document.getElementById("ic").href=LOGO;document.getElementById("ati").href=subLogo("#0d3b66",180);}
+    if(THEME==="sea"){LOGO=subLogo();HOMELOGO=LOGO;document.getElementById("ic").href=LOGO;document.getElementById("ati").href=subLogo("#0a1f44",180);}
     else{LOGO=drawLogo(0);HOMELOGO=LOGO;document.getElementById("ic").href=LOGO;document.getElementById("ati").href=drawLogo(10,180);}
   }catch(e){cx=cv.getContext("2d",{alpha:false});}
 }
@@ -1194,7 +1225,7 @@ function acctUI(){
 }
 if(FB_CONFIG)loadFB().catch(()=>{});
 const hb=document.getElementById("hb");
-const sync=()=>document.body.classList.toggle("off",!app.querySelector("#rnd"));
+const sync=()=>{document.body.classList.toggle("off",!app.querySelector("#rnd"));if(!app.querySelector("#rv"))dim(false);};
 new MutationObserver(sync).observe(app,{childList:true});
 const pixIcon=(rows,px=3)=>`<svg width="${rows[0].length*px}" height="${rows.length*px}" viewBox="0 0 ${rows[0].length} ${rows.length}" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${rows.map((r,y)=>[...r].map((c,x)=>c==="X"?`<rect x="${x}" y="${y}" width="1" height="1"/>`:"").join("")).join("")}</svg>`;
 const ICON_ON=["....X......","...XX...X..","XXXXX....X.","XXXXX.X..X.","XXXXX.X..X.","XXXXX....X.","...XX...X..","....X......"];
@@ -1205,7 +1236,7 @@ const OLD_NEEDS_ACCOUNT=true;                          // flip to false to let e
 const canOld=()=>!(OLD_NEEDS_ACCOUNT&&FB_CONFIG)||!!USER;
 function applyTheme(){
   document.body.classList.toggle("sea",THEME==="sea");
-  document.querySelector('meta[name="theme-color"]').content=THEME==="sea"?"#0b2d6b":"#14163a";
+  document.querySelector('meta[name="theme-color"]').content=THEME==="sea"?"#0a1f44":"#14163a";
   setLogos();rocketY=undefined;
 }
 function setTheme(t){
