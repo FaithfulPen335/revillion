@@ -36,6 +36,10 @@ Every question has at least one answer at each rank and exactly one answer worth
   - *Take turns*: last player afloat wins.
   - *Rare race*: everyone answers at once, hidden. The correct answer said by the fewest people wins the round. Up to 40 players.
 
+- **Endless dive** – three lives and no seabed. Keep answering until you miss three times and see how deep you get.
+
+- **Revision pile** – any question you score under 40 on goes into a pile on your device. Press **Revision pile** on the home screen (or at the end of a dive) to replay them; get one right and it leaves the pile.
+
 ### End of a run
 
 The results screen lists every question with your answer, plus all the accepted answers colour-coded by rank. If you think a rejected answer should have counted, press **Should count**. You don't need an account to do that.
@@ -63,6 +67,8 @@ Questions may go beyond the specification but should never conflict with it.
 ---
 
 ## Accounts (optional)
+
+Your daily streak unlocks submarine paint jobs (3, 7, 14 and 30 days) in Settings.
 
 Signing in with Google saves your streak, best score and chosen subjects, and lets you add friends. Playing, reporting answers and Crew games all work without an account.
 
