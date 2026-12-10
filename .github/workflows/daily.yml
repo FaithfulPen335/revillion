@@ -11,7 +11,7 @@ jobs:
   questions:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Get new questions
         run: node daily.mjs
         env:
@@ -21,12 +21,16 @@ jobs:
         run: node review-reports.mjs
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Update rarity from play counts
+        continue-on-error: true
+        run: node rarity.mjs
       - name: Save them to the repository
         run: |
           git config user.name "revillion-bot"
           git config user.email "revillion-bot@users.noreply.github.com"
-          for f in daily.json daily-history.json REPORTS.md reports-seen.json reports-verdicts.json accepted.json; do if [ -e "$f" ]; then git add "$f"; fi; done
+          for f in daily.json daily-history.json REPORTS.md reports-seen.json reports-verdicts.json accepted.json rarity.json; do if [ -e "$f" ]; then git add "$f"; fi; done
           if ! git diff --cached --quiet; then
             git commit -m "Daily questions"
+            git pull --rebase
             git push
           fi

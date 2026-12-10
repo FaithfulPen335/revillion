@@ -1,0 +1,126 @@
+[
+ {
+  "d": "2026-12-09",
+  "subject": "Triple Science (AQA)",
+  "q": "Name any alcohol or carboxylic acid",
+  "a": "beer",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "Beer is an alcoholic beverage, not a specific chemical alcohol or carboxylic acid compound as required by the AQA specification.",
+  "names": []
+ },
+ {
+  "d": "2026-12-09",
+  "subject": "Computer Science (OCR)",
+  "q": "Name any input or output device",
+  "a": "Motion sensor",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "A motion sensor (or PIR sensor) is a recognised input device in the OCR Computer Science specification.",
+  "names": [
+   "Motion sensor",
+   "Motion detector",
+   "PIR sensor"
+  ]
+ },
+ {
+  "d": "2026-12-09",
+  "subject": "Triple Science (AQA)",
+  "q": "Name any alcohol or carboxylic acid",
+  "a": "vodka",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "Vodka is a commercial beverage containing ethanol, rather than a chemical compound name.",
+  "names": []
+ },
+ {
+  "d": "2026-12-09",
+  "subject": "Science",
+  "q": "Name any unit of measurement",
+  "a": "gigavolt",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "A gigavolt is a valid metric unit of electric potential difference (voltage).",
+  "names": [
+   "Gigavolt",
+   "Gigavolts",
+   "GV"
+  ]
+ },
+ {
+  "d": "2026-12-09",
+  "subject": "Triple Science (AQA)",
+  "q": "Name any test for an ion or gas",
+  "a": "ammonium",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "Ammonium is an ion itself (NH4+), not a chemical test for an ion or gas.",
+  "names": []
+ },
+ {
+  "d": "2026-12-09",
+  "subject": "Science",
+  "q": "Name any unit of measurement",
+  "a": "decimeter",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "A decimetre (decimeter) is a standard metric unit of length equal to 0.1 metres.",
+  "names": [
+   "Decimetre",
+   "Decimeter",
+   "dm",
+   "Decimetres",
+   "Decimeters"
+  ]
+ },
+ {
+  "d": "2026-12-09",
+  "subject": "History (Edexcel)",
+  "q": "Medicine through time: name any treatment, theory, discovery or invention",
+  "a": "theory of transferance",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "Transference was a medical theory during the Renaissance period (c1500–c1700) included in the Edexcel specification.",
+  "names": [
+   "Theory of transference",
+   "Transference"
+  ]
+ },
+ {
+  "d": "2026-12-09",
+  "subject": "History (Edexcel)",
+  "q": "Medicine through time: name any treatment, theory, discovery or invention",
+  "a": "thomas splint",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "The Thomas splint is a specific medical invention/treatment studied in the Western Front section of Edexcel GCSE History.",
+  "names": [
+   "Thomas splint",
+   "Thomas' splint"
+  ]
+ },
+ {
+  "d": "2026-12-09",
+  "subject": "History (Edexcel)",
+  "q": "Medicine through time: name any treatment, theory, discovery or invention",
+  "a": "burning incense",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "Burning incense or sweet-smelling herbs was a recognised treatment/prevention method used to counter miasma during Medieval and Renaissance epidemics.",
+  "names": [
+   "Burning incense",
+   "Incense",
+   "Burning herbs"
+  ]
+ },
+ {
+  "d": "2026-12-09",
+  "subject": "History (Edexcel)",
+  "q": "Name any key individual named in the Edexcel GCSE History specification for 'Medicine in Britain, c1250–present' (including the British sector of the Western Front).",
+  "a": "Marie Curie",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "Marie Curie is not explicitly named in the Edexcel specification for 'Medicine in Britain, c1250–present' (which focuses on the British sector of the Western Front).",
+  "names": []
+ }
+]
