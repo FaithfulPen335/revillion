@@ -122,5 +122,127 @@
   "verdict": "reject",
   "reason": "Marie Curie is not explicitly named in the Edexcel specification for 'Medicine in Britain, c1250–present' (which focuses on the British sector of the Western Front).",
   "names": []
+ },
+ {
+  "d": "2026-12-10",
+  "subject": "Economics (OCR)",
+  "q": "Name any cause of inflation",
+  "a": "base rate change",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "'Base rate change' is ambiguous because an increase in the base rate is used to reduce inflation; only an interest rate cut or low base rate increases inflation.",
+  "names": []
+ },
+ {
+  "d": "2026-12-10",
+  "subject": "Science",
+  "q": "Name any electrical appliance",
+  "a": "pruving draw",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "'Proving drawer' (or proofing drawer) is a standard electrical kitchen appliance, and minor spelling errors are acceptable.",
+  "names": [
+   "Proving drawer",
+   "Pruving draw",
+   "Proofing drawer",
+   "Warming drawer"
+  ]
+ },
+ {
+  "d": "2026-12-10",
+  "subject": "Economics (OCR)",
+  "q": "Name any type of cost or revenue term",
+  "a": "gross revenue",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "'Gross revenue' is a recognized economic and business term representing total revenue before deductions.",
+  "names": [
+   "Gross revenue",
+   "Gross Revenue"
+  ]
+ },
+ {
+  "d": "2026-12-10",
+  "subject": "History (Edexcel)",
+  "q": "Weimar Germany: name any problem, crisis or weakness the republic faced",
+  "a": "night of broken glass",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "The Night of Broken Glass (Kristallnacht) took place in November 1938 during Nazi dictatorship, not during the Weimar Republic (1919–1933).",
+  "names": []
+ },
+ {
+  "d": "2026-12-10",
+  "subject": "Triple Science (AQA)",
+  "q": "Name any part of the kidney or urinary system",
+  "a": "urinary trac",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "The urinary tract is a core component/structure of the urinary system, and 'trac' is a minor phonetic spelling error.",
+  "names": [
+   "Urinary tract",
+   "Urinary trac"
+  ]
+ },
+ {
+  "d": "2026-12-10",
+  "subject": "Triple Science (AQA)",
+  "q": "Name any scalar or vector physical quantity studied in physics.",
+  "a": "fish",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "'Fish' is a living organism, not a scalar or vector physical quantity.",
+  "names": []
+ },
+ {
+  "d": "2026-12-10",
+  "subject": "Science",
+  "q": "Name any biotic or abiotic factor that affects living things",
+  "a": "pathogens",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "'New pathogens' or 'pathogens' is explicitly listed as a biotic factor affecting communities in the AQA specification.",
+  "names": [
+   "Pathogens",
+   "Pathogen"
+  ]
+ },
+ {
+  "d": "2026-12-10",
+  "subject": "English Literature (AQA)",
+  "q": "An Inspector Calls: name any theme or idea",
+  "a": "generational divide",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "The generational divide (young vs. old) is one of the central key themes explored in Priestley's 'An Inspector Calls'.",
+  "names": [
+   "Generational divide",
+   "Generational conflict",
+   "Generation gap"
+  ]
+ },
+ {
+  "d": "2026-12-10",
+  "subject": "Science",
+  "q": "Name any compound",
+  "a": "nak",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "NaK (sodium-potassium) is an alloy, which is a metallic mixture rather than a chemical compound.",
+  "names": []
+ },
+ {
+  "d": "2026-12-10",
+  "subject": "Computer Science (OCR)",
+  "q": "Name any file format or file extension",
+  "a": ".odf",
+  "count": 1,
+  "verdict": "accept",
+  "reason": ".odf (OpenDocument Format) is a widely recognized standard file extension and format.",
+  "names": [
+   ".odf",
+   "ODF",
+   "OpenDocument Format"
+  ]
  }
 ]
