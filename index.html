@@ -236,8 +236,8 @@ function draw(ms){
 }
 requestAnimationFrame(draw);
 /* ---------- Deep-sea scene: the world scrolls upward as the submarine dives ---------- */
-const FACTS=[[40,"Most recreational scuba dives stop around here"],[200,"Sunlight starts to fade out"],[214,"Free-diving record: 214 m on a single breath"],[332,"Deepest scuba dive ever: 332 m"],[500,"Giant squid roam the waters from here down"],[650,"Sperm whales dive this deep to hunt"],[850,"Anglerfish lurk around here and deeper"],[980,"The deepest point in the ocean is nearly 11,000 m down"]];
-const SEAF=3.2;                                   // screens of travel per full dive: bigger = a longer sink
+const FACTS=[[40,"Most recreational scuba dives stop around here"],[200,"Sunlight starts to fade out"],[214,"Free-diving record: 214 m on a single breath"],[332,"Deepest scuba dive ever: 332 m"],[500,"Giant squid roam the waters from here down"],[650,"Sperm whales dive this deep to hunt"],[850,"Anglerfish lurk around here and deeper"],[1000,"Below here, no sunlight reaches at all"],[1500,"Colossal squid live in waters like these"],[2000,"The pressure here is about 200 times the surface"],[2800,"The deepest point in the ocean is nearly 11,000 m down"]];
+const SEAF=7;                                   // screens of travel per full dive: bigger = a longer sink
 const DIG={"0":"111101101101111","1":"010110010010111","2":"111001111100111","3":"111001111001111","4":"101101111001001","5":"111100111001111","6":"111100111101111","7":"111001001001001","8":"111101111101111","9":"111101111001111","m":"101111111101101"};
 Object.assign(DIG,{A:"010101111101101",B:"110101110101110",D:"110101101101110",E:"111100110100111",F:"111100110100100",G:"011100101101011",H:"101101111101101",I:"111010010010111",L:"100100100100111",M:"101111111101101",N:"110101101101101",R:"110101110101101",S:"011100010001110",T:"111010010010010",W:"101101101111101",Y:"101101010010010",U:"101101101101111"});
 Object.assign(DIG,{K:"101101110101101",J:"001001001101111",Q:"111101101111001",O:"111101101101111",C:"111100100100111",V:"101101101101010",P:"111101111100100",M:"1000111011101011000110001",W:"1000110001101011101110001"});
@@ -295,11 +295,11 @@ function drawSea(ms,t){
     R("#8a4b1e",W*.46,gy-6,14,7);R("#ffd166",W*.46,gy-6,14,2);R("#ffd166",W*.46+6,gy-4,2,3);}
   // drifting specks of marine snow
   for(let i=0;i<60;i++){const sp=(boost2()?4:1);R("#ffffff",(rand(i)*W+Math.sin(t+i)*3+W)%W,((rand(i+9)*H*1.4-t*(6+i%5)*sp-cur*H*3)%H+H)%H,1,1);}
-  // depth ruler, kept faint: small ticks every 25 m, numbers every 100 m, and the fish whose water begins at each line
+  // depth ruler, kept faint: small ticks every 100 m, numbers every 500 m, and the fish whose water begins at each line
   {const by=H*.8,Z=["SUNLIT","TWILIGHT","MIDNIGHT","ABYSS","TRENCH"];cx.globalAlpha=.3;
-   for(let d=0;d<=SEAD;d+=25){const ty=by+(d/SEAD-cur)*H*SEAF;if(ty<-6||ty>H+6)continue;const big=d%100===0;
+   for(let d=0;d<=SEAD;d+=100){const ty=by+(d/SEAD-cur)*H*SEAF;if(ty<-6||ty>H+6)continue;const big=d%500===0;
      R("#ffffff",W-(big?4:2),ty,big?4:2,1);if(big){const s=String(d);drawNum(s,W-6-numW(s),ty-2);}}
-   Z.forEach((n,i)=>{const ty=by+([0,200,400,600,800][i]/SEAD-cur)*H*SEAF;if(ty<-8||ty>H+8)return;
+   Z.forEach((n,i)=>{const ty=by+([0,200,1000,1800,2500][i]/SEAD-cur)*H*SEAF;if(ty<-8||ty>H+8)return;
      cx.globalAlpha=.18;for(let x=0;x<W;x+=6)R("#ffffff",x,ty,3,1);
      cx.globalAlpha=.3;drawNum(n,3,ty-6,"#0a1a33");cx.globalAlpha=.6;drawNum(n,2,ty-7,"#ffffff");});
    cx.globalAlpha=1;}
@@ -586,7 +586,7 @@ const app=document.getElementById("app"), ROUNDS=7, SECS=25;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const rc=p=>"r"+(p>=100?100:p>=80?80:p>=60?60:p>=40?40:p>0?20:0);
 const LEGEND=`<p class="legend mute"><span class="r20">20 Common</span><span class="r40">40 Uncommon</span><span class="r60">60 Rare</span><span class="r80">80 Epic</span><span class="r100">100 Legendary</span></p>`;
-const FISHR=[["Empty net","Nothing in the net this time."],["Plankton","Tiny, but everything starts here."],["Schooler","Swimming with the school."],["Rare catch","Not many nets pull one of these up."],["Deep cut","Now that's a deep cut."],["One in a Revillion","Few ever see this one."]];
+const FISHR=[["Empty net","Nothing in the net this time."],["Plankton","Plenty of ocean left down there."],["Schooler","Swimming with the school."],["Rare catch","Below the thermocline. Nice."],["Deep cut","Seriously deep dive."],["One in a Revillion","Trench dweller. Absurd."]];
 const SPACER=[["Launch pad","Try again next time."],["Lift-off","Nice start."],["Above the clouds","Climbing well."],["Stratosphere","Great find."],["Orbit","Superb answer."],["Deep space","Out of this world."]];
 const mkIcon=(w,hh,parts)=>{const g=Array.from({length:hh},()=>Array(w).fill("."));parts.forEach(([rows,ox,oy])=>rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==="X")g[oy+j][ox+i]="X";})));return g.map(r=>r.join(""));};
 const FSH=[".XXX.X","XXXXXX",".XXX.X"];
@@ -599,9 +599,9 @@ const RICON=[
  ["....X....","....X....","...XXX...","..XXXXX..","XXXXXXXXX","..XXXXX..","...XXX...","....X....","....X...."]];
 const rankIdx=p=>p>=100?5:p>=80?4:p>=60?3:p>=40?2:p>0?1:0;
 const rank=p=>(THEME==="sea"?FISHR:SPACER)[rankIdx(p)][0], tagline=p=>(THEME==="sea"?FISHR:SPACER)[rankIdx(p)][1];
-const SEAD=1000;                                                      // metres from surface to seabed
-const RW=[0,.2,.4,.6,.8,1];                                            // share of a full step each rank sinks
-const distFor=p=>Math.round(SEAD/Math.max(1,G.ids.length)*RW[rankIdx(p)]);   // a run of all 100s ends exactly on the seabed
+let SEAD=3500;                                                      // metres from surface to seabed
+const STEP=[0,120,200,300,400,500];   // metres per rank: 20 -> 0-150, 40 -> 151-250, 60 -> 251-350, 80 -> 351-449, 100 -> 450+                                            // share of a full step each rank sinks
+const distFor=p=>STEP[rankIdx(p)];   // a run of all 100s ends exactly on the seabed
 const depthNow=()=>G.res.reduce((a,r)=>a+distFor(r),0);
 const dim=on=>document.body.classList.toggle("dim",on);
 const today=()=>new Date().toLocaleDateString("en-CA",{timeZone:"Europe/London"});
@@ -648,7 +648,7 @@ const MAX=()=>G.ids.length*100, GAP='<div class="gap"></div>';
 
 function altitude(){
   const now=G.res.reduce((x,y)=>x+y,0), was=G.shown||0; G.shown=now;
-  if(THEME==="sea"){const d=depthNow();fly(d/SEAD);return `<div class="row"><b>Score ${now}</b></div>`;}
+  if(THEME==="sea"){SEAD=Math.max(1,G.ids.length)*STEP[5];const d=depthNow();fly(d/SEAD);return `<div class="row"><b>Score ${now}</b></div>`;}
   fly(now/MAX());return `<div class="row"><b>Altitude ${now} km</b></div>`;
 }
 const KEYS=Object.keys(SUBJECTS);
@@ -795,7 +795,7 @@ function ask(){
 }
 function reveal(q,hit){
   if(!hit) G.typed="";
-  const pts=hit?hit.pts:0, sinkMs=hit&&!still?1500+RW[rankIdx(pts)]*1700:0;
+  const pts=hit?hit.pts:0, sinkMs=hit&&!still?2000+STEP[rankIdx(pts)]/500*2500:0;
   if(!sinkMs)document.getElementById("scene").classList.add("reveal");
    G.res.push(pts); (G.log=G.log||[]).push({q,hit,typed:hit?(G.typed||hit.name):"",tries:G.tries||[]});
   const fire=()=>{sfx(!hit?"miss":"t"+tierOf(pts));if(hit)fx(pts);};if(!sinkMs)fire();

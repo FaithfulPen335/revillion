@@ -20,13 +20,13 @@ Revillion is an original game. It is not affiliated with any exam board or other
 | Points | Rank | Colour | Sink (7 questions) |
 |---|---|---|---|
 | 0 | Empty net | grey | 0 m |
-| 20 | Plankton | light grey | 29 m |
-| 40 | Schooler | light blue | 57 m |
-| 60 | Rare catch | red | 86 m |
-| 80 | Deep cut | purple | 114 m |
-| 100 | One in a Revillion | gold | 143 m |
+| 20 | Plankton | light grey | 120 m |
+| 40 | Schooler | light blue | 200 m |
+| 60 | Rare catch | red | 300 m |
+| 80 | Deep cut | purple | 400 m |
+| 100 | One in a Revillion | gold | 500 m |
 
-Every question has at least one answer at each rank and exactly one answer worth 100.
+Every question has at least one answer at each rank and exactly one answer worth 100, and that one is meant to be rare and a bit fun.
 
 ### Game modes
 
