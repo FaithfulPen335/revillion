@@ -57,3 +57,54 @@
 - **ACCEPT** · Computer Science (OCR) · "Name any file format or file extension" → **.odf** (reported 1x)  
   .odf (OpenDocument Format) is a widely recognized standard file extension and format.  
   Add: .odf, ODF, OpenDocument Format
+
+## 2026-12-11
+
+- **ACCEPT** · Maths (Edexcel) · "Name any probability term or idea" → **dependence** (reported 2x)  
+  Dependent events and dependence are core concepts covered under Edexcel GCSE Mathematics probability.  
+  Add: Dependent Events, dependence, dependent
+- **ACCEPT** · Science · "Name any human cause of environmental damage or global warming" → **Cars** (reported 2x)  
+  Driving cars burns fossil fuels, releasing carbon dioxide emissions that contribute directly to global warming and air pollution.  
+  Add: Cars, car, driving cars, motor vehicles, vehicles
+- **REJECT** · Science · "Name any example of motion, force or movement term" → **magnetic field strength** (reported 1x)  
+  Magnetic field strength is a property of magnetic fields in electromagnetism, not a term describing motion, force, or movement.
+- **ACCEPT** · Science · "Name any compound" → **lithium thiosulfate** (reported 1x)  
+  Lithium thiosulfate is a valid chemical compound composed of chemically bonded lithium, sulfur, and oxygen ions.  
+  Add: Lithium thiosulfate, lithium thiosulphate
+- **ACCEPT** · Further Maths (AQA) · "Name any index law, surd or number idea" → **to the power of 0 = 1** (reported 1x)  
+  The zero index law state that any non-zero number to the power of zero equals 1, which is a key index law.  
+  Add: Power of 0 is 1, to the power of 0 = 1, anything to the power of 0 is 1, x^0=1
+- **ACCEPT** · Science · "Name any human cause of environmental damage or global warming" → **Carbon emissions** (reported 2x)  
+  Carbon emissions from human activities are a primary human cause of global warming and climate change in GCSE Science.  
+  Add: Carbon emissions, carbon emission, co2 emissions, greenhouse gas emissions
+- **REJECT** · Science · "Name any example of motion, force or movement term" → **magnetic flux density** (reported 1x)  
+  Magnetic flux density (measured in Teslas) measures magnetic field strength, not motion, force, or movement.
+- **ACCEPT** · Computer Science (OCR) · "Name any computing term to do with the internet or networks" → **TCP Stack** (reported 2x)  
+  The TCP/IP stack (protocol stack) is explicitly featured in section 1.3 of the OCR GCSE Computer Science specification.  
+  Add: TCP/IP Stack, TCP Stack, protocol stack, TCP/IP protocol stack
+- **ACCEPT** · Maths (Edexcel) · "Name any circle theorem" → **angle between a tangent and radius** (reported 1x)  
+  The rule that the angle between a tangent and a radius is 90 degrees is a standard Edexcel GCSE circle theorem.  
+  Add: Angle Between Tangent and Radius, angle between a tangent and radius, tangent perpendicular to radius
+- **ACCEPT** · Maths (Edexcel) · "Name any maths operation or symbol word" → **union** (reported 1x)  
+  Set union is an operation and symbol word used in set notation and Venn diagrams in Edexcel GCSE Maths.  
+  Add: Union, set union
+- **ACCEPT** · Computer Science (OCR) · "Name any computing term to do with the internet or networks" → **TCP** (reported 2x)  
+  Transmission Control Protocol (TCP) is explicitly listed under network protocols in OCR GCSE Computer Science (1.3.2).  
+  Add: TCP, Transmission Control Protocol
+- **ACCEPT** · Computer Science (OCR) · "Name any computing term to do with the internet or networks" → **Internet Protocokl** (reported 1x)  
+  This is a minor typo for Internet Protocol (IP), which is a key networking protocol in OCR GCSE Computer Science.  
+  Add: Internet Protocol, Internet Protocokl
+- **REJECT** · Geography · "Name any city in the UK" → **stevenage** (reported 2x)  
+  Stevenage is a town in Hertfordshire, not an officially designated UK city.
+- **ACCEPT** · Maths (Edexcel) · "Name any circle theorem" → **ang between a tangent and radius** (reported 1x)  
+  This is a minor typo for the circle theorem stating that the angle between a tangent and a radius is 90 degrees.  
+  Add: Angle Between Tangent and Radius, ang between a tangent and radius
+- **ACCEPT** · Computer Science (OCR) · "Name any computing term to do with the internet or networks" → **Internet Protocol** (reported 2x)  
+  Internet Protocol (IP) is a core network protocol specified in OCR GCSE Computer Science section 1.3.2.  
+  Add: Internet Protocol, IP protocol
+- **ACCEPT** · Computer Science (OCR) · "Name any computing term to do with the internet or networks" → **IP** (reported 1x)  
+  IP (Internet Protocol) is explicitly named in the OCR GCSE Computer Science specification under network protocols.  
+  Add: IP, Internet Protocol
+- **ACCEPT** · History (Edexcel) · "Medicine through time: name any person who contributed to medicine" → **marie curie** (reported 1x)  
+  Marie Curie contributed to medicine through her work on radiation therapy and mobile X-ray units, covered in Edexcel GCSE History.  
+  Add: Marie Curie, Curie

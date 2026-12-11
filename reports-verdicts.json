@@ -244,5 +244,228 @@
    "ODF",
    "OpenDocument Format"
   ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Maths (Edexcel)",
+  "q": "Name any probability term or idea",
+  "a": "dependence",
+  "count": 2,
+  "verdict": "accept",
+  "reason": "Dependent events and dependence are core concepts covered under Edexcel GCSE Mathematics probability.",
+  "names": [
+   "Dependent Events",
+   "dependence",
+   "dependent"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Science",
+  "q": "Name any human cause of environmental damage or global warming",
+  "a": "Cars",
+  "count": 2,
+  "verdict": "accept",
+  "reason": "Driving cars burns fossil fuels, releasing carbon dioxide emissions that contribute directly to global warming and air pollution.",
+  "names": [
+   "Cars",
+   "car",
+   "driving cars",
+   "motor vehicles",
+   "vehicles"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Science",
+  "q": "Name any example of motion, force or movement term",
+  "a": "magnetic field strength",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "Magnetic field strength is a property of magnetic fields in electromagnetism, not a term describing motion, force, or movement.",
+  "names": []
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Science",
+  "q": "Name any compound",
+  "a": "lithium thiosulfate",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "Lithium thiosulfate is a valid chemical compound composed of chemically bonded lithium, sulfur, and oxygen ions.",
+  "names": [
+   "Lithium thiosulfate",
+   "lithium thiosulphate"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Further Maths (AQA)",
+  "q": "Name any index law, surd or number idea",
+  "a": "to the power of 0 = 1",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "The zero index law state that any non-zero number to the power of zero equals 1, which is a key index law.",
+  "names": [
+   "Power of 0 is 1",
+   "to the power of 0 = 1",
+   "anything to the power of 0 is 1",
+   "x^0=1"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Science",
+  "q": "Name any human cause of environmental damage or global warming",
+  "a": "Carbon emissions",
+  "count": 2,
+  "verdict": "accept",
+  "reason": "Carbon emissions from human activities are a primary human cause of global warming and climate change in GCSE Science.",
+  "names": [
+   "Carbon emissions",
+   "carbon emission",
+   "co2 emissions",
+   "greenhouse gas emissions"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Science",
+  "q": "Name any example of motion, force or movement term",
+  "a": "magnetic flux density",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "Magnetic flux density (measured in Teslas) measures magnetic field strength, not motion, force, or movement.",
+  "names": []
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Computer Science (OCR)",
+  "q": "Name any computing term to do with the internet or networks",
+  "a": "TCP Stack",
+  "count": 2,
+  "verdict": "accept",
+  "reason": "The TCP/IP stack (protocol stack) is explicitly featured in section 1.3 of the OCR GCSE Computer Science specification.",
+  "names": [
+   "TCP/IP Stack",
+   "TCP Stack",
+   "protocol stack",
+   "TCP/IP protocol stack"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Maths (Edexcel)",
+  "q": "Name any circle theorem",
+  "a": "angle between a tangent and radius",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "The rule that the angle between a tangent and a radius is 90 degrees is a standard Edexcel GCSE circle theorem.",
+  "names": [
+   "Angle Between Tangent and Radius",
+   "angle between a tangent and radius",
+   "tangent perpendicular to radius"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Maths (Edexcel)",
+  "q": "Name any maths operation or symbol word",
+  "a": "union",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "Set union is an operation and symbol word used in set notation and Venn diagrams in Edexcel GCSE Maths.",
+  "names": [
+   "Union",
+   "set union"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Computer Science (OCR)",
+  "q": "Name any computing term to do with the internet or networks",
+  "a": "TCP",
+  "count": 2,
+  "verdict": "accept",
+  "reason": "Transmission Control Protocol (TCP) is explicitly listed under network protocols in OCR GCSE Computer Science (1.3.2).",
+  "names": [
+   "TCP",
+   "Transmission Control Protocol"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Computer Science (OCR)",
+  "q": "Name any computing term to do with the internet or networks",
+  "a": "Internet Protocokl",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "This is a minor typo for Internet Protocol (IP), which is a key networking protocol in OCR GCSE Computer Science.",
+  "names": [
+   "Internet Protocol",
+   "Internet Protocokl"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Geography",
+  "q": "Name any city in the UK",
+  "a": "stevenage",
+  "count": 2,
+  "verdict": "reject",
+  "reason": "Stevenage is a town in Hertfordshire, not an officially designated UK city.",
+  "names": []
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Maths (Edexcel)",
+  "q": "Name any circle theorem",
+  "a": "ang between a tangent and radius",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "This is a minor typo for the circle theorem stating that the angle between a tangent and a radius is 90 degrees.",
+  "names": [
+   "Angle Between Tangent and Radius",
+   "ang between a tangent and radius"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Computer Science (OCR)",
+  "q": "Name any computing term to do with the internet or networks",
+  "a": "Internet Protocol",
+  "count": 2,
+  "verdict": "accept",
+  "reason": "Internet Protocol (IP) is a core network protocol specified in OCR GCSE Computer Science section 1.3.2.",
+  "names": [
+   "Internet Protocol",
+   "IP protocol"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "Computer Science (OCR)",
+  "q": "Name any computing term to do with the internet or networks",
+  "a": "IP",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "IP (Internet Protocol) is explicitly named in the OCR GCSE Computer Science specification under network protocols.",
+  "names": [
+   "IP",
+   "Internet Protocol"
+  ]
+ },
+ {
+  "d": "2026-12-11",
+  "subject": "History (Edexcel)",
+  "q": "Medicine through time: name any person who contributed to medicine",
+  "a": "marie curie",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "Marie Curie contributed to medicine through her work on radiation therapy and mobile X-ray units, covered in Edexcel GCSE History.",
+  "names": [
+   "Marie Curie",
+   "Curie"
+  ]
  }
 ]
