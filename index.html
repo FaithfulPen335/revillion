@@ -246,10 +246,15 @@ Object.assign(DIG,{K:"101101110101101",J:"001001001101111",Q:"111101101111001",O
 const numW=s=>[...s].reduce((a,ch)=>a+(DIG[ch]||"...............").length/5+1,0)-1;
 function drawNum(s,x,y,col){for(const ch of s){const p=DIG[ch];if(!p){x+=4;continue;}const w=p.length/5;for(let i=0;i<p.length;i++)if(p[i]==="1")R(col||"#ffffff",x+i%w,y+Math.floor(i/w),1,1);x+=w+1;}}
 const SUBROWS=["..........kkkkk.........", "..........kywyk.........", "..........kyyyk.........", "....kkkkyyyyyyyykkkk....", "..kkyyyyyyyyyyyyyyyykk..", ".kyyyyyyyyyyyyyyyyyyyyk.", "kyyyyyywwyyywwyyywwyyyyk", "kyyyyyybbyyybbyyybbyyyyk", "kooooooooooooooooooooook", ".kooooooooooooooooooook.", "..kkooooooooooooooookk.."];
+function paintPreview(i){const p=PAINTS[i],pal={...SUBP0,y:p[2],o:p[3]},c=document.createElement("canvas");c.width=SUBROWS[0].length+2;c.height=SUBROWS.length+2;
+  const old=cx;cx=c.getContext("2d");R("#0f2a6a",0,0,c.width,c.height);sprite(SUBROWS,pal,1,1);cx=old;
+  const b=document.createElement("canvas");b.width=c.width*5;b.height=c.height*5;const g=b.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(c,0,0,b.width,b.height);return b.toDataURL("image/png");}
 const SUBP0={k:"#1d1b38",y:"#ffd166",o:"#e0a030",w:"#d6f6ff",b:"#35b8ff"};
 const PAINTS=[["Sunny",0,"#ffd166","#e0a030"],["Coral",3,"#ff6b78","#c9404f"],["Lagoon",7,"#4fe0c4","#2a9f8c"],["Violet",14,"#b58cf7","#7d56c9"],["Golden",30,"#f3c24f","#b8862a"]];
 const bestStreak=()=>{try{return Math.max(+localStorage.rvBest||0,streakGet().n||0)}catch{return 0}};
-const paintIdx=()=>{try{const i=+localStorage.rvPaint||0;return PAINTS[i]&&bestStreak()>=PAINTS[i][1]?i:0}catch{return 0}};
+const daysGet=()=>{try{return JSON.parse(localStorage.rvDays||"[]")}catch{return []}};
+const daysPlayed=()=>Math.max(daysGet().length,bestStreak());
+const paintIdx=()=>{try{const i=+localStorage.rvPaint||0;return PAINTS[i]&&daysPlayed()>=PAINTS[i][1]?i:0}catch{return 0}};
 const subPal=()=>{const p=PAINTS[paintIdx()];return {...SUBP0,y:p[2],o:p[3]};};
 const FISH=["..oo....",".oooo..o","ooowooo.",".oooo..o","..oo...."],FISHP={o:"#ff9f43",w:"#fff"};
 const FISH2=["..cc....",".cccc..c","cccwccc.",".cccc..c","..cc...."],FISH2P={c:"#6fe3ff",w:"#fff"};
@@ -837,7 +842,7 @@ async function loadDaily(){
   try{
     const d=await (await fetch("daily.json?d="+today(),{cache:"no-store"})).json();
     if(d.date!==today()) return;
-    const qs=d.questions.filter(q=>Object.values(SUBJECTS).includes(q.t)&&q.p&&q.a.length).map(q=>({t:q.t,p:String(q.p),
+    const qs=d.questions.filter(q=>Object.values(SUBJECTS).includes(q.t)&&q.p&&q.a.length).map(q=>({t:q.t,x:q.x?1:0,p:String(q.p),
       a:q.a.map(a=>({name:String(a.names[0]),keys:a.names.map(n=>norm(String(n))),pts:Math.max(20,Math.min(100,+a.pts||20))}))}));
     qs.forEach(normTiers);
     if(qs.length){FRESH={date:d.date,qs};applyRarity();if(document.getElementById("day"))home();}
@@ -881,7 +886,7 @@ async function reportAnswer(q,text){
 function ask(){
   document.getElementById("scene").classList.remove("reveal");
   const q=G.qs[G.ids[G.n]], t0=Date.now()+3000, end=t0+SECS*1000; let done=false; G.tries=[]; markSeen(q);
-  app.innerHTML=`<div class="row mute"><span>${G.endless?"Question "+(G.n+1)+" · "+"♥".repeat(G.lives)+"·".repeat(3-G.lives):"Question "+(G.n+1)+" of "+G.ids.length} · ${esc(q.t)}</span><span></span></div>
+  app.innerHTML=`<div class="row mute"><span>${G.endless?"Question "+(G.n+1)+" · "+"♥".repeat(G.lives)+"·".repeat(3-G.lives):"Question "+(G.n+1)+" of "+G.ids.length} · ${esc(q.t)}${q.x?" · Exam style":""}</span><span></span></div>
   ${altitude()}<h2>${esc(q.p)}</h2>
   <p id="msg" role="status"></p><button class="alt" id="skip">Skip</button>${GAP}
   <form id="f" class="dock"><div id="cdn">Descending begins in <b>3</b></div><div class="dial" aria-label="Time left"><svg viewBox="0 0 60 60" width="58" height="58"><circle cx="30" cy="30" r="25" fill="#08183a" stroke="#1b3d7a" stroke-width="6"/><circle id="ring" cx="30" cy="30" r="25" fill="none" stroke="#ff4d5e" stroke-width="6" stroke-dasharray="157.1" stroke-dashoffset="0" transform="rotate(-90 30 30)"/></svg><i class="orb"></i><b id="s2"></b></div>
@@ -943,9 +948,9 @@ function reveal(q,hit){
 }
 /* ---------- Revision pile: questions you missed come back until you get them ---------- */
 const pileGet=()=>{try{return JSON.parse(localStorage.rvPile||"{}")}catch{return {}}};
-const pileSave=p=>{try{const k=Object.keys(p);if(k.length>60)k.slice(0,k.length-60).forEach(x=>delete p[x]);localStorage.rvPile=JSON.stringify(p);}catch{}};
+const pileSave=(p,quiet)=>{try{const k=Object.keys(p);if(k.length>40)k.slice(0,k.length-40).forEach(x=>delete p[x]);localStorage.rvPile=JSON.stringify(p);if(!quiet){const ts=Date.now();localStorage.rvPileTs=ts;if(FB&&USER)FB.setDoc(FB.doc(FB.db,'users',USER.uid),{pile:JSON.stringify(p),pileTs:ts},{merge:true}).catch(()=>{});}}catch{}};
 function pileUpdate(){const p=pileGet();(G.log||[]).forEach((r,i)=>{const h=qh(r.q),pts=G.res[i]||0;
-    if(pts<40){delete p[h];p[h]={t:r.q.t,s:r.q.s,p:r.q.p,a:r.q.a.map(a=>({name:a.name,keys:a.keys,pts:a.pts})),tp:r.q.tp};}
+    if(pts<40){delete p[h];p[h]={t:r.q.t,s:r.q.s,x:r.q.x,p:r.q.p,a:r.q.a.map(a=>({name:a.name,keys:a.keys,pts:a.pts})),tp:r.q.tp};}
     else if(G.revise)delete p[h];});pileSave(p);return Object.keys(p).length;}
 function startRevise(){const list=rshuf(Object.values(pileGet())).slice(0,ROUNDS);if(!list.length)return home();
   document.getElementById("scene").classList.remove("home","reveal");
@@ -1334,6 +1339,7 @@ function streakNow(){const s=streakGet();return s.day&&dayNum()-s.day<=1?s.n||0:
 function saveSubj(v){try{if(FB&&USER){FB.setDoc(FB.doc(FB.db,"users",USER.uid),{subjects:v},{merge:true}).catch(()=>{});if(ACCT)ACCT.subjects=v;}}catch{}}
 function recordRun(total,n){
   const s=streakGet(), d=dayNum();
+  try{const dd=daysGet();if(!dd.includes(d)){dd.push(d);localStorage.rvDays=JSON.stringify(dd.slice(-400));}}catch{}
   if(s.day!==d){s.n=(s.day&&d-s.day===1?s.n||0:0)+1;s.day=d;try{localStorage.rvStreak=JSON.stringify(s);localStorage.rvBest=Math.max(+localStorage.rvBest||0,s.n);}catch{}}
   if(FB&&USER){const best=n===ROUNDS?Math.max(total,ACCT&&ACCT.best||0,store.get()):ACCT&&ACCT.best||0;
     ACCT={...(ACCT||{}),best,streak:Math.max(s.n||0,0),day:s.day};
@@ -1350,6 +1356,8 @@ async function loadFB(){
       const mine=streakGet();  // merge: keep the better of this device and the account
       if(ACCT.day&&ACCT.day>(mine.day||0)){try{localStorage.rvStreak=JSON.stringify({day:ACCT.day,n:ACCT.streak||0});}catch{}}
       if((ACCT.best||0)>store.get())store.set(ACCT.best);
+      {const lt=+lsGet("rvPileTs")||0;if(ACCT.pile&&(ACCT.pileTs||0)>lt){try{localStorage.rvPile=ACCT.pile;localStorage.rvPileTs=ACCT.pileTs;if(document.getElementById("subjbox"))home();}catch{}}
+       else if(lt>(ACCT.pileTs||0)){try{FB.setDoc(FB.doc(FB.db,"users",u.uid),{pile:localStorage.rvPile||"{}",pileTs:lt},{merge:true});}catch{}}}
       if(ACCT.subjects&&ACCT.subjects!==lsGet("rvSubj")){lsSet("rvSubj",ACCT.subjects);if(document.getElementById("subjbox"))home();}
       else if(!ACCT.subjects&&lsGet("rvSubj"))saveSubj(lsGet("rvSubj"));
       if(!lsGet("rvName"))lsSet("rvName",cleanName((u.displayName||"").split(" ")[0]));
@@ -1429,6 +1437,15 @@ function setTheme(t){
 }
 function toggleMute(){muted=!muted;try{localStorage.rvMute=muted?"1":"0";}catch{}wake();sfx("ok");fillSet();}
 function closeSet(){const d=document.getElementById("set");if(d)d.remove();}
+/* ---------- Offline copy (signed-in players): a service worker keeps the game on the device ---------- */
+const canOffline=()=>"serviceWorker" in navigator;
+async function goOffline(){
+  if(!canOffline())return alert("This browser can't save the game for offline play.");
+  try{const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;(reg.active||navigator.serviceWorker.controller).postMessage("cache");
+    lsSet("rvOffline","1");setTimeout(()=>{if(document.getElementById("set"))fillSet();},1200);}catch{alert("Couldn't save for offline play. Try again with a good connection.");}
+}
+async function stopOffline(){try{(await navigator.serviceWorker.getRegistrations()).forEach(g=>g.unregister());(await caches.keys()).forEach(k=>caches.delete(k));}catch{}lsSet("rvOffline","");if(document.getElementById("set"))fillSet();}
+if(canOffline()&&lsGet("rvOffline")==="1")navigator.serviceWorker.register("sw.js").then(g=>g.update()).catch(()=>{});
 function fillSet(){
   const d=document.getElementById("set");if(!d)return;
   d.innerHTML=`<div class="card"><div class="row"><b>Settings</b><button class="alt x" id="sx" aria-label="Close settings">Close</button></div>
@@ -1436,10 +1453,13 @@ function fillSet(){
   <div class="mute" style="margin-top:14px">Theme</div>
   <div><button class="sub ${THEME==="sea"?"on":""}" id="tsea">Deep sea</button><button class="sub ${THEME==="space"?"on":""}" id="tsp" ${canOld()?"":"disabled"}>Space (classic)</button></div>
   ${canOld()?"":`<p class="mute">The classic space theme is unlocked when you sign in.</p>`}
-  <div class="mute" style="margin-top:14px">Submarine paint · unlocked by your daily streak (best ${bestStreak()})</div>
-  <div>${PAINTS.map((p,i)=>`<button class="sub paint ${paintIdx()===i?"on":""}" data-i="${i}" ${bestStreak()>=p[1]?"":"disabled"} style="border-left:10px solid ${p[2]}">${p[0]}${bestStreak()>=p[1]?"":" · "+p[1]+"-day streak"}</button>`).join("")}</div>
+  <div class="mute" style="margin-top:14px">Submarine paint · unlocked by days played (you have played ${daysPlayed()})</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${PAINTS.map((p,i)=>{const ok=daysPlayed()>=p[1],on=paintIdx()===i;return `<button class="alt pcard" data-i="${i}" ${ok?"":"disabled"} style="text-align:center;padding:8px;${on?"outline:3px solid #fff;":""}"><img alt="" src="${paintPreview(i)}" style="width:100%;image-rendering:pixelated;${ok?"":"opacity:.3;filter:grayscale(.6)"}"><br><b>${p[0]}</b><br><span style="font-size:.8rem">${on?"✓ Selected":ok?"Tap to use":p[1]-daysPlayed()+" more day"+(p[1]-daysPlayed()>1?"s":"")+" · unlocks at "+p[1]+" days"}</span></button>`;}).join("")}</div>
+  <div class="mute" style="margin-top:14px">Offline play</div>
+  ${USER?(lsGet("rvOffline")==="1"?`<p style="margin:.3em 0">Saved on this device. Free dive, Endless dive, the Archive and your revision pile work with no signal, and so does today's Daily dive if you saved it today. Crew dives and sign-in need a connection.</p><button class="alt" id="offu">Update saved copy</button> <button class="alt" id="offx">Remove saved copy</button>`:`<p style="margin:.3em 0">Save Revillion on this device so you can dive with no signal.</p><button class="alt" id="offd">Download for offline play</button>`):`<p class="mute" style="margin:.3em 0">Sign in to download the game for offline play.</p>`}
   <div id="acct"></div></div>`;
-  document.querySelectorAll(".paint").forEach(b=>b.onclick=()=>{try{localStorage.rvPaint=b.dataset.i;}catch{}setLogos();fillSet();});
+  {const a=document.getElementById("offd"),u=document.getElementById("offu"),x=document.getElementById("offx");if(a)a.onclick=goOffline;if(u)u.onclick=goOffline;if(x)x.onclick=stopOffline;}
+  document.querySelectorAll(".pcard").forEach(b=>b.onclick=()=>{try{localStorage.rvPaint=b.dataset.i;}catch{}setLogos();fillSet();});
   document.getElementById("sx").onclick=closeSet;
   document.getElementById("ssnd").onclick=toggleMute;
   document.getElementById("tsea").onclick=()=>setTheme("sea");

@@ -30,7 +30,7 @@ Every question has at least one answer at each rank and exactly one answer worth
 
 ### Game modes
 
-- **Daily dive** – today's questions. Everyone with the same subjects gets the same dive, so scores can be compared.
+- **Daily dive** – today's questions. Everyone with the same subjects gets the same dive, so scores can be compared. Computer Science, Science, Spanish and Economics also get an **Exam style** question each day, worded like a real exam paper (always original, never copied from a past paper).
 - **Free dive** – a random mix that favours questions you haven't seen yet. The results screen gives a code so friends can play the exact same questions.
 - **Crew dive** – a live game with friends on their own devices, using a room code.
   - *Take turns*: last player afloat wins.
@@ -47,6 +47,12 @@ The results screen lists every question with your answer, plus all the accepted 
 ### Themes and settings
 
 **Settings & account** on the home page has sound on/off, the theme (**Deep sea**, or the classic **Space** rocket theme for signed-in players) and optional Google sign-in.
+
+---
+
+### Offline play
+
+Signed-in players can press **Download for offline play** in Settings. Free dive, Endless dive, the Archive and the revision pile then work with no signal. Crew dives and sign-in need a connection. This uses the `sw.js` file, which must sit next to `index.html` in the repo.
 
 ---
 
@@ -68,7 +74,7 @@ Questions may go beyond the specification but should never conflict with it.
 
 ## Accounts (optional)
 
-Your daily streak unlocks submarine paint jobs (3, 7, 14 and 30 days) in Settings.
+The more days you dive, the more submarine paint jobs you unlock in Settings (after 3, 7, 14 and 30 days played, not in a row). Your revision pile follows your account when you sign in.
 
 Signing in with Google saves your streak, best score and chosen subjects, and lets you add friends. Playing, reporting answers and Crew games all work without an account.
 
