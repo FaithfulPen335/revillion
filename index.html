@@ -90,6 +90,7 @@ body.asking #app{padding-bottom:104px}
 @media (prefers-reduced-motion:reduce){.orb{animation:none}}
 .tline{display:flex;align-items:center;gap:12px;margin-top:12px}.tline .bar{flex:1;margin:0}.tline b{font:700 1.6rem "Pixelify Sans",ui-monospace,monospace;min-width:2.6ch;text-align:right}
 #cdn{position:absolute;left:0;right:0;bottom:100%;text-align:center;font:700 1.05rem "Pixelify Sans",ui-monospace,monospace;color:#fff;text-shadow:2px 2px 0 #0a1a33;padding-bottom:4px;display:none}#cdn b{color:#ff4d5e;font-size:1.4rem}
+#ac{position:absolute;left:8px;right:8px;bottom:100%;margin-bottom:6px;text-align:center;font:700 1.05rem "Pixelify Sans",ui-monospace,monospace}#ac:empty{display:none}#ac em{display:inline-block;font-style:normal;background:#0a1a33;border:2px solid var(--acc);padding:4px 10px;color:#fff;max-width:100%;overflow-wrap:anywhere}#ac b{color:#7dffb0}
 .ready{text-align:center}.rdy{font:700 7rem/1 "Pixelify Sans",ui-monospace,monospace;color:#ff4d5e;text-shadow:5px 5px 0 #0a1a33;animation:rvin .3s steps(4) both}
 #facts{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .fact{position:absolute;right:46px;top:0;max-width:44vw;text-align:right;font:600 .74rem/1.25 system-ui,sans-serif;color:#fff;opacity:.72;text-shadow:1px 1px 0 #0a1a33;padding-right:8px;border-right:2px solid rgba(255,255,255,.55);display:none}
@@ -111,6 +112,14 @@ body.dim #dimv{opacity:1}
 @keyframes bobl{50%{margin-top:5px}}
 @media (prefers-reduced-motion:reduce){#sinkans{animation:none}}#app>*{transition:opacity .3s}
 body.off main{padding-top:calc(58px + env(safe-area-inset-top))}
+.wm{position:relative;margin:14px auto 12px;max-width:340px;padding:16px 14px 10px;border:3px solid #2f9bff;background:repeating-linear-gradient(0deg,#0a1a33 0 3px,#0c2040 3px 4px);box-shadow:6px 6px 0 #ff4d5e;text-align:left}
+.wm .tag{position:absolute;top:-11px;left:12px;background:#0a1a33;padding:0 8px;font:700 .72rem ui-monospace,monospace;letter-spacing:.14em;color:#ff6b78}.wm .tag i{color:#7dffb0;font-style:normal;animation:wmb 1.4s steps(2) infinite}
+.wm h1{font-size:2.9rem;letter-spacing:.04em;color:#fff;text-shadow:-3px 0 #ff4d5e,3px 0 #2fd8ff;display:inline-block;animation:wmg 5s infinite}
+.wm h1:after{content:"";display:inline-block;width:.45em;height:.8em;margin-left:.12em;background:#ff4d5e;vertical-align:-.05em;animation:wmb 1s steps(2) infinite}
+.wm p{margin:.2em 0 0;font:.78rem ui-monospace,monospace;letter-spacing:.12em;color:#9fd2ff;text-transform:uppercase}
+@keyframes wmb{50%{opacity:0}}@keyframes wmg{0%,92%,100%{transform:none}93%{transform:translate(3px,0)}95%{transform:translate(-3px,1px)}97%{transform:translate(2px,-1px)}}
+@media(prefers-reduced-motion:reduce){.wm h1,.wm h1:after,.wm .tag i{animation:none}}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}.mbtn{display:block;width:100%;margin:0;padding:10px 6px;text-align:center;background:var(--card);color:#fff;border:3px solid #2a4a85}.mbtn small{display:block;font:.72rem ui-monospace,monospace;opacity:.85;margin-top:2px}.mbtn.on{background:#ff4d5e;border-color:#fff}
 .logo{display:block;width:108px;height:108px;margin:0 auto 6px;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #1d1b38aa)}
 .card,#app>h2,#app>label,#app>p.mute,.chip,button,input,select{border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
 .card,#app>h2,#app>label,button,input,select{border:3px solid #1d1b38;box-shadow:4px 4px 0 #1d1b38}
@@ -246,11 +255,15 @@ Object.assign(DIG,{K:"101101110101101",J:"001001001101111",Q:"111101101111001",O
 const numW=s=>[...s].reduce((a,ch)=>a+(DIG[ch]||"...............").length/5+1,0)-1;
 function drawNum(s,x,y,col){for(const ch of s){const p=DIG[ch];if(!p){x+=4;continue;}const w=p.length/5;for(let i=0;i<p.length;i++)if(p[i]==="1")R(col||"#ffffff",x+i%w,y+Math.floor(i/w),1,1);x+=w+1;}}
 const SUBROWS=["..........kkkkk.........", "..........kywyk.........", "..........kyyyk.........", "....kkkkyyyyyyyykkkk....", "..kkyyyyyyyyyyyyyyyykk..", ".kyyyyyyyyyyyyyyyyyyyyk.", "kyyyyyywwyyywwyyywwyyyyk", "kyyyyyybbyyybbyyybbyyyyk", "kooooooooooooooooooooook", ".kooooooooooooooooooook.", "..kkooooooooooooooookk.."];
-function paintPreview(i){const p=PAINTS[i],pal={...SUBP0,y:p[2],o:p[3]},c=document.createElement("canvas");c.width=SUBROWS[0].length+2;c.height=SUBROWS.length+2;
-  const old=cx;cx=c.getContext("2d");R("#0f2a6a",0,0,c.width,c.height);sprite(SUBROWS,pal,1,1);cx=old;
-  const b=document.createElement("canvas");b.width=c.width*5;b.height=c.height*5;const g=b.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(c,0,0,b.width,b.height);return b.toDataURL("image/png");}
+function paintPreview(i,sw,ex){const c=document.createElement("canvas");c.width=40;c.height=34;sw=sw||SWIM;
+  const old=cx,oku=KU;cx=c.getContext("2d");R("#0f2a6a",0,0,40,34);KU=0;
+  if(sw==="shrimp")drawShrimp(8,11,0,0,i,ex||[]);else if(sw==="krill")drawKrill(8,11,0,0,i);else{const p=PAINTS[i];sprite(SUBROWS,{...SUBP0,y:p[2],o:p[3]},8,11);}
+  cx=old;KU=oku;
+  const b=document.createElement("canvas");b.width=c.width*4;b.height=c.height*4;const g=b.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(c,0,0,b.width,b.height);return b.toDataURL("image/png");}
 const SUBP0={k:"#1d1b38",y:"#ffd166",o:"#e0a030",w:"#d6f6ff",b:"#35b8ff"};
-const PAINTS=[["Sunny",0,"#ffd166","#e0a030"],["Coral",3,"#ff6b78","#c9404f"],["Lagoon",7,"#4fe0c4","#2a9f8c"],["Violet",14,"#b58cf7","#7d56c9"],["Golden",30,"#f3c24f","#b8862a"]];
+const PAINTS=[["Crimson",0,"#ff2e4a","#b3102f","#5ff5e0"],["Sunny",3,"#ffd166","#e0a030","#ffffff"],["Lagoon",7,"#4fe0c4","#2a9f8c","#fff3a0"],["Violet",14,"#b58cf7","#7d56c9","#7af6ff"],["Golden",30,"#f3c24f","#b8862a","#ffffff"]];
+const EXTRAS=[["shades","Sunglasses",5],["crown","Crown",10],["trail","Glow trail",20]];
+const exOn=()=>{try{return(localStorage.rvEx||"").split(",").filter(k=>EXTRAS.some(e=>e[0]===k&&daysPlayed()>=e[2]))}catch{return[]}};
 const bestStreak=()=>{try{return Math.max(+localStorage.rvBest||0,streakGet().n||0)}catch{return 0}};
 const daysGet=()=>{try{return JSON.parse(localStorage.rvDays||"[]")}catch{return []}};
 const daysPlayed=()=>Math.max(daysGet().length,bestStreak());
@@ -269,7 +282,82 @@ const BOAT=["..........rrr","..........rr","..........k...........kk",".........
 function fishP(x,y,L,c,b,dir,t){const h=Math.max(2,Math.round(L*.36));
   for(let j=0;j<h;j++){const k=(j+.5)/h*2-1,w=Math.max(2,Math.round(L*.75*Math.sqrt(1-k*k)));R(j>=h*.6?b:c,x-w/2,y+j,w,1);}
   const tw=Math.round(Math.sin(t*9+x)*1);R(c,dir>0?x-L*.42-2:x+L*.42,y+tw,2,h);R("#ffffff",dir>0?x+L*.22:x-L*.22,y+1,1,1);}
+let SWIM="shrimp",KU=0;   // other swimmers unlock when signed in (see onAuthStateChanged)
+const savedSwim=()=>{try{const v=localStorage.rvSwim;return v==="sub"||v==="krill"?v:"shrimp"}catch{return"shrimp"}};
+const dsc=(x,y,r,c)=>{x=Math.round(x);y=Math.round(y);for(let j=-r;j<=r;j++){const w=Math.floor(Math.sqrt(r*r-j*j+r*.8));R(c,x-w,y+j,w*2+1,1);}};
+function drawKrill(x,y,t,lv,pi){        // a wound-up krill: curls into a ring, rolls as it sinks, uncurls on rare answers
+  const P=PAINTS[pi===undefined?paintIdx():pi],body=P[2],belly=mix(P[2],"#ffffff",.5),hl=mix(P[2],"#ffffff",.8),line=mix(P[3],"#000000",.65),glow=P[4];
+  const tg=lv?[0,.4,.7,1][lv]:0;KU+=(tg-KU)*.1;const u=KU;
+  const n=12,L=40,th=(255-205*u)*Math.PI/180,R0=L/th,a0=(215+30*u+(still?0:t*55)*(1-u))*Math.PI/180;
+  const pts=[];let mx=0,my=0;
+  for(let i=0;i<n;i++){const a=a0+th*i/(n-1),px=Math.cos(a)*R0,py=Math.sin(a)*R0;pts.push([px,py,a]);mx+=px;my+=py;}
+  mx/=n;my/=n;const ox=x+12-mx,oy=y+6-my;
+  if(u>.5){for(let q=0;q<3;q++){cx.globalAlpha=.1;dsc(x+12,y+6,18-q*4,mix(P[2],"#ffffff",.55));}cx.globalAlpha=1;}
+  const rad=i=>i===0?4.4:3.7-i*.2;
+  pts.forEach(([px,py],i)=>dsc(ox+px,oy+py,Math.round(rad(i))+1,line));
+  pts.forEach(([px,py,a],i)=>{const r=Math.round(rad(i)),X=ox+px,Y=oy+py;dsc(X,Y,r,body);
+    dsc(X-Math.cos(a)*r*.45,Y-Math.sin(a)*r*.45,Math.max(1,r-2),belly);
+    if(i%2===0)R(hl,Math.round(X+Math.cos(a)*r*.5),Math.round(Y+Math.sin(a)*r*.5),1,1);
+    if(i>=2&&i%2===0&&i<n-1){const pl=.5+.5*Math.sin(t*3+i);cx.globalAlpha=.3*pl;dsc(X,Y,2,glow);cx.globalAlpha=.6+.4*pl;R(glow,Math.round(X),Math.round(Y),1,1);cx.globalAlpha=1;}
+    if(i>=3&&i%2===1&&i<n-1)R(belly,Math.round(X+Math.cos(a)*(r+1.5)),Math.round(Y+Math.sin(a)*(r+1.5))+(still?0:Math.floor(t*10+i)%2),1,1);});
+  const [hx,hy,ha]=pts[0],fx=Math.sin(ha),fy=-Math.cos(ha),HX=ox+hx,HY=oy+hy;
+  const ex=Math.round(HX+fx*1.5+Math.cos(ha)*1.5),ey=Math.round(HY+fy*1.5+Math.sin(ha)*1.5);R("#1a0a14",ex-1,ey-1,3,3);R("#ffffff",ex-1,ey-1,1,1);
+  for(let k=1;k<=7;k++){const w=still?0:Math.sin(t*4+k)*.6;R(belly,Math.round(HX+fx*(3+k)+Math.cos(ha)*(2+w)),Math.round(HY+fy*(3+k)+Math.sin(ha)*(2+w)),1,1);R(belly,Math.round(HX+fx*(2+k*.7)+Math.cos(ha)*(-1+w)),Math.round(HY+fy*(2+k*.7)+Math.sin(ha)*(-1+w)),1,1);}
+  const [tx,ty,ta]=pts[n-1],TX=ox+tx,TY=oy+ty,dx=-Math.sin(ta),dy=Math.cos(ta);
+  for(const [f,sd] of [[3,0],[3,2],[3,-2]])dsc(TX+dx*f+Math.cos(ta)*sd,TY+dy*f+Math.sin(ta)*sd,1,belly);
+}
+
+/* ---------- The shrimp swimmer (redrawn in pixels from Jesse's design). Each pose is built from shapes, shaded, outlined and cached. ---------- */
+const SHW=40,SHH=34,SHS=5,shCache=new Map();
+function shrimpImg(u,ph,legs,pi){
+  const key=pi+"|"+u+"|"+ph+"|"+legs,hit=shCache.get(key);if(hit)return hit;
+  const ox=6,oy=3,mk=()=>{const c=document.createElement("canvas");c.width=SHW*SHS;c.height=SHH*SHS;const g=c.getContext("2d");g.fillStyle=g.strokeStyle="#fff";return [c,g];};
+  const cover=c=>{const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data,o=new Float32Array(SHW*SHH);
+    for(let j=0;j<SHH;j++)for(let i=0;i<SHW;i++){let a=0;for(let y=0;y<SHS;y++)for(let x=0;x<SHS;x++)a+=d[((j*SHS+y)*c.width+i*SHS+x)*4+3];o[j*SHW+i]=a/255/(SHS*SHS);}return o;};
+  const [bc,b]=mk(),E=(x,y,rx,ry)=>{b.beginPath();b.ellipse((x+ox)*SHS,(y+oy)*SHS,rx*SHS,ry*SHS,0,0,7);b.fill();};
+  E(12,15.5,6,4.8);b.beginPath();b.moveTo((2.8+ox)*SHS,(15+oy)*SHS);b.lineTo((8+ox)*SHS,(12.2+oy)*SHS);b.lineTo((8+ox)*SHS,(17.8+oy)*SHS);b.fill();
+  const P0=[17.6,17.4],L=20.4,as=(-35-45*u)*Math.PI/180,span=(189-129*u)*Math.PI/180,R=L/span,cxs=P0[0]-Math.cos(as)*R,cys=P0[1]-Math.sin(as)*R,segs=[];
+  for(let i=0;i<9;i++){const a=as+span*i/8,r=4-i*.2,x=cxs+Math.cos(a)*R,y=cys+Math.sin(a)*R;E(x,y,r,r);segs.push([x,y,r,a]);}
+  {const [x,y,,a]=segs[8],tx=-Math.sin(a),ty=Math.cos(a),nx=Math.cos(a),ny=Math.sin(a),fl=Math.sin(ph*2)*.8;
+   [[2.6,0],[3.2,2],[3.2,-2]].forEach(([f,sp])=>E(x+tx*f+nx*sp,y+ty*f+ny*sp+(sp?fl:0),1.7,1.7));}
+  const [ac,a2]=mk(),sw=Math.sin(ph)*.9;a2.lineJoin=a2.lineCap="round";
+  const poly=(pts,w)=>{a2.lineWidth=w*SHS;a2.beginPath();pts.forEach(([x,y],i)=>i?a2.lineTo((x+ox)*SHS,(y+oy)*SHS):a2.moveTo((x+ox)*SHS,(y+oy)*SHS));a2.stroke();};
+  poly([[8.5,12.6],[7.2,10.5],[6.8,8],[8,5.6+sw*.5],[10.5,4+sw],[14,3.2+sw],[18,3.8+sw*1.3],[20.5,5.6+sw*1.5]],1.5);
+  poly([[9.6,12.4],[9.3,10],[10.2,8],[12.2,6.8+sw*.5],[15,6.6+sw*.8],[18,7.6+sw*1.2]],1.4);
+  const cb=cover(bc),ca=cover(ac),N=SHW*SHH,bl=new Float32Array(N);
+  for(let j=0;j<SHH;j++)for(let i=0;i<SHW;i++){let a=0,n=0;for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const jj=j+y,ii=i+x;if(jj>=0&&jj<SHH&&ii>=0&&ii<SHW){a+=cb[jj*SHW+ii];n++;}}bl[j*SHW+i]=a/n;}
+  const rows=[];
+  for(let j=0;j<SHH;j++){const row=[];for(let i=0;i<SHW;i++){const k=j*SHW+i,B=cb[k]>.43;
+    if(B){const gx=((i<SHW-1?bl[k+1]:bl[k])-(i>0?bl[k-1]:bl[k]))/2,gy=((j<SHH-1?bl[k+SHW]:bl[k])-(j>0?bl[k-SHW]:bl[k]))/2,mag=Math.hypot(gx,gy),v=(.6*gx+.8*gy)/(mag+1e-6);
+      row.push(mag>.085?(v>.5?"h":v>.05?"l":"d"):"r");}
+    else row.push(ca[k]>.35?"a":".");}rows.push(row);}
+  segs.slice(1,8).forEach(([x,y,r,a])=>{const ex=Math.cos(a),ey=Math.sin(a),bx=x+ox-ey*r*.95,by=y+oy+ex*r*.95;
+    for(let k=-Math.trunc(r)-1;k<=Math.trunc(r)+1;k++){const i=Math.round(bx+ex*k),j=Math.round(by+ey*k);if(j>=0&&j<SHH&&i>=0&&i<SHW&&"rlh".includes(rows[j][i]))rows[j][i]="d";}});
+  [[8,18,6+legs,22],[10,19,9-legs,23],[12,19,12+legs,23]].forEach(([x0,y0,x1,y1])=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));
+    for(let k=0;k<=n;k++){const x=Math.round(x0+(x1-x0)*k/n)+ox,y=Math.round(y0+(y1-y0)*k/n)+oy;if(rows[y][x]===".")rows[y][x]="a";}});
+  [[8,14],[9,14],[8,15],[9,15]].forEach(([x,y])=>rows[y+oy][x+ox]="e");rows[14+oy][8+ox]="w";
+  const P=PAINTS[pi],pal={r:P[2],d:P[3],l:mix(P[2],"#ffffff",.35),h:mix(P[2],"#ffffff",.72),a:P[2],e:"#1a0a14",w:"#ffffff"},line=mix(P[3],"#000000",.7);
+  const im=document.createElement("canvas");im.width=SHW;im.height=SHH;const g=im.getContext("2d");
+  for(let j=0;j<SHH;j++)for(let i=0;i<SHW;i++){const ch=rows[j][i];
+    if(pal[ch]){g.fillStyle=pal[ch];g.fillRect(i,j,1,1);}
+    else if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const c=(rows[j+dy]||[])[i+dx];return c&&c!=="."&&c!=="a";})){g.fillStyle=line;g.fillRect(i,j,1,1);}}
+  shCache.set(key,im);return im;
+}
+function drawShrimp(x,y,t,lv,pi,ex){        // rocks as it sinks, uncurls when you give a rare answer, and glows on a 100
+  pi=pi===undefined?paintIdx():pi;ex=ex||exOn();const tg=lv?[0,.4,.7,1][lv]:0;KU+=(tg-KU)*.1;
+  const u=Math.round(KU*20)/20,ph=still?0:(Math.floor(t*4)%12)/12*Math.PI*2,legs=still?0:Math.floor(t*8)%2,im=shrimpImg(u,ph,legs,pi),P=PAINTS[pi];
+  if(KU>.5){for(let q=0;q<3;q++){cx.globalAlpha=.1;dsc(x+12,y+6,20-q*5,mix(P[2],"#ffffff",.55));}cx.globalAlpha=1;}
+  if(ex.includes("trail")){for(let n=0;n<9;n++){const f=(n+(still?0:(t*3)%1))/9,yy=Math.round(y+2-f*30),xx=Math.round(x+12+Math.sin(t*3+n*1.7)*3*f-2);cx.globalAlpha=(1-f)*.85;R(n%3?P[4]:"#ffffff",xx,yy,3-(f>.5?1:0),3-(f>.5?1:0));}cx.globalAlpha=1;}
+  cx.save();cx.imageSmoothingEnabled=false;cx.translate(Math.round(x+12),Math.round(y+6));if(!still)cx.rotate(Math.sin(t*2)*.28*(1-.6*KU));cx.drawImage(im,-18,-18);
+  const E=(c,a,b,w,h)=>{cx.fillStyle=c;cx.fillRect(a,b,w,h);};
+  if(ex.includes("shades")){E("#0b0b1c",-7,-3,6,4);E("#0b0b1c",-1,-2,5,1);E("#3a4a8a",-6,-3,2,1);E("#ffffff",-5,-2,1,1);}
+  if(ex.includes("crown")){E("#b8862a",-4,-6,8,3);E("#f3c24f",-4,-7,8,2);E("#f3c24f",-4,-9,2,2);E("#f3c24f",-1,-10,2,3);E("#f3c24f",2,-9,2,2);E("#ff4d5e",-1,-6,2,1);}
+  cx.restore();
+  if(KU>.85&&!still){const k=Math.floor(t*8);for(let n=0;n<6;n++){const a=rand(k*7+n)*6.28,d=10+rand(k*3+n)*14,sx=Math.round(x+12+Math.cos(a)*d),sy=Math.round(y+6+Math.sin(a)*d);R("#fff3a0",sx-1,sy,3,1);R("#fff3a0",sx,sy-1,1,3);}}
+}
 function drawSub(x,y,t,lv){          // x,y = top-left of the 24x11 body
+  if(SWIM==="shrimp")return drawShrimp(x,y,t,lv);
+  if(SWIM==="krill")return drawKrill(x,y,t,lv);
   const prop=still?0:Math.floor(t*12)%2;
   sprite(SUBROWS,subPal(),x,y);
   R("#8a8fb5",x-3,y+5+prop,3,2);R("#c3c8e6",x-4,y+4-prop*2,1,2+prop*3);   // spinning propeller
@@ -652,12 +740,19 @@ function match(q,raw){
   const v=norm(raw.trim().replace(/^(a|an|the|el|la|los|las|un|una)\s+/i,"")); if(!v) return null;
   const tries=[norm(raw),v,v.replace(/s$/,""),v.replace(/es$/,""),v.replace(/(gate|protocol|topology|attack|software)s?$/,"")];
   for(const x of tries){const h=x&&q.a.find(a=>a.keys.includes(x)); if(h) return h;}
-  // generous on purpose: 4+ letters may have a typo, 6+ two, 10+ three; a word that starts or ends the answer counts too.
-  if(v.length<4) return null;
-  const limit=v.length>=10?3:v.length>=6?2:1; let best=99, hits=[];
+  // EXTREMELY generous: 3+ letters; roughly 40% of the letters may be wrong; partial words, word order and one right word out of several all count.
+  if(v.length<3) return null;
+  const limit=v.length<=3?1:v.length<=5?2:Math.ceil(v.length*.4); let best=99, hits=[];
+  const vw=v.split(" ").filter(w=>w.length>=3);
   for(const a of q.a){let d=99;
-    for(const k of a.keys){if(k.length<4)continue;if(v.length<6&&k[0]!==v[0])continue;
-      let x=dist(k,v);if(v.length>=5&&k.length>=5&&(k.startsWith(v)||v.startsWith(k)))x=Math.min(x,.5);if(x<d)d=x;}
+    for(const k of a.keys){if(k.length<3)continue;let x=99;
+      if(v.length<=4&&k[0]!==v[0]&&k[k.length-1]!==v[v.length-1])x=99;else x=dist(k,v);
+      if(v.length>=4&&k.length>=4&&(k.startsWith(v)||v.startsWith(k)||k.includes(v)||v.includes(k)))x=Math.min(x,.5);
+      const kw=k.split(" ").filter(w=>w.length>=3);
+      if(kw.length>1||vw.length>1){ // word order, or one right word of a longer answer
+        if(kw.length&&vw.length&&dist(kw.slice().sort().join(" "),vw.slice().sort().join(" "))<=limit)x=Math.min(x,1);
+        for(const w of vw)for(const y of kw)if(w.length>=4&&dist(w,y)<=(w.length>=7?2:1))x=Math.min(x,1.2);}
+      if(x<d)d=x;}
     if(d<best){best=d;hits=[a];}else if(d===best)hits.push(a);}
   if(best>limit) return null;
   lastFuzzy=true;
@@ -792,14 +887,14 @@ function chips(code,onchange){
 function home(){
   clearInterval(timer); fly(0); document.getElementById("scene").classList.add("home");
   const code=new URLSearchParams(location.search).get("game");
-  app.innerHTML=`<img class="logo" id="logo" alt=""><h1>Revillion</h1><p class="mute">GCSE revision · 11 subjects</p>
+  app.innerHTML=`<img class="logo" id="logo" alt=""><div class="wm"><span class="tag">SYS.DIVE <i>●</i> ONLINE</span><h1>Revillion</h1><p>&gt; GCSE revision · 11 subjects</p></div>
   ${code?`<button id="ch">Play your friend's challenge</button>`:""}
   <button id="day">Daily ${THEME==="sea"?"dive":"flight"}</button>
   <div class="hrow"><button id="party" class="alt">${CREW()}</button><button id="rnd" class="alt">Free ${THEME==="sea"?"dive":"flight"}</button></div>
   <button id="end" class="alt">Endless dive · three lives, no seabed</button>
   ${Object.keys(pileGet()).length?`<button id="pile" class="alt">Revision pile · ${Object.keys(pileGet()).length} to revise</button>`:""}
   <button id="arc" class="alt">Archive · replay an earlier day</button>
-  <div class="card">Up to 7 questions, ${SECS} seconds each. ${THEME==="sea"?"Each correct answer sends your submarine deeper. <b>Less obvious answers dive further.</b>":"Each correct answer boosts your rocket. <b>Less obvious answers fly higher.</b>"}</div>
+  <div class="card">Up to 7 questions, ${SECS} seconds each. ${THEME==="sea"?"Each correct answer sends you deeper. <b>Less obvious answers dive further.</b>":"Each correct answer boosts your rocket. <b>Less obvious answers fly higher.</b>"}</div>
   <div class="card"><b>Pick your subjects</b><div id="subjbox"></div></div>
   <button id="setb" class="alt">Settings &amp; account</button><p class="mute">Best score on this device: ${store.get()} / 700</p>`;
   const lg=document.getElementById("logo");if(HOMELOGO)lg.src=HOMELOGO;else lg.remove();
@@ -890,11 +985,11 @@ function ask(){
   ${altitude()}<h2>${esc(q.p)}</h2>
   <p id="msg" role="status"></p><button class="alt" id="skip">Skip</button>${GAP}
   <form id="f" class="dock"><div id="cdn">Descending begins in <b>3</b></div><div class="dial" aria-label="Time left"><svg viewBox="0 0 60 60" width="58" height="58"><circle cx="30" cy="30" r="25" fill="#08183a" stroke="#1b3d7a" stroke-width="6"/><circle id="ring" cx="30" cy="30" r="25" fill="none" stroke="#ff4d5e" stroke-width="6" stroke-dasharray="157.1" stroke-dashoffset="0" transform="rotate(-90 30 30)"/></svg><i class="orb"></i><b id="s2"></b></div>
-  <input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type one answer" aria-label="Your answer"><button id="go" disabled>DIVE</button></form>`;
+  <div id="ac" aria-live="polite"></div><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type one answer" aria-label="Your answer"><button id="go" disabled>DIVE</button></form>`;
   document.body.classList.add("asking");
   {const dk=document.getElementById("f"),vv=window.visualViewport,place=()=>{if(!vv||!document.getElementById("f"))return;dk.style.bottom=Math.max(0,innerHeight-vv.height-vv.offsetTop)+"px";};
    if(vv){vv.addEventListener("resize",place);vv.addEventListener("scroll",place);place();}
-   const inp2=document.getElementById("in"),go2=document.getElementById("go");inp2.addEventListener("input",()=>{go2.disabled=Date.now()<t0||!inp2.value.trim();});}
+   const inp2=document.getElementById("in"),go2=document.getElementById("go");inp2.addEventListener("input",()=>{go2.disabled=Date.now()<t0||!inp2.value.trim();const ac=document.getElementById("ac"),r=inp2.value.trim(),hh=r?match(q,r):null;ac.innerHTML=hh&&lastFuzzy?`<em>${esc(r)} &gt; <b>${esc(hh.name)}</b></em>`:"";});}
   const inp=document.getElementById("in"); if(matchMedia("(pointer:fine)").matches) inp.focus();
   const finish=(hit)=>{if(done)return;done=true;clearInterval(timer);document.getElementById("redv").style.opacity=0;document.body.classList.remove("asking");reveal(q,hit);};
   let pend=null;
@@ -905,7 +1000,7 @@ function ask(){
   document.getElementById("f").onsubmit=e=>{e.preventDefault();if(Date.now()<t0)return;if(Date.now()>=end)return finish(null);const raw=inp.value;
     if(pend&&pend.raw===raw.trim()){G.typed=pend.raw;return finish(pend.h);}
     pend=null;const h=match(q,raw),fz=lastFuzzy;
-    if(h&&fz){confirmFuzzy(raw.trim(),h);}else if(h){G.typed="";finish(h);}else{const m=document.getElementById("msg"),tx=inp.value.trim();if(tx&&!G.tries.includes(tx))G.tries.push(tx);m.innerHTML=`Not on the list. Try another! <button type="button" class="alt" id="rp" style="width:auto;padding:4px 10px;margin:6px 0 0;font-size:.9rem">My answer should count</button>`;
+    if(h&&fz){G.typed=raw.trim();finish(h);}else if(h){G.typed="";finish(h);}else{const m=document.getElementById("msg"),tx=inp.value.trim();if(tx&&!G.tries.includes(tx))G.tries.push(tx);m.innerHTML=`Not on the list. Try another! <button type="button" class="alt" id="rp" style="width:auto;padding:4px 10px;margin:6px 0 0;font-size:.9rem">My answer should count</button>`;
       document.getElementById("rp").onclick=async()=>{const b=document.getElementById("rp");b.disabled=true;b.textContent="Sending…";b.textContent=await reportAnswer(q,tx);};inp.select();}};
   document.getElementById("skip").onclick=()=>finish(null);
   const tick=()=>{const pre=t0-Date.now(),left=pre>0?SECS*1000:Math.max(0,end-Date.now());
@@ -1206,7 +1301,7 @@ function render(){
   if(S.phase==="lobby"){
     const link=location.origin+location.pathname+"?join="+S.code, subName=subjName(C.subject);
     const subSel=`<div class="card"><b>Subjects</b><div id="psub"></div></div>`;
-    const opts=host?Object.entries(CFG_OPTS).filter(([k,o])=>o[3]==="all"||o[3]===C.mode).map(([k,[l,vals,f]])=>`<label>${l}<select data-k="${k}">${vals.map(v=>`<option value="${v}"${C[k]===v?" selected":""}>${f(v)}</option>`).join("")}</select></label>`).join(""):
+    const opts=host?Object.entries(CFG_OPTS).filter(([k,o])=>o[3]==="all"||o[3]===C.mode).map(([k,[l,vals,f]])=>k==="mode"?`<div class="modes"><div class="mute">${l}</div><div class="mrow">${vals.map(v=>`<button type="button" class="mbtn${C.mode===v?" on":""}" data-mv="${v}"><b>${v==="rare"?"Rare race":"Take turns"}</b><small>${v==="rare"?"Everyone at once · big groups":"One at a time · last one "+(THEME==="sea"?"afloat":"flying")+" wins"}</small></button>`).join("")}</div></div>`:`<label>${l}<select data-k="${k}">${vals.map(v=>`<option value="${v}"${C[k]===v?" selected":""}>${f(v)}</option>`).join("")}</select></label>`).join(""):
       C.mode==="rare"?`<div class="card"><b>Rare race</b><div>${esc(subName)}</div><div>${C.rounds} rounds · ${C.rtime}s to answer</div><div>Everyone answers at once. The correct answer said by the fewest people wins the round. A tie goes to the rarest answer.</div></div>`:`<div class="card"><b>Rules</b><div>${esc(subName)}</div><div>${C.lives} ${C.lives===1?"life":"lives"} · ${C.turn}s per turn</div><div>${C.fails} ${C.fails===1?"miss ends":"misses end"} a round${C.hot?" (1 after "+C.hot+" answers)":""}</div><div>${C.earn?"Extra life every "+C.earn+" points (up to "+C.maxLives+")":"No extra lives"}</div></div>`;
     app.innerHTML=`<h1>${CREW()}</h1><div class="card"><div class="mute">Crew code</div><div class="pts" style="letter-spacing:.25em">${esc(S.code)}</div>
       <button class="alt" id="cp">Copy invite link</button></div>
@@ -1214,7 +1309,7 @@ function render(){
       ${host?`<h2>Settings</h2>${subSel}${opts}`:`${opts}<p class="mute">Waiting for the host to start…</p>`}
       ${GAP}${host?`<button id="go"${S.players.length<2?" disabled":""}>${S.players.length<2?"Waiting for crew…":"Launch!"}</button>`:""}<button class="alt" id="lv">Leave</button>`;
     if(host){document.getElementById("psub").append(chips(C.subject,v=>{C.subject=v;PM.S.cfg.subject=v;for(const id in PM.conns){try{PM.conns[id].send({t:"state",S:PM.S,me:id});}catch{}}}));
-      app.querySelectorAll("select[data-k]").forEach(s=>s.onchange=()=>setCfg(s.dataset.k,s.value));
+      app.querySelectorAll("select[data-k]").forEach(s=>s.onchange=()=>setCfg(s.dataset.k,s.value));app.querySelectorAll("button[data-mv]").forEach(b=>b.onclick=()=>setCfg("mode",b.dataset.mv));
       document.getElementById("go").onclick=()=>{if(S.players.length>=2)startGame();};}
     document.getElementById("cp").onclick=async()=>{try{await navigator.clipboard.writeText(link);document.getElementById("cp").textContent="Copied!";}catch{document.getElementById("cp").textContent=link;}};
     document.getElementById("lv").onclick=leaveParty;
@@ -1351,7 +1446,7 @@ async function loadFB(){
   const app_=a.initializeApp(FB_CONFIG), auth=au.getAuth(app_);
   FB={auth,db:fs.getFirestore(app_),provider:new au.GoogleAuthProvider(),signInWithPopup:au.signInWithPopup,signInWithRedirect:au.signInWithRedirect,signOut:au.signOut,doc:fs.doc,getDoc:fs.getDoc,setDoc:fs.setDoc,collection:fs.collection,query:fs.query,where:fs.where,getDocs:fs.getDocs,arrayUnion:fs.arrayUnion,arrayRemove:fs.arrayRemove,updateDoc:fs.updateDoc,addDoc:fs.addDoc,increment:fs.increment};
   au.onAuthStateChanged(auth,async u=>{
-    USER=u; ACCT=null;
+    USER=u; ACCT=null; SWIM=u?savedSwim():"shrimp"; try{setLogos();}catch{}
     if(u){try{const d=await FB.getDoc(FB.doc(FB.db,"users",u.uid));ACCT=d.exists()?d.data():{};
       const mine=streakGet();  // merge: keep the better of this device and the account
       if(ACCT.day&&ACCT.day>(mine.day||0)){try{localStorage.rvStreak=JSON.stringify({day:ACCT.day,n:ACCT.streak||0});}catch{}}
@@ -1453,12 +1548,18 @@ function fillSet(){
   <div class="mute" style="margin-top:14px">Theme</div>
   <div><button class="sub ${THEME==="sea"?"on":""}" id="tsea">Deep sea</button><button class="sub ${THEME==="space"?"on":""}" id="tsp" ${canOld()?"":"disabled"}>Space (classic)</button></div>
   ${canOld()?"":`<p class="mute">The classic space theme is unlocked when you sign in.</p>`}
-  <div class="mute" style="margin-top:14px">Submarine paint · unlocked by days played (you have played ${daysPlayed()})</div>
+  <div class="mute" style="margin-top:14px">Swimmer</div>${USER?"":`<p class="mute" style="margin:.3em 0">Sign in to unlock the Krill and the Submarine.</p>`}
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${[["shrimp","Shrimp"],["krill","Krill"],["sub","Submarine"]].filter(x=>USER||x[0]==="shrimp").map(([k,n])=>`<button class="alt swcard" data-k="${k}" style="text-align:center;padding:8px;${SWIM===k?"outline:3px solid #fff;":""}"><img alt="" src="${paintPreview(paintIdx(),k)}" style="width:100%;image-rendering:pixelated"><br><b>${n}</b><br><span style="font-size:.8rem">${SWIM===k?"✓ Selected":"Tap to use"}</span></button>`).join("")}</div>
+  <div class="mute" style="margin-top:14px">Paint · unlocked by days played (you have played ${daysPlayed()})</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${PAINTS.map((p,i)=>{const ok=daysPlayed()>=p[1],on=paintIdx()===i;return `<button class="alt pcard" data-i="${i}" ${ok?"":"disabled"} style="text-align:center;padding:8px;${on?"outline:3px solid #fff;":""}"><img alt="" src="${paintPreview(i)}" style="width:100%;image-rendering:pixelated;${ok?"":"opacity:.3;filter:grayscale(.6)"}"><br><b>${p[0]}</b><br><span style="font-size:.8rem">${on?"✓ Selected":ok?"Tap to use":p[1]-daysPlayed()+" more day"+(p[1]-daysPlayed()>1?"s":"")+" · unlocks at "+p[1]+" days"}</span></button>`;}).join("")}</div>
+  <div class="mute" style="margin-top:14px">Shrimp extras · unlocked by days played (tap to switch on or off)</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${EXTRAS.map(([k,n,d])=>{const ok=daysPlayed()>=d,on=exOn().includes(k);return `<button class="alt excard" data-k="${k}" ${ok?"":"disabled"} style="text-align:center;padding:8px;${on?"outline:3px solid #fff;":""}"><img alt="" src="${paintPreview(paintIdx(),"shrimp",[k])}" style="width:100%;image-rendering:pixelated;${ok?"":"opacity:.3;filter:grayscale(.6)"}"><br><b>${n}</b><br><span style="font-size:.8rem">${on?"✓ On":ok?"Tap to wear":d-daysPlayed()+" more day"+(d-daysPlayed()>1?"s":"")+" · unlocks at "+d+" days"}</span></button>`;}).join("")}</div>
   <div class="mute" style="margin-top:14px">Offline play</div>
   ${USER?(lsGet("rvOffline")==="1"?`<p style="margin:.3em 0">Saved on this device. Free dive, Endless dive, the Archive and your revision pile work with no signal, and so does today's Daily dive if you saved it today. Crew dives and sign-in need a connection.</p><button class="alt" id="offu">Update saved copy</button> <button class="alt" id="offx">Remove saved copy</button>`:`<p style="margin:.3em 0">Save Revillion on this device so you can dive with no signal.</p><button class="alt" id="offd">Download for offline play</button>`):`<p class="mute" style="margin:.3em 0">Sign in to download the game for offline play.</p>`}
   <div id="acct"></div></div>`;
   {const a=document.getElementById("offd"),u=document.getElementById("offu"),x=document.getElementById("offx");if(a)a.onclick=goOffline;if(u)u.onclick=goOffline;if(x)x.onclick=stopOffline;}
+  document.querySelectorAll(".swcard").forEach(b=>b.onclick=()=>{if(!USER&&b.dataset.k!=="shrimp")return;SWIM=b.dataset.k;try{localStorage.rvSwim=SWIM;}catch{}setLogos();fillSet();});
+  document.querySelectorAll(".excard").forEach(b=>b.onclick=()=>{const cur=exOn(),k=b.dataset.k,nx=cur.includes(k)?cur.filter(z=>z!==k):[...cur,k];try{localStorage.rvEx=nx.join(",");}catch{}fillSet();});
   document.querySelectorAll(".pcard").forEach(b=>b.onclick=()=>{try{localStorage.rvPaint=b.dataset.i;}catch{}setLogos();fillSet();});
   document.getElementById("sx").onclick=closeSet;
   document.getElementById("ssnd").onclick=toggleMute;

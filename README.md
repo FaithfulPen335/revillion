@@ -44,6 +44,10 @@ Every question has at least one answer at each rank and exactly one answer worth
 
 The results screen lists every question with your answer, plus all the accepted answers colour-coded by rank. If you think a rejected answer should have counted, press **Should count**. You don't need an account to do that.
 
+### Your swimmer
+
+You dive as a **shrimp** that rocks as it sinks and stretches out, with sparkles, when you give a rare answer. In Settings you can swap it for the krill or a submarine and change its paint. Paints unlock as you play more days.
+
 ### Themes and settings
 
 **Settings & account** on the home page has sound on/off, the theme (**Deep sea**, or the classic **Space** rocket theme for signed-in players) and optional Google sign-in.
