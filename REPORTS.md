@@ -108,3 +108,9 @@
 - **ACCEPT** · History (Edexcel) · "Medicine through time: name any person who contributed to medicine" → **marie curie** (reported 1x)  
   Marie Curie contributed to medicine through her work on radiation therapy and mobile X-ray units, covered in Edexcel GCSE History.  
   Add: Marie Curie, Curie
+
+## 2026-12-12
+
+- **ACCEPT** · English Literature (AQA) · "Unseen poetry: name any poetic technique or feature" → **antanaclasis** (reported 1x)  
+  Antanaclasis is a valid rhetorical and poetic technique involving the repetition of a word with a different meaning each time. Although obscure for GCSE, it is a correct poetic feature and legitimate subject terminology.  
+  Add: Antanaclasis

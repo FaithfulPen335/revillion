@@ -467,5 +467,17 @@
    "Marie Curie",
    "Curie"
   ]
+ },
+ {
+  "d": "2026-12-12",
+  "subject": "English Literature (AQA)",
+  "q": "Unseen poetry: name any poetic technique or feature",
+  "a": "antanaclasis",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "Antanaclasis is a valid rhetorical and poetic technique involving the repetition of a word with a different meaning each time. Although obscure for GCSE, it is a correct poetic feature and legitimate subject terminology.",
+  "names": [
+   "Antanaclasis"
+  ]
  }
 ]
