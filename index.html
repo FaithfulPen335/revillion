@@ -113,13 +113,26 @@ body.dim #dimv{opacity:1}
 @media (prefers-reduced-motion:reduce){#sinkans{animation:none}}#app>*{transition:opacity .3s}
 body.off main{padding-top:calc(58px + env(safe-area-inset-top))}
 .wm{position:relative;margin:14px auto 12px;max-width:340px;padding:16px 14px 10px;border:3px solid #2f9bff;background:repeating-linear-gradient(0deg,#0a1a33 0 3px,#0c2040 3px 4px);box-shadow:6px 6px 0 #ff4d5e;text-align:left}
-.wm .tag{position:absolute;top:-11px;left:12px;background:#0a1a33;padding:0 8px;font:700 .72rem ui-monospace,monospace;letter-spacing:.14em;color:#ff6b78}.wm .tag i{color:#7dffb0;font-style:normal;animation:wmb 1.4s steps(2) infinite}
+.wm .tag{position:absolute;top:-11px;left:12px;background:#0a1a33;padding:0 8px;font:700 .72rem ui-monospace,monospace;letter-spacing:.14em;color:#ff6b78}.wm .tag b{font:inherit}.wm .tag.off i{color:#ff6b78}.wm .tag i{color:#7dffb0;font-style:normal;animation:wmb 1.4s steps(2) infinite}
 .wm h1{font-size:2.9rem;letter-spacing:.04em;color:#fff;text-shadow:-3px 0 #ff4d5e,3px 0 #2fd8ff;display:inline-block;animation:wmg 5s infinite}
 .wm h1:after{content:"";display:inline-block;width:.45em;height:.8em;margin-left:.12em;background:#ff4d5e;vertical-align:-.05em;animation:wmb 1s steps(2) infinite}
 .wm p{margin:.2em 0 0;font:.78rem ui-monospace,monospace;letter-spacing:.12em;color:#9fd2ff;text-transform:uppercase}
 @keyframes wmb{50%{opacity:0}}@keyframes wmg{0%,92%,100%{transform:none}93%{transform:translate(3px,0)}95%{transform:translate(-3px,1px)}97%{transform:translate(2px,-1px)}}
 @media(prefers-reduced-motion:reduce){.wm h1,.wm h1:after,.wm .tag i{animation:none}}
 .mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}.mbtn{display:block;width:100%;margin:0;padding:10px 6px;text-align:center;background:var(--card);color:#fff;border:3px solid #2a4a85}.mbtn small{display:block;font:.72rem ui-monospace,monospace;opacity:.85;margin-top:2px}.mbtn.on{background:#ff4d5e;border-color:#fff}
+.pm{background:#e6cf94;border:4px double #8a5a2b;padding:12px 10px;color:#5a3512;font-family:ui-monospace,monospace;box-shadow:inset 0 0 40px #b98a4a88}
+.pmh{text-align:center;font-weight:700;letter-spacing:.2em;font-size:1.1rem}.pmt{margin:.3em 0;text-align:center;font-size:.9rem}.pmb{height:8px;border:2px solid #8a5a2b;background:#d8bf84}.pmb i{display:block;height:100%;background:#c1272d}
+.pi{margin:12px 0;padding:8px 6px;border:2px dashed #8a5a2b;background:#d8bf84;border-radius:18px 8px 20px 10px}.pi b{display:block;text-align:center;margin-bottom:4px}
+.pg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pt{position:relative;margin:0;padding:4px 2px;background:none;border:0;box-shadow:none;color:#5a3512;text-align:center}.pt img{width:44px;height:36px;image-rendering:pixelated}
+.pl{color:#5a3512!important;display:block;font-size:.72rem;line-height:1.1}.px{position:absolute;top:0;right:12px;color:#c1272d;font-weight:700}.pq{position:absolute;top:0;right:12px;font-weight:700;opacity:.6}
+.pc{position:absolute;top:18px;right:8px;width:12px;height:9px;background:#f3c24f;border:2px solid #5a3512}.pmf{text-align:center;margin-top:8px;opacity:.7;font-size:.8rem}
+.omb{height:10px;background:#0a1a33;border:2px solid #2a4a85;margin-top:8px}.omb i{display:block;height:100%;background:#7dffb0}
+.oz{margin:10px 0;padding:10px 8px 6px;border:3px solid #2a4a85}.ozh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:4px}.ozh span{font-size:.8rem;opacity:.8}
+.ozg{display:flex;flex-wrap:wrap;gap:2px 6px;justify-content:space-around}
+.oc{position:relative;width:30%;min-width:88px;margin:0;padding:4px 2px 2px;background:none;border:0;box-shadow:none;color:#fff;text-align:center;animation:obob 4.2s ease-in-out infinite}
+.oc img{width:64px;image-rendering:pixelated;display:block;margin:0 auto}.oc.gl img{filter:drop-shadow(0 0 7px var(--g)) drop-shadow(0 0 14px var(--g))}
+.ol{display:block;font-size:.72rem;line-height:1.1;margin-top:2px}.ov{position:absolute;top:0;right:8px;font:700 .72rem ui-monospace,monospace;background:#0a1a33;padding:0 4px;border:1px solid #2a4a85}
+@keyframes obob{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){.oc{animation:none}}
 .calh{background:#0a1a33cc;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}.calh b{font-size:1.15rem}.calh button{width:52px;margin:0;padding:6px}
 .calg{background:#0a1a33cc;padding:8px;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}.calg em{font-style:normal;text-align:center;font-size:.8rem;opacity:.7}
 .cald{position:relative;margin:0;padding:0;height:44px;width:100%;background:var(--card);border:2px solid #2a4a85;color:#fff;font-weight:700}.cald:disabled{opacity:.28}.cald.td{outline:2px dashed #ff4d5e}.cald.pl{border-color:#7dffb0}.cald i{position:absolute;bottom:4px;left:50%;margin-left:-3px;width:6px;height:6px;background:#7dffb0}
@@ -267,31 +280,81 @@ const SUBP0={k:"#1d1b38",y:"#ffd166",o:"#e0a030",w:"#d6f6ff",b:"#35b8ff"};
 const PAINTS=[["Crimson",0,"#ff2e4a","#b3102f","#5ff5e0"],["Sunny",3,"#ffd166","#e0a030","#ffffff"],["Lagoon",7,"#4fe0c4","#2a9f8c","#fff3a0"],["Violet",14,"#b58cf7","#7d56c9","#7af6ff"],["Golden",30,"#f3c24f","#b8862a","#ffffff"]];
 /* Everything about a player's progress lives on their account: paint, swimmer, extras, days played and daily depths.
    This device only keeps a cache, which is replaced when you sign in and wiped when you sign out. */
-const PREFK=["rvDays","rvHeat","rvPaint","rvSwim","rvEx","rvTS","rvAch"];
+const PREFK=["rvDays","rvHeat","rvPaint","rvSwim","rvEx","rvTS","rvAch","rvCam"];
 function prefsOut(){const g=(k,d)=>{try{return JSON.parse(localStorage[k]||d)}catch{return JSON.parse(d)}};
-  return {paint:+localStorage.rvPaint||0,swim:localStorage.rvSwim||"shrimp",ex:localStorage.rvEx||"",heat:g("rvHeat","{}"),days:g("rvDays","[]").slice(-400),ts:g("rvTS","{}"),ach:g("rvAch","{}")};}
+  return {paint:+localStorage.rvPaint||0,swim:localStorage.rvSwim||"shrimp",ex:localStorage.rvEx||"",heat:g("rvHeat","{}"),days:g("rvDays","[]").slice(-400),ts:g("rvTS","{}"),ach:g("rvAch","{}"),cam:localStorage.rvCam==="0"?0:1};}
 function savePrefs(){try{if(FB&&USER){const p=prefsOut();if(ACCT)ACCT.prefs=p;FB.setDoc(FB.doc(FB.db,"users",USER.uid),{prefs:p},{merge:true}).catch(()=>{});}}catch{}}
 function mergePrefs(a){try{a=a||{};const l=prefsOut(),days=[...new Set([...(a.days||[]),...l.days])].sort((x,y)=>x-y).slice(-400),heat={...(a.heat||{})};
   for(const [d,v] of Object.entries(l.heat))if(!(heat[d]>=v))heat[d]=v;
   const ts={...(a.ts||{})};for(const [k,v] of Object.entries(l.ts))if(!(ts[k]&&ts[k][0]>=v[0]))ts[k]=v;
   const ach={...(a.ach||{}),...Object.fromEntries(Object.entries(l.ach).filter(([k])=>!(a.ach||{})[k]))};
-  const m={paint:a.paint!==undefined?a.paint:l.paint,swim:a.swim||l.swim,ex:a.ex!==undefined?a.ex:l.ex,heat,days,ts,ach};
-  localStorage.rvDays=JSON.stringify(m.days);localStorage.rvHeat=JSON.stringify(m.heat);localStorage.rvPaint=m.paint;localStorage.rvSwim=m.swim;localStorage.rvEx=m.ex;localStorage.rvTS=JSON.stringify(m.ts);localStorage.rvAch=JSON.stringify(m.ach);
+  const m={cam:a.cam!==undefined?a.cam:l.cam,paint:a.paint!==undefined?a.paint:l.paint,swim:a.swim||l.swim,ex:a.ex!==undefined?a.ex:l.ex,heat,days,ts,ach};
+  localStorage.rvDays=JSON.stringify(m.days);localStorage.rvHeat=JSON.stringify(m.heat);localStorage.rvPaint=m.paint;localStorage.rvSwim=m.swim;localStorage.rvEx=m.ex;localStorage.rvTS=JSON.stringify(m.ts);localStorage.rvAch=JSON.stringify(m.ach);localStorage.rvCam=m.cam?"1":"0";
   if(JSON.stringify(m)!==JSON.stringify(a))FB.setDoc(FB.doc(FB.db,"users",USER.uid),{prefs:m},{merge:true}).catch(()=>{});if(ACCT)ACCT.prefs=m;}catch{}}
-const TROPHIES=[["first","First splash","Finish a dive"],["rare","Rare catch","Give a 60+ answer"],["deep","Deep cut","Give an 80+ answer"],["hund","One in a Revillion","Give a 100"],["twin","Twin trenches","Two 100s in one dive"],["steady","Steady diver","Every answer in a full dive scores 40+"],["str3","Three in a row","Dive 3 days running"],["str7","Week of waves","Dive 7 days running"],["d10","Regular","Dive on 10 different days"],["d30","Old salt","Dive on 30 different days"],["end10","Endless explorer","Answer 10 questions in one Endless dive"],["rev","Second chances","Get a revision pile question right"],["exam","Exam ready","Give a 60+ answer to an exam style question"],["topic","Topic hunter","Finish a Topic dive"],["arch","Time traveller","Finish a dive from the Archive"]];
+const ACHS=[["first","First splash","Finish a dive"],["rare","Rare catch","Give a 60+ answer"],["deep","Deep cut","Give an 80+ answer"],["hund","One in a Revillion","Give a 100"],["twin","Twin trenches","Two 100s in one dive"],["steady","Steady diver","Every answer in a full dive scores 40+"],["str3","Three in a row","Dive 3 days running"],["str7","Week of waves","Dive 7 days running"],["d10","Regular","Dive on 10 different days"],["d30","Old salt","Dive on 30 different days"],["end10","Endless explorer","Answer 10 questions in one Endless dive"],["rev","Second chances","Get a revision pile question right"],["exam","Exam ready","Give a 60+ answer to an exam style question"],["topic","Topic hunter","Finish a Topic dive"],["arch","Time traveller","Finish a dive from the Archive"],
+["bull","Bullseye","Open a dive with a 100"],["hat","Hat-trick","Three 80+ answers in a row"],["comeback","Comeback kid","Follow two misses with an 80+ answer"],["wide","Wide net","Score 40+ in three different subjects in one dive"],["spec","Specialist","Finish a Topic dive with every answer 60+"],["close","Close enough","Have three answers autocorrected in one dive"],["marathon","Marathon","Answer 20 questions in one Endless dive"],["day1","Back to the start","Replay the very first day, 1 December"],["sun","Sunday session","Finish a dive on a Sunday"],["nav","Navigator","Open the Ocean map"],["sweep","Clean sweep","Empty your revision pile"],["grad","Graduate","Get a question right three times until it leaves the pile"],["master","Topic master","Average 70+ over 10 answers in one topic"],["versed","Well versed","Average 60+ in 10 different topics"],["explorer","Explorer","Meet 25 different topics"],["d50","Deep sea veteran","Dive on 50 different days"],["str14","Fortnight","Dive 14 days running"],["coll","Collector","Earn 10 achievements"],
+["night","Burning the midnight oil","Finish a dive between midnight and 5am",1],["early","Early bird","Finish a dive between 5am and 7am",1],["xmas","Merry Revillion","Dive on Christmas Day",1],["ny","Fresh start","Dive on New Year's Day",1],["pi","Pi dive","Dive on 14 March",1],["zero","Sunk without trace","Finish a full dive with 0 points",1],["silent","Silent treatment","Skip every question in a full dive",1],["full","The Full Revillion","Seven 100s in one dive",1],["rich","Who?","Type a certain teacher's name as an answer",1],["talk","Pleased to meet you","Say hello to the shrimp",1],["all","Completionist","Earn every other achievement",1]];
+const TROPHIES=ACHS;
+function netTag(){const b=document.getElementById("onl");if(!b)return;const on=navigator.onLine;b.textContent=on?"ONLINE":"OFFLINE";b.parentNode.classList.toggle("off",!on);}
+addEventListener("online",netTag);addEventListener("offline",netTag);
+const CSPR={
+fish:["........dddd...........","......ddppppdd....dd...","....ddpPPPpppppd..dpd..","...dpppPPppppppppddppd.","..dppppppppppdpppppppd.",".dpwkpppppppdppppppppd.",".dpkkpppppppdppppppppd.",".dppppppppppdpppppppd..","..dqqppppppppdppddppd..","...dqqqqqqqqqqdd.dpd...",".....ddqqqqqddd..dd....","......ddffdd...........","........ff............."],
+turtle:["........dddddd..........","......dddppppppdd.......",".....dppPPpppPPppd..dd..","...ddppPpppPpppPppdddkkd","..dppppppPPpppppppddwkkd","..dpPppPppppPppPpppdddkd",".dpppppppPPppppppppd.dd.","fdppPppppppppppPpppd....","ffdppppppppppppppppd....",".ffddqqqqqqqqqqqqdd.....","..ff.dd.dd...dd.dd......","..f...ff.f...f..ff......"],
+manta:["...........dd...........","........dddppdd.........","......ddppppppppdd......","...dddpppPPppPPpppddd...","..dpppwkpppppppkwpppd...",".dppppppppppppppppppppd.","dppPPpppppqqqqpppPPpppd.","dpppppqqqqqqqqqqpppppd..",".dppqqqqqqqqqqqqqppdd...","..ddddqqqqqqqqqdddd.....",".......dddddddd.........","..........dd............","..........dd............","..........d............."],
+seahorse:["....ddd...","...dpppd..","..dppwkpd.","..dpppppdd","...dppppp.","...dppd...","..dppPd...","..dpqqd.d.",".dppqqdddd",".dppqqd...",".dpPqqd...","..dppqd...","..dpqqd...","..dppd....","..dpd.....",".ddpd.....",".dpppd....",".dpdpd....","..ddd....."],
+squid:["....ddddd....","...dppppppd..","..dpPPppppd..",".dppPppppppd.",".dpwkppwkppd.",".dppppppppqd.",".dpppppppqqd.","..dppppppqd..","..dddppqddd..","..dpdpdpdpd..",".dpdpdpdpdpd.",".dp.dp.dp.dp.",".d.dp..dp..d.","...d....d...."],
+puffer:["....dddddd....","..ddppppppdd..",".dppPPppppppd.","dppPPpqqpppppd","dpwkppqqqppppd","dpkkpqqqqqppdd","dppppqqqqqpddf","dpppppqqqpdf.f",".dppppppppdff.","..dqqqqqqdf...","...ddddddd....","...ff..ff....."]};
+const CREATURES={first:["fish","#ffd166","a small gold fish"],rare:["seahorse","#ff9ad5","a pink seahorse"],deep:["squid","#b58cf7","a violet squid"],hund:["manta","#f3c24f","a golden manta ray"],twin:["puffer","#7dffb0","a green pufferfish"],steady:["turtle","#4fe0c4","a sea turtle"],str3:["fish","#ff6b78","a red fish"],str7:["manta","#8fd6ff","a blue manta ray"],d10:["seahorse","#ffd166","a gold seahorse"],d30:["turtle","#f3c24f","an old golden turtle"],end10:["squid","#ff6b78","a red squid"],rev:["puffer","#8fd6ff","a blue pufferfish"],exam:["fish","#b58cf7","a violet fish"],topic:["squid","#4fe0c4","a teal squid"],arch:["turtle","#b58cf7","a violet turtle"],bull:["fish","#ffffff","a white fish"],hat:["manta","#ff6b78","a red manta ray"],comeback:["seahorse","#4fe0c4","a teal seahorse"],wide:["puffer","#ff9ad5","a pink pufferfish"],marathon:["turtle","#ff9ad5","a pink turtle"],master:["manta","#b58cf7","a violet manta ray"],explorer:["squid","#ffd166","a gold squid"],night:["squid","#1a2a8a","a midnight squid"],full:["manta","#ffffff","a white manta ray"],talk:["fish","#7dffb0","a friendly green fish"]};
+const camOn=()=>!!USER&&localStorage.rvCam!=="0";
+let cEv=null,RHI=null,dEv=null,DQ=[];
+// Decor: objects that drift past, unlocked by achievements. s = surface (sky/waterline), n = needs night, u = underwater
+const DECORS={sub:{u:1,w:18,l:"a little yellow submarine"},bottle:{u:1,w:8,l:"a message in a bottle"},chest:{u:1,w:10,l:"a sunken treasure chest"},anchor:{u:1,w:8,l:"an old anchor"},diver:{u:1,w:14,l:"a waving diver"},wheel:{u:1,w:10,l:"a ship's wheel"},lantern:{u:1,w:6,l:"a glowing lantern"},ship:{s:1,w:26,l:"a cargo ship"},balloon:{s:1,w:8,l:"a hot air balloon"},ufo:{s:1,n:1,w:14,l:"a UFO"},star:{s:1,n:1,w:16,l:"a shooting star"}};
+const DECOR_OF={};   // decor objects were tried and cut; only creatures drift past now
+function queueDecor(id){if(DECOR_OF[id])DQ.push(DECOR_OF[id]);else if(CREATURES[id]&&!(cEv&&cEv.k)){cEv={at:performance.now()+1500,k:id};}}
+function drawDecor(kind,x,y,p,dir,t){const D=(c,a,b,w,h)=>{cx.fillStyle=c;cx.fillRect(a,b,w,h);};
+  if(kind==="sub"){D("#f3c24f",1,2,15,5);D("#ffd166",6,0,5,3);D("#8fd6ff",3,4,2,2);D("#8fd6ff",8,4,2,2);D("#8a8fb5",16,3,1,3+(Math.floor(t*10)%2));}
+  else if(kind==="bottle"){cx.rotate(.6);D("#7dffb0",0,2,6,3);D("#7dffb0",6,3,2,1);D("#c9a56a",-1,3,1,1);D("#ffffff",2,3,3,1);}
+  else if(kind==="chest"){D("#8a5a2b",0,2,10,6);D("#b98a4a",0,0,10,3);D("#f3c24f",4,3,2,3);D("#5a3512",0,5,10,1);}
+  else if(kind==="anchor"){D("#aab3c8",3,0,2,12);D("#aab3c8",0,1,8,2);D("#aab3c8",0,8,2,2);D("#aab3c8",6,8,2,2);D("#aab3c8",1,10,6,1);}
+  else if(kind==="diver"){D("#1b2140",2,2,8,4);D("#f2c9a0",10,2,3,3);D("#8fd6ff",11,3,2,1);D("#aab3c8",3,0,4,2);const k=Math.floor(t*6)%2;D("#ff6b78",-2,3+k*2,3,1);D("#1b2140",0,3+k,3,2);D("#ffffff",12,-2-(Math.floor(t*4)%3),1,1);}
+  else if(kind==="wheel"){cx.rotate(p*8);for(let i=0;i<4;i++){cx.rotate(Math.PI/4);D("#b98a4a",-1,-5,2,10);}D("#f3c24f",-1,-1,2,2);}
+  else if(kind==="lantern"){cx.globalAlpha=.3;D("#ffe08a",-3,-3,10,11);cx.globalAlpha=1;D("#f3c24f",0,0,4,5);D("#8a5a2b",0,-1,4,1);}
+  else if(kind==="ship"){D("#7a2b2b",0,5,26,4);D("#e8eef7",14,0,8,5);D("#ff6b78",17,-3,3,3);D("#4fe0c4",2,2,5,3);D("#ffd166",8,2,5,3);}
+  else if(kind==="balloon"){D("#ff6b78",0,0,8,8);D("#ffd166",3,0,2,8);D("#8a5a2b",3,10,3,2);D("#ffffff",1,8,1,2);D("#ffffff",6,8,1,2);}
+  else if(kind==="ufo"){D("#aab3c8",0,3,14,3);D("#7dffb0",4,0,6,3);const b=Math.floor(t*4)%2;D(b?"#ffe08a":"#ff6b78",2,4,1,1);D(b?"#ff6b78":"#ffe08a",11,4,1,1);cx.globalAlpha=.18;D("#7dffb0",3,6,8,22);cx.globalAlpha=1;}
+  else if(kind==="star"){for(let k=0;k<8;k++){cx.globalAlpha=1-k/8;D("#ffffff",-k*2,-k,2,1);}cx.globalAlpha=1;}}
+
 const jg=k=>{try{return JSON.parse(localStorage[k]||"{}")}catch{return{}}};
 function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99;background:#0a1a33;border:3px solid #f3c24f;color:#fff;padding:8px 14px;font:700 .95rem ui-monospace,monospace;max-width:90vw;text-align:center";document.body.appendChild(d);setTimeout(()=>d.remove(),4500);}
-function trackRun(){   // per-topic stats and trophies, both kept on the account
+function awardNow(id){if(!USER)return;const ach=jg("rvAch");if(ach[id])return;ach[id]=Date.now();try{localStorage.rvAch=JSON.stringify(ach);}catch{}savePrefs();queueDecor(id);const a=ACHS.find(t=>t[0]===id);if(a)toast("🏆 Achievement: "+a[1]+(CREATURES[id]?" · "+CREATURES[id][2]+" will now swim by":DECOR_OF[id]?" · "+DECORS[DECOR_OF[id]].l+" will now drift by":""));}
+let PILE_GRAD=0,rhEv=null;
+function secretText(raw){const t=String(raw).trim().toLowerCase().replace(/\s+/g," ");
+  if(t==="richard hayes"){rhEv={t0:performance.now()};awardNow("rich");}
+  if(t==="shrimp"||t==="hello shrimp"){toast("Blub blub 🫧");awardNow("talk");}}
+function trackRun(){   // per-topic stats and achievements, both kept on the account
   const ts=jg("rvTS"),log=G.log||[];log.forEach((r,i)=>{const q=r.q,k=(q.s[0]||"?")+"|"+(q.tp||"Other"),pts=G.res[i]||0,v=ts[k]||[0,0];ts[k]=[Math.min(v[0]+1,60),v[0]>=60?Math.round(v[1]*59/60)+pts:v[1]+pts];});
   try{localStorage.rvTS=JSON.stringify(ts);}catch{}
   const ach=jg("rvAch"),res=G.res,n=res.length,got=[],base=String(G.code).split("-")[0],has=id=>ach[id],add=id=>{if(!has(id)){ach[id]=Date.now();got.push(id);}};
+  const full=n>=ROUNDS&&!G.endless&&!G.revise,total=res.reduce((a,b)=>a+b,0),isArch=!base.startsWith("daily")&&/-\d{4}-\d\d-\d\d$/.test(String(G.code)),now=new Date();
   if(n){add("first");const mx=Math.max(...res);if(mx>=60)add("rare");if(mx>=80)add("deep");if(mx>=100)add("hund");if(res.filter(p=>p>=100).length>=2)add("twin");
-    if(n>=ROUNDS&&!G.endless&&res.every(p=>p>=40))add("steady");if(G.endless&&n>=10)add("end10");if(G.revise&&mx>=40)add("rev");
-    if(log.some((r,i)=>r.q.x&&(res[i]||0)>=60))add("exam");if(!G.revise&&!G.endless&&!base.startsWith("daily")&&base.includes("_"))add("topic");
-    if(!base.startsWith("daily")&&/-\d{4}-\d\d-\d\d$/.test(String(G.code)))add("arch");}
-  const dp=daysPlayed(),st=Math.max(streakGet().n||0,bestStreak());if(st>=3)add("str3");if(st>=7)add("str7");if(dp>=10)add("d10");if(dp>=30)add("d30");
+    if(full&&res.every(p=>p>=40))add("steady");if(G.endless&&n>=10)add("end10");if(G.endless&&n>=20)add("marathon");if(G.revise&&mx>=40)add("rev");
+    if(log.some((r,i)=>r.q.x&&(res[i]||0)>=60))add("exam");const isTopic=!G.revise&&!G.endless&&!base.startsWith("daily")&&base.includes("_");if(isTopic)add("topic");
+    if(isTopic&&n>=3&&res.every(p=>p>=60))add("spec");
+    if(isArch){add("arch");if(/-2026-12-01$/.test(String(G.code)))add("day1");}
+    if(res[0]>=100)add("bull");for(let i=2;i<n;i++){if(res[i]>=80&&res[i-1]===0&&res[i-2]===0)add("comeback");if(res[i]>=80&&res[i-1]>=80&&res[i-2]>=80)add("hat");}
+    if(new Set(log.filter((r,i)=>(res[i]||0)>=40).map(r=>r.q.s[0])).size>=3)add("wide");
+    if(log.filter(r=>r.hit&&r.typed&&r.typed.toLowerCase().trim()!==r.hit.name.toLowerCase()).length>=3)add("close");
+    if(now.getDay()===0)add("sun");const h=now.getHours();if(h<5)add("night");else if(h<7)add("early");
+    const md=(now.getMonth()+1)+"-"+now.getDate();if(md==="12-25")add("xmas");if(md==="1-1")add("ny");if(md==="3-14")add("pi");
+    if(full&&total===0)add("zero");if(full&&log.every(r=>!(r.tries&&r.tries.length))&&res.every(p=>p===0))add("silent");if(full&&res.every(p=>p>=100))add("full");
+    if(G.revise){if(!Object.keys(pileGet()).length)add("sweep");if(PILE_GRAD>0)add("grad");}}
+  const dp=daysPlayed(),st=Math.max(streakGet().n||0,bestStreak());if(st>=3)add("str3");if(st>=7)add("str7");if(st>=14)add("str14");if(dp>=10)add("d10");if(dp>=30)add("d30");if(dp>=50)add("d50");
+  const tv=Object.values(ts);if(tv.some(v=>v[0]>=10&&v[1]/v[0]>=70))add("master");if(tv.filter(v=>v[0]>=10&&v[1]/v[0]>=60).length>=10)add("versed");if(tv.length>=25)add("explorer");
+  if(Object.keys(ach).length+got.length>=10)add("coll");
+  if(ACHS.filter(t=>!t[3]&&t[0]!=="all").every(t=>ach[t[0]]))add("all");
   try{localStorage.rvAch=JSON.stringify(ach);}catch{}
-  if(USER)got.forEach((id,j)=>setTimeout(()=>toast("🏆 Trophy: "+TROPHIES.find(t=>t[0]===id)[1]),j*1200));}
+  if(USER)got.forEach(id=>queueDecor(id));
+  if(USER)got.forEach((id,j)=>setTimeout(()=>toast("🏆 Achievement: "+ACHS.find(t=>t[0]===id)[1]+(CREATURES[id]?" · "+CREATURES[id][2]+" will now swim by":DECOR_OF[id]?" · "+DECORS[DECOR_OF[id]].l+" will now drift by":"")),j*1200));}
 const EXTRAS=[["shades","Sunglasses",5],["crown","Crown",10],["trail","Glow trail",20]];
 const exOn=()=>{if(!USER)return[];try{return(localStorage.rvEx||"").split(",").filter(k=>EXTRAS.some(e=>e[0]===k&&daysPlayed()>=e[2]))}catch{return[]}};
 const bestStreak=()=>{try{return Math.max(+localStorage.rvBest||0,streakGet().n||0)}catch{return 0}};
@@ -505,6 +568,33 @@ function drawSea(ms,t){
     if(now>jEv.at&&nt>.4&&!document.getElementById("scene").classList.contains("home")){const p=(now-jEv.at)/16000,dir=jEv.at%2>1?-1:1,bx=dir>0?-30+p*(W+60):W+30-p*(W+60),by3=H*.34+Math.sin(p*9)*10;
       for(let n=0;n<6;n++){const a=p*14+n*(Math.PI*2/6),x=bx+Math.cos(a)*16,y=by3+Math.sin(a)*9+Math.sin(p*30+n)*2;
         cx.globalAlpha=.3;disc(x+4,y+3,10,"#bfe0ff");cx.globalAlpha=1;sprite(JELLY,{p:"#dff1ff",P:"#ffffff"},x,y+Math.round(Math.sin(p*40+n)*1.5));}}}
+  // ---- achievement creatures: each achievement you earn lets its creature swim past now and then (can be switched off) ----
+  if(!still&&camOn()&&!document.getElementById("scene").classList.contains("home")){const now=performance.now(),earned=Object.keys(jg("rvAch")).filter(k=>CREATURES[k]);
+    if(earned.length){if(!cEv)cEv={at:now+8000+Math.random()*12000};
+      if(now>cEv.at+16000)cEv={at:now+25000+Math.random()*35000};
+      if(now>cEv.at&&!cEv.k){cEv.k=earned[Math.floor(Math.random()*earned.length)];cEv.dir=Math.random()<.5?-1:1;cEv.y=sy+12+Math.random()*H*.12;}
+      if(cEv.k&&cEv.y===undefined){cEv.dir=cEv.dir||(Math.random()<.5?-1:1);cEv.y=SEAA+(Math.random()-.2)*H*.3;}
+      if(cEv.k&&now>cEv.at){const [sp,col]=CREATURES[cEv.k],rows=CSPR[sp],w=rows[0].length*2,pr=(now-cEv.at)/16000,xx=cEv.dir>0?-w-6+pr*(W+w*2+12):W+6-pr*(W+w*2+12),yy=Math.round(cEv.y+Math.sin(pr*14)*3);
+        const pal={p:col,q:mix(col,"#ffffff",.55),P:mix(col,"#ffffff",.35),k:"#10102a",f:mix(col,"#000000",.25),d:mix(col,"#000000",.45),w:"#ffffff"};
+        cx.save();cx.translate(Math.round(xx)+(cEv.dir>0?w:0),yy);cx.scale(cEv.dir>0?-2:2,2);sprite(rows,pal,0,0);cx.restore();}}}
+  // ---- decor: things unlocked by achievements drift by when you earn them, and very occasionally after ----
+  if(!still&&camOn()&&!document.getElementById("scene").classList.contains("home")){const now=performance.now(),earned=Object.keys(jg("rvAch")).map(k=>DECOR_OF[k]).filter(Boolean);
+    if(!dEv&&(DQ.length||earned.length)){const w=DQ.length?DQ[0]:earned[Math.floor(Math.random()*earned.length)],De=DECORS[w];
+      const okNow=(!De.n||nt>.4)&&(!De.s||(sy>10&&sy<H-30));
+      if(DQ.length){if(okNow){DQ.shift();dEv={k:w,at:now+1500};}}
+      else if(!dEv&&(!window.__dnext||now>window.__dnext)){window.__dnext=now+90000+Math.random()*120000;if(okNow)dEv={k:w,at:now};}}
+    if(dEv){const De=DECORS[dEv.k],dur=dEv.k==="star"?3500:15000,pr=(now-dEv.at)/dur;
+      if(pr>1)dEv=null;else if(pr>=0){if(dEv.y===undefined){dEv.dir=dEv.dir||(Math.random()<.5?-1:1);dEv.y=De.s?(dEv.k==="ship"?sy-10:dEv.k==="balloon"?sy-58+Math.random()*10:sy-70+Math.random()*12):sy+12+Math.random()*H*.1;}
+        const w=De.w*2,fall=(dEv.k==="chest"||dEv.k==="anchor"||dEv.k==="bottle"||dEv.k==="lantern")?pr*H*.06:0,
+          xx=dEv.k==="star"?W*(.15+pr*.7):(dEv.dir>0?-w-6+pr*(W+w*2+12):W+6-pr*(W+w*2+12)),yy=Math.round(dEv.k==="star"?dEv.y+pr*30:dEv.y+fall+(De.u?Math.sin(pr*10)*3:0));
+        cx.save();cx.translate(Math.round(xx)+(dEv.dir>0&&dEv.k!=="star"?w:0),yy);cx.scale(dEv.dir>0&&dEv.k!=="star"?-2:2,2);drawDecor(dEv.k,0,0,pr,dEv.dir,now/1000);cx.restore();}}}
+  // ---- a surprise: a certain head floats past (drop a picture called richard.png next to index.html to replace the placeholder) ----
+  if(rhEv&&!still){const p=(performance.now()-rhEv.t0)/6000;if(p>1)rhEv=null;else{
+    if(!RHI){RHI=new Image();RHI.onload=()=>{RHI.ok=1;};RHI.src="richard.png";}
+    const x=Math.round(W*.1+p*W*.8),y=Math.round(H*.8-p*H*.6+Math.sin(p*18)*5),sz=34;cx.save();cx.translate(x,y);cx.rotate(Math.sin(p*10)*.35);cx.imageSmoothingEnabled=false;
+    if(RHI.ok)cx.drawImage(RHI,-sz/2,-sz/2,sz,sz*RHI.naturalHeight/RHI.naturalWidth);
+    else{disc(0,0,13,"#c9ccd6");R("#1b2140",-6,-3,3,3);R("#1b2140",3,-3,3,3);R("#1b2140",-5,5,10,2);}
+    cx.restore();}}
   // ---- the seabed: dark blue rock domes with neon coral, a glowing ruin, treasure and warm vents ----
   const gy=Yw(SEAD+25)+8;
   if(gy<H+60){
@@ -927,19 +1017,19 @@ function chips(code,onchange){
 function home(){
   PP=null;clearInterval(timer); fly(0); document.getElementById("scene").classList.add("home");
   const code=new URLSearchParams(location.search).get("game");
-  app.innerHTML=`<img class="logo" id="logo" alt=""><div class="wm"><span class="tag">SYS.DIVE <i>●</i> ONLINE</span><h1>Revillion</h1><p>&gt; GCSE revision · 11 subjects</p></div>
+  app.innerHTML=`<img class="logo" id="logo" alt=""><div class="wm"><span class="tag">SYS.DIVE <i>●</i> <b id="onl">ONLINE</b></span><h1>Revillion</h1><p>&gt; GCSE revision · 11 subjects</p></div>
   ${code?`<button id="ch">Play your friend's challenge</button>`:""}
   <button id="day">Daily ${THEME==="sea"?"dive":"flight"}</button>
   <div class="hrow"><button id="party" class="alt">${CREW()}</button><button id="rnd" class="alt">Free ${THEME==="sea"?"dive":"flight"}</button></div>
   <button id="end" class="alt">Endless dive · three lives, no seabed</button>
   ${Object.keys(pileGet()).length?`<button id="pile" class="alt">Revision pile · ${pileDue()?pileDue()+" due today":"none due today"} · ${Object.keys(pileGet()).length} saved</button>`:""}
   <div class="hrow"><button id="tpc" class="alt">Topic dive</button><button id="pnp" class="alt">Pass &amp; play</button></div>
-  <div class="hrow"><button id="tro" class="alt">Trophies</button><button id="omap" class="alt">Ocean map</button></div>
+  <div class="hrow"><button id="tro" class="alt">Achievements</button><button id="omap" class="alt">Ocean map</button></div>
   <button id="arc" class="alt">Archive · replay an earlier day</button>
   <div class="card">Up to 7 questions, ${SECS} seconds each. ${THEME==="sea"?"Each correct answer sends you deeper. <b>Less obvious answers dive further.</b>":"Each correct answer boosts your rocket. <b>Less obvious answers fly higher.</b>"}</div>
   <div class="card"><b>Pick your subjects</b><div id="subjbox"></div></div>
   <button id="setb" class="alt">Settings &amp; account</button><p class="mute">Best score on this device: ${store.get()} / 700</p>`;
-  const lg=document.getElementById("logo");if(HOMELOGO)lg.src=HOMELOGO;else lg.remove();
+  netTag();const lg=document.getElementById("logo");if(HOMELOGO)lg.src=HOMELOGO;else lg.remove();
   const go=(c,mine,en)=>start(c,mine,en);
   let pick=lsGet("rvSubj")||"m"; {const ps=parseSel(pick);pick=encSel(ps.sel,ps.tsel);}
   document.getElementById("subjbox").append(chips(pick,v=>{pick=v;lsSet("rvSubj",v);saveSubj(v);}));
@@ -964,10 +1054,15 @@ function home(){
     draw();};
   const diveTopic=(k,i)=>go(encSel(new Set([k]),{[k]:new Set([+i])})+"-"+Math.random().toString(36).slice(2,8),true);
   const jimg=(col)=>{const c=document.createElement("canvas");c.width=11;c.height=9;const o=cx;cx=c.getContext("2d");sprite(JELLY,{p:col,P:"#ffffff"},1,1);cx=o;const b=document.createElement("canvas");b.width=44;b.height=36;const g=b.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(c,0,0,44,36);return b.toDataURL();};
-  document.getElementById("tro").onclick=()=>{const ach=USER?jg("rvAch"):{};
-    app.innerHTML=`<h1>Trophies</h1>${USER?"":`<p class="mute">Sign in to keep your trophies on your account.</p>`}<p class="mute">${Object.keys(ach).length} of ${TROPHIES.length} earned</p>`+TROPHIES.map(([id,n,d])=>`<div class="card" style="${ach[id]?"border-color:#f3c24f":"opacity:.55"}"><b>${ach[id]?"🏆 ":"🔒 "}${n}</b><br><span class="mute">${d}${ach[id]?" · "+new Date(ach[id]).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):""}</span></div>`).join("")+`<button id="trb">Back</button>`;
-    document.getElementById("trb").onclick=home;};
-  document.getElementById("omap").onclick=()=>{const ts=USER?jg("rvTS"):{},col=a=>a>=90?"#f3c24f":a>=70?"#b58cf7":a>=50?"#ff6b78":a>=30?"#8fd6ff":"#8a93a6";
+  const showTro=()=>{const ach=USER?jg("rvAch"):{};
+    app.innerHTML=`<h1>Achievements</h1>${USER?"":`<p class="mute">Sign in to keep your achievements on your account.</p>`}<p class="mute">${Object.keys(ach).length} of ${ACHS.length} earned · ${ACHS.filter(t=>t[3]&&!ach[t[0]]).length} secret still hidden</p>`+ACHS.map(([id,n,d,sec])=>sec&&!ach[id]?`<div class="card" style="opacity:.45"><b>🔒 ???</b><br><span class="mute">Secret achievement</span></div>`:`<div class="card" style="${ach[id]?"border-color:#f3c24f":"opacity:.55"}"><b>${ach[id]?"🏆 ":"🔒 "}${n}${sec?" · secret":""}</b><br><span class="mute">${d}${CREATURES[id]?" · unlocks "+CREATURES[id][2]:DECOR_OF[id]?" · unlocks "+DECORS[DECOR_OF[id]].l:""}${ach[id]?" · "+new Date(ach[id]).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):""}</span></div>`).join("")+(USER?`<button id="trc" class="alt">Achievement creatures: ${camOn()?"on":"off"} (tap to switch)</button>`:"")+`<button id="trb">Back</button>`;
+    document.getElementById("trb").onclick=home;const tc=document.getElementById("trc");if(tc)tc.onclick=()=>{try{localStorage.rvCam=camOn()?"0":"1";}catch{}savePrefs();showTro();};};
+  document.getElementById("tro").onclick=showTro;
+  const SPK=["fish","turtle","manta","seahorse","squid","puffer"];
+  const cimg=(sp,col,sil)=>{const rows=CSPR[sp],c=document.createElement("canvas");c.width=rows[0].length+2;c.height=rows.length+2;const o=cx;cx=c.getContext("2d");
+    const pal=sil?{p:"#16254f",q:"#1b2d5e",P:"#1b2d5e",k:"#2a3f7a",f:"#101c42",d:"#101c42",w:"#2a3f7a"}:{p:col,q:mix(col,"#ffffff",.55),P:mix(col,"#ffffff",.35),k:"#10102a",f:mix(col,"#000000",.25),d:mix(col,"#000000",.45),w:"#ffffff"};sprite(rows,pal,1,1);cx=o;
+    const b=document.createElement("canvas");b.width=c.width*4;b.height=c.height*4;const g=b.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(c,0,0,b.width,b.height);return b.toDataURL();};
+  document.getElementById("omap").onclick=()=>{awardNow("nav");const ts=USER?jg("rvTS"):{},col=a=>a>=90?"#f3c24f":a>=70?"#b58cf7":a>=50?"#ff6b78":a>=30?"#8fd6ff":"#8a93a6";
     app.innerHTML=`<h1>Ocean map</h1>${USER?"":`<p class="mute">Sign in to build your map. It's saved to your account.</p>`}<p class="mute">Each topic is a creature. The more it glows and the warmer its colour, the better you know it. Dim means you often miss it, and a dark outline means you haven't met it yet. Tap one to dive on it.</p>`+
     KEYS.filter(k=>TOPICS[k]).map(k=>`<div class="tcard"><b>${SUBJECTS[k]}</b><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px">${TOPICS[k].map((n,i)=>{const c=Q.filter(q=>q.s.includes(k)&&q.tp===n).length;if(c<3)return"";const v=ts[k+"|"+n],seen=v&&v[0]>0,avg=seen?v[1]/v[0]:-1;
       return `<button type="button" class="sub tp" data-k="${k}" data-i="${i}" style="text-align:center;padding:6px 4px"><img alt="" src="${seen?jimg(col(avg)):jimg("#2a3a66")}" style="width:44px;height:36px;image-rendering:pixelated;${seen&&avg>=70?"filter:drop-shadow(0 0 6px "+col(avg)+")":seen?"":"opacity:.5"}"><br><span style="font-size:.78rem">${n}</span></button>`;}).join("")}</div></div>`).join("")+`<button id="omb">Back</button>`;
@@ -1076,7 +1171,7 @@ function ask(){
     m.innerHTML=`<span style="color:#fff;background:var(--card);display:inline-block;padding:6px 10px;border:2px solid var(--acc)">Autocorrect: “${esc(raw)}” will count as <b>${esc(hh.name)}</b>.</span><br><button type="button" id="ay" style="width:auto;padding:6px 12px;margin:6px 6px 0 0;font-size:.95rem">Yes, use it</button><button type="button" class="alt" id="an" style="width:auto;padding:6px 12px;margin:6px 0 0;font-size:.95rem">No, retype</button>`;
     document.getElementById("ay").onclick=()=>{G.typed=raw;finish(hh);};
     document.getElementById("an").onclick=()=>{pend=null;m.textContent="";inp.select();};};
-  document.getElementById("f").onsubmit=e=>{e.preventDefault();if(Date.now()<t0)return;if(Date.now()>=end)return finish(null);const raw=inp.value;
+  document.getElementById("f").onsubmit=e=>{e.preventDefault();if(Date.now()<t0)return;if(Date.now()>=end)return finish(null);const raw=inp.value;try{secretText(raw);}catch{}
     if(pend&&pend.raw===raw.trim()){G.typed=pend.raw;return finish(pend.h);}
     pend=null;const h=match(q,raw),fz=lastFuzzy;
     if(h&&fz){pend={raw:raw.trim(),h};const ac=document.getElementById("ac");ac.innerHTML=`<em class="cf">${esc(raw.trim())} &gt; <b>${esc(h.name)}</b> · press Enter again</em>`;inp.focus();}else if(h){G.typed="";finish(h);}else{const m=document.getElementById("msg"),tx=inp.value.trim();if(tx&&!G.tries.includes(tx))G.tries.push(tx);m.innerHTML=`Not on the list. Try another! <button type="button" class="alt" id="rp" style="width:auto;padding:4px 10px;margin:6px 0 0;font-size:.9rem">My answer should count</button>`;
@@ -1124,9 +1219,9 @@ function reveal(q,hit){
 const pileGet=()=>{try{return JSON.parse(localStorage.rvPile||"{}")}catch{return {}}};
 const pileSave=(p,quiet)=>{try{const k=Object.keys(p);if(k.length>40)k.slice(0,k.length-40).forEach(x=>delete p[x]);localStorage.rvPile=JSON.stringify(p);if(!quiet){const ts=Date.now();localStorage.rvPileTs=ts;if(FB&&USER)FB.setDoc(FB.doc(FB.db,'users',USER.uid),{pile:JSON.stringify(p),pileTs:ts},{merge:true}).catch(()=>{});}}catch{}};
 // spaced replays: a missed question is back after 1 day, then 3, then 7, then it leaves the pile
-function pileUpdate(){const p=pileGet();(G.log||[]).forEach((r,i)=>{const h=qh(r.q),pts=G.res[i]||0;
+function pileUpdate(){PILE_GRAD=0;const p=pileGet();(G.log||[]).forEach((r,i)=>{const h=qh(r.q),pts=G.res[i]||0;
     if(pts<40){delete p[h];p[h]={t:r.q.t,s:r.q.s,x:r.q.x,p:r.q.p,a:r.q.a.map(a=>({name:a.name,keys:a.keys,pts:a.pts})),tp:r.q.tp,bx:0,due:dayNum()+1};}
-    else if(G.revise&&p[h]){const bx=(p[h].bx||0)+1;if(bx>=3)delete p[h];else{p[h].bx=bx;p[h].due=dayNum()+[1,3,7][bx];}}});
+    else if(G.revise&&p[h]){const bx=(p[h].bx||0)+1;if(bx>=3){delete p[h];PILE_GRAD++;}else{p[h].bx=bx;p[h].due=dayNum()+[1,3,7][bx];}}});
     pileSave(p);return Object.keys(p).length;}
 const pileDue=()=>Object.values(pileGet()).filter(x=>(x.due||0)<=dayNum()).length;
 function startRevise(){const list=rshuf(Object.values(pileGet())).sort((a,b)=>(a.due||0)-(b.due||0)).slice(0,ROUNDS);if(!list.length)return home();
