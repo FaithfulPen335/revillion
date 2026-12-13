@@ -114,3 +114,12 @@
 - **ACCEPT** · English Literature (AQA) · "Unseen poetry: name any poetic technique or feature" → **antanaclasis** (reported 1x)  
   Antanaclasis is a valid rhetorical and poetic technique involving the repetition of a word with a different meaning each time. Although obscure for GCSE, it is a correct poetic feature and legitimate subject terminology.  
   Add: Antanaclasis
+
+## 2026-12-13
+
+- **REJECT** · Maths (Edexcel) · "Name any formula or rule you need to know" → **law of conservation** (reported 1x)  
+  The law of conservation is a scientific principle in Physics and Chemistry, not a mathematical formula or rule required by the Edexcel GCSE Maths specification.
+- **REJECT** · Maths (Edexcel) · "Name any type of number" → **imaginaty** (reported 1x)  
+  Imaginary numbers are not part of the Edexcel GCSE Maths specification (they are introduced in A-Level Further Maths), and the answer is also misspelled.
+- **REJECT** · Science · "Name any unit of measurement" → **league** (reported 2x)  
+  A league is an obsolete historical unit of distance that is not recognized or used within the GCSE Science specification, which focuses on SI and standard scientific units.

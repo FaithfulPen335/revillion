@@ -479,5 +479,35 @@
   "names": [
    "Antanaclasis"
   ]
+ },
+ {
+  "d": "2026-12-13",
+  "subject": "Maths (Edexcel)",
+  "q": "Name any formula or rule you need to know",
+  "a": "law of conservation",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "The law of conservation is a scientific principle in Physics and Chemistry, not a mathematical formula or rule required by the Edexcel GCSE Maths specification.",
+  "names": []
+ },
+ {
+  "d": "2026-12-13",
+  "subject": "Maths (Edexcel)",
+  "q": "Name any type of number",
+  "a": "imaginaty",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "Imaginary numbers are not part of the Edexcel GCSE Maths specification (they are introduced in A-Level Further Maths), and the answer is also misspelled.",
+  "names": []
+ },
+ {
+  "d": "2026-12-13",
+  "subject": "Science",
+  "q": "Name any unit of measurement",
+  "a": "league",
+  "count": 2,
+  "verdict": "reject",
+  "reason": "A league is an obsolete historical unit of distance that is not recognized or used within the GCSE Science specification, which focuses on SI and standard scientific units.",
+  "names": []
  }
 ]
