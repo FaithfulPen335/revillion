@@ -1145,7 +1145,8 @@ async function loadDaily(){
   try{
     const d=await (await fetch("daily.json?d="+today(),{cache:"no-store"})).json();
     if(d.date!==today()) return;
-    const qs=d.questions.filter(q=>Object.values(SUBJECTS).includes(q.t)&&q.p&&q.a.length).map(q=>({t:q.t,x:q.x?1:0,p:String(q.p),
+    const kOf=n=>Object.keys(SUBJECTS).find(k=>SUBJECTS[k]===n);
+    const qs=d.questions.filter(q=>Object.values(SUBJECTS).includes(q.t)&&q.p&&q.a.length&&(!q.tp||(TOPICS[kOf(q.t)]||[]).includes(q.tp)||!TOPICS[kOf(q.t)])).map(q=>({t:q.t,tp:q.tp||undefined,x:q.x?1:0,p:String(q.p),
       a:q.a.map(a=>({name:String(a.names[0]),keys:a.names.map(n=>norm(String(n))),pts:Math.max(20,Math.min(100,+a.pts||20))}))}));
     qs.forEach(normTiers);
     if(qs.length){FRESH={date:d.date,qs};applyRarity();if(document.getElementById("day"))home();}

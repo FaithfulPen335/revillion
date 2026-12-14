@@ -15,23 +15,114 @@ const str = { type: "string" };
 const obj = (properties) => ({ type: "object", properties, required: Object.keys(properties) });
 const list = (items) => ({ type: "array", items });
 const schema = obj({ questions: list(obj({
-  t: str, p: str,
+  t: str, tp: str, p: str,
   a: list(obj({ names: list(str), pts: { type: "integer" } })),
 })) });
 
 const subjects = ["Computer Science (OCR)", "English Literature (AQA)", "English Language (AQA)", "Combined Science Trilogy (AQA)", "Triple Science (AQA)", "History (Edexcel)", "Economics (OCR)", "Maths (Edexcel)", "Further Maths (AQA)", "Spanish (AQA)", "Geography"];
+// Topics each subject's questions must stay inside (the same list the game's topic dives use). Anything else is thrown away.
+const SPEC = {
+ "Computer Science (OCR)": [
+  "Hardware & devices",
+  "Programming",
+  "Networks & internet",
+  "Security",
+  "Software & files",
+  "Ethics & law"
+ ],
+ "English Literature (AQA)": [
+  "Macbeth",
+  "Power and Conflict",
+  "The Sign of the Four",
+  "An Inspector Calls",
+  "Unseen poetry",
+  "Literary terms"
+ ],
+ "English Language (AQA)": [
+  "Techniques & structure",
+  "Grammar & punctuation",
+  "Writing tasks"
+ ],
+ "History (Edexcel)": [
+  "Cold War",
+  "Medicine through time",
+  "Elizabethan England",
+  "Weimar & Nazi Germany"
+ ],
+ "Economics (OCR)": [
+  "Demand & supply",
+  "Macroeconomics",
+  "Government & tax",
+  "Markets & firms",
+  "Trade & economists"
+ ],
+ "Maths (Edexcel)": [
+  "Shapes & geometry",
+  "Number",
+  "Algebra & graphs",
+  "Statistics & probability",
+  "Trigonometry & measures"
+ ],
+ "Further Maths (AQA)": [
+  "Calculus",
+  "Matrices",
+  "Geometry, vectors & trig",
+  "Algebra & functions",
+  "Sequences, proof & people"
+ ],
+ "Spanish (AQA)": [
+  "School & jobs",
+  "Food, clothes & home",
+  "People & body",
+  "Free time & town",
+  "Nature & weather",
+  "Verbs"
+ ],
+ "Geography": [
+  "Countries & cities",
+  "Physical geography"
+ ],
+ "Combined Science Trilogy (AQA)": [
+  "Cells & tissues",
+  "Human body",
+  "Disease & health",
+  "Plants & ecology",
+  "Genetics",
+  "Atoms, elements & bonding",
+  "Reactions, acids & tests",
+  "Organic chemistry & materials",
+  "Lab methods & units",
+  "Energy & electricity",
+  "Forces & motion",
+  "Waves, radiation & space"
+ ],
+ "Triple Science (AQA)": [
+  "Cells & tissues",
+  "Human body",
+  "Disease & health",
+  "Plants & ecology",
+  "Genetics",
+  "Atoms, elements & bonding",
+  "Reactions, acids & tests",
+  "Organic chemistry & materials",
+  "Lab methods & units",
+  "Energy & electricity",
+  "Forces & motion",
+  "Waves, radiation & space"
+ ]
+};
 const PER = 1;   // new questions per subject, every night (11 subjects = 11 a day)
 const promptFor = (subject, extra = "") => `Today is ${date}. Write ${PER} NEW revision question${PER > 1 ? "s" : ""} for UK GCSE students for the subject "${subject}", following the named exam board specification.
 Questions may go beyond the specification, but must never conflict with it: use the board's terminology and mark-scheme wording, and leave out any answer you are not sure is correct.
 Do NOT repeat or closely reword any of these existing questions: ${history.filter((h) => h.t === subject).slice(-60).map((h) => h.p).join(" | ") || "(none)"}${extra}
-Pick a topic within the subject that students find hard to revise (vary it from day to day). The question must be VERY open-ended, in the style "Name any ...",
+Pick ONE topic from exactly this list and stay strictly inside it: ${(SPEC[subject]||[]).join(" | ")}. Do not write about any other topic of the subject, even if it is on the real specification (for example, no questions about topics that are not in the list above). Choose the one students find hardest, and vary it from day to day. The question must be VERY open-ended, in the style "Name any ...",
 with dozens of possible correct answers (for example "Name any organ in the human body"). Never ask something with fewer than 20 valid answers.
-For each: t = "${subject}" exactly; p = the question;
+For each: t = "${subject}" exactly; tp = the chosen topic from the list, copied exactly; p = the question;
 a = as many correct answers as you can, at least 20. names[0] is the display name, followed by
 synonyms, abbreviations, plurals and British and American spellings. Only include answers that are definitely correct.
 pts is 20, 40, 60, 80 or 100, higher for answers students are less likely to think of.
 Reply with JSON only, in exactly this shape:
-{"questions":[{"t":"${subject}","p":"Name any ...","a":[{"names":["Display name","synonym"],"pts":20}]}]}`;
+{"questions":[{"t":"${subject}","tp":"Topic from the list","p":"Name any ...","a":[{"names":["Display name","synonym"],"pts":20}]}]}`;
 
 const models = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];   // the later ones are fallbacks
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -86,7 +177,8 @@ for (const subject of subjects) {
       const json = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
       const cand = JSON.parse(json).questions
         .filter((q) => q.p && Array.isArray(q.a) && q.a.length >= 15 && q.a.every((a) => a.names && a.names.length))
-        .map((q) => ({ ...q, t: subject }));
+        .map((q) => ({ ...q, t: subject, tp: (SPEC[subject] || []).find((x) => canon(x) === canon(q.tp || "")) }))
+        .filter((q) => !SPEC[subject] || q.tp);   // off-topic questions are dropped
       globalThis.lastDup = cand.filter((q) => used.has(canon(q.p))).map((q) => q.p);
       good = cand.filter((q) => !used.has(canon(q.p))).slice(0, PER);
       if (!good.length) console.log(`${subject}: only repeats, retrying`);
