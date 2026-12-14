@@ -1017,7 +1017,11 @@ function chips(code,onchange){
   draw();return el;
 }
 let REQN=0;
-const HELP={rnd:["Free dive","A solo dive on random questions from the subjects you picked. Up to 7 questions, one at a time. The rarer your answer, the deeper you go. It isn't tied to a date, so you can do as many as you like."],
+function modal(html){const d=document.createElement("div");d.id="help";d.setAttribute("role","dialog");d.innerHTML=`<div class="card" style="max-height:88vh;overflow:auto">${html}</div>`;document.body.appendChild(d);d.onclick=e=>{if(e.target===d)d.remove();};d.querySelectorAll(".mx").forEach(b=>b.onclick=()=>d.remove());return d;}
+async function friendsList(){const ids=(ACCT&&ACCT.friends)||[],out=[];for(const id of ids.slice(0,30)){try{const d=await FB.getDoc(FB.doc(FB.db,"users",id));if(d.exists())out.push({id,name:d.data().name||"Friend"});}catch{}}return out;}
+function playChallenge(c){const before=G;start(c.code);if(G!==before)G.vs={id:c.id,name:c.fromName||"them",score:c.score};}
+const HELP={rnd:["Free dive","A solo dive on random questions from the subjects you picked. Up to 7 questions, one at a time. The rarer your answer, the deeper you go. It isn't tied to a date, so you can do as many as you like. Free, Endless, Topic and Smart dives give you one hint and one swap each. A hint reveals the first letter of an answer but caps that question at 60 points. A swap changes the question."],
+smart:["Smart dive","Builds a dive from your three weakest topics, using your own results so far. Needs a few dives on your account first, so sign in and play some."],
 end:["Endless dive","You get three lives and the questions keep coming. Each miss costs a life. Your depth keeps growing until the third one goes. There's no seabed, so how far can you get?"],
 pile:["Revision pile","Questions you missed are saved here. Dive on them again and each one comes back after 1 day, then 3, then 7. Get it right and it moves on, then leaves the pile for good."],
 tpc:["Topic dive","Pick one topic, such as Networks or Cell biology, and dive on questions from just that topic. Good for last-minute revision before a test."],
@@ -1035,6 +1039,7 @@ function home(mode){const more=mode==="more";
   ${code?`<button id="ch">Play your friend's challenge</button>`:""}
   ${more?`<div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:.2em 0">More ways to dive</h2><button type="button" class="qm" id="qall" aria-label="What does each one do?" style="position:static;transform:none;flex:none">?</button></div>
   ${mw("rnd","Free "+(THEME==="sea"?"dive":"flight"))}
+  ${mw("smart","Smart dive")}
   ${mw("end","Endless dive")}
   ${Object.keys(pileGet()).length?mw("pile","Revision pile · "+(pileDue()?pileDue()+" due":"none due")):""}
   ${mw("tpc","Topic dive")}
@@ -1071,6 +1076,14 @@ function home(mode){const more=mode==="more";
       document.getElementById("cp").onclick=()=>{ym=pm;draw();};document.getElementById("cn").onclick=()=>{ym=nm;draw();};
       document.getElementById("arcb").onclick=home;app.querySelectorAll(".cald:not([disabled])").forEach(b=>b.onclick=()=>go(p()+"-"+b.dataset.d));};
     draw();};
+  $m("smart").onclick=()=>{
+    const ts=USER?jg("rvTS"):{},ps=parseSel(lsGet("rvSubj")||"m"),rows=[];
+    for(const key in ts){const [k,name]=key.split("|"),v=ts[key];if(v[0]<3||!TOPICS[k]||(ps.sel.size&&!ps.sel.has(k)))continue;const i=TOPICS[k].indexOf(name);if(i<0)continue;rows.push({k,i,name,avg:v[1]/v[0]});}
+    rows.sort((a,b)=>a.avg-b.avg);const pick=rows.slice(0,3);
+    if(!pick.length){toast(USER?"Play a few more dives first so I can learn your weak spots":"Sign in and play a few dives first");return;}
+    const sel=new Set(pick.map(r=>r.k)),tsel={};pick.forEach(r=>{(tsel[r.k]=tsel[r.k]||new Set()).add(r.i);});
+    toast("Smart dive: "+pick.map(r=>r.name).join(", "));
+    go(encSel(sel,tsel)+"-"+Math.random().toString(36).slice(2,8),true);};
   const diveTopic=(k,i)=>go(encSel(new Set([k]),{[k]:new Set([+i])})+"-"+Math.random().toString(36).slice(2,8),true);
   const jimg=(col)=>{const c=document.createElement("canvas");c.width=11;c.height=9;const o=cx;cx=c.getContext("2d");sprite(JELLY,{p:col,P:"#ffffff"},1,1);cx=o;const b=document.createElement("canvas");b.width=44;b.height=36;const g=b.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(c,0,0,44,36);return b.toDataURL();};
   const showTro=()=>{const ach=USER?jg("rvAch"):{};
@@ -1164,7 +1177,7 @@ function start(code,mine,endless){
   if(mine){const m=seenGet();ids=ids.map((i,k)=>[i,k]).sort((a,b)=>((m[qh(Q[a[0]])]||0)-(m[qh(Q[b[0]])]||0))||a[1]-b[1]).map(x=>x[0]);}
   ids=ids.slice(0,endless?150:ROUNDS);
   if(mine&&!endless) code=code+"!"+ids.map(i=>qh(Q[i])).join(".");
-  G={code,qs:Q,ids,n:0,res:[],log:[],endless:!!endless,lives:3}; ask();
+  G={code,qs:Q,ids,n:0,res:[],log:[],endless:!!endless,lives:3,life:(mine||endless)?{h:1,w:1}:null}; ask();
 }
 async function reportAnswer(q,text){
   const rec={subject:q.t,q:q.p,a:text,known:q.a.slice(0,12).map(a=>a.name),ts:Date.now()};
@@ -1175,10 +1188,10 @@ async function reportAnswer(q,text){
 }
 function ask(){
   document.getElementById("scene").classList.remove("reveal");
-  const q=G.qs[G.ids[G.n]], t0=Date.now()+3000, end=t0+SECS*1000; let done=false; G.tries=[]; markSeen(q);
+  const q=G.qs[G.ids[G.n]], t0=Date.now()+3000, end=t0+SECS*1000; let done=false,hinted=false; G.tries=[]; markSeen(q);
   app.innerHTML=`<div class="row mute"><span>${G.endless?"Question "+(G.n+1)+" · "+"♥".repeat(G.lives)+"·".repeat(3-G.lives):"Question "+(G.n+1)+" of "+G.ids.length} · ${esc(q.t)}${q.x?" · Exam style":""}</span><span></span></div>
   ${altitude()}<h2>${esc(q.p)}</h2>
-  <p id="msg" role="status"></p><button class="alt" id="skip">Skip</button>${GAP}
+  <p id="msg" role="status"></p><button class="alt" id="skip">Skip</button>${G.life?`<div class="hrow"><button class="alt" id="lh" type="button" ${G.life.h?"":"disabled"}>Hint (${G.life.h})</button><button class="alt" id="lw" type="button" ${G.life.w?"":"disabled"}>Swap (${G.life.w})</button></div>`:""}${GAP}
   <form id="f" class="dock"><div id="cdn">Descending begins in <b>3</b></div><div class="dial" aria-label="Time left"><svg viewBox="0 0 60 60" width="58" height="58"><circle cx="30" cy="30" r="25" fill="#08183a" stroke="#1b3d7a" stroke-width="6"/><circle id="ring" cx="30" cy="30" r="25" fill="none" stroke="#ff4d5e" stroke-width="6" stroke-dasharray="157.1" stroke-dashoffset="0" transform="rotate(-90 30 30)"/></svg><i class="orb"></i><b id="s2"></b></div>
   <div id="ac" aria-live="polite"></div><input id="in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type one answer" aria-label="Your answer"><button id="go" disabled>DIVE</button></form>`;
   document.body.classList.add("asking");
@@ -1186,7 +1199,7 @@ function ask(){
    if(vv){vv.addEventListener("resize",place);vv.addEventListener("scroll",place);place();}
    const inp2=document.getElementById("in"),go2=document.getElementById("go");inp2.addEventListener("input",()=>{pend=null;go2.disabled=Date.now()<t0||!inp2.value.trim();const ac=document.getElementById("ac"),r=inp2.value.trim(),hh=r?match(q,r):null;ac.innerHTML=hh&&lastFuzzy?`<em>${esc(r)} &gt; <b>${esc(hh.name)}</b></em>`:"";});}
   const inp=document.getElementById("in"); if(matchMedia("(pointer:fine)").matches) inp.focus();
-  const finish=(hit)=>{if(done)return;done=true;clearInterval(timer);document.getElementById("redv").style.opacity=0;document.body.classList.remove("asking");reveal(q,hit);};
+  const finish=(hit)=>{if(done)return;done=true;if(hinted&&hit&&hit.pts>60)hit=Object.assign({},hit,{pts:60});clearInterval(timer);document.getElementById("redv").style.opacity=0;document.body.classList.remove("asking");reveal(q,hit);};
   let pend=null;
   const confirmFuzzy=(raw,hh)=>{pend={raw,h:hh};const m=document.getElementById("msg");
     m.innerHTML=`<span style="color:#fff;background:var(--card);display:inline-block;padding:6px 10px;border:2px solid var(--acc)">Autocorrect: “${esc(raw)}” will count as <b>${esc(hh.name)}</b>.</span><br><button type="button" id="ay" style="width:auto;padding:6px 12px;margin:6px 6px 0 0;font-size:.95rem">Yes, use it</button><button type="button" class="alt" id="an" style="width:auto;padding:6px 12px;margin:6px 0 0;font-size:.95rem">No, retype</button>`;
@@ -1198,6 +1211,13 @@ function ask(){
     if(h&&fz){pend={raw:raw.trim(),h};const ac=document.getElementById("ac");ac.innerHTML=`<em class="cf">${esc(raw.trim())} &gt; <b>${esc(h.name)}</b> · press Enter again</em>`;inp.focus();}else if(h){G.typed="";finish(h);}else{const m=document.getElementById("msg"),tx=inp.value.trim();if(tx&&!G.tries.includes(tx))G.tries.push(tx);m.innerHTML=`Not on the list. Try another! <button type="button" class="alt" id="rp" style="width:auto;padding:4px 10px;margin:6px 0 0;font-size:.9rem">My answer should count</button>`;
       document.getElementById("rp").onclick=async()=>{const b=document.getElementById("rp");b.disabled=true;b.textContent="Sending…";b.textContent=await reportAnswer(q,tx);};inp.select();}};
   document.getElementById("skip").onclick=()=>finish(null);
+  {const lh=document.getElementById("lh"),lw=document.getElementById("lw");
+   if(lh)lh.onclick=()=>{if(!G.life.h||done||Date.now()<t0)return;G.life.h--;hinted=true;const c=q.a.filter(a=>a.pts>=30&&a.pts<=70),pool=c.length?c:q.a,a=pool[Math.floor(Math.random()*pool.length)],L=a.name.replace(/[^A-Za-z0-9]/g,"").length;
+     document.getElementById("msg").innerHTML=`<span style="color:#fff;background:var(--card);display:inline-block;padding:6px 10px;border:2px solid var(--acc)">Hint: one accepted answer starts with <b>“${esc(a.name[0].toUpperCase())}”</b> and has ${L} letters. This question now tops out at 60.</span>`;lh.textContent="Hint (0)";lh.disabled=true;inp.focus();};
+   if(lw)lw.onclick=()=>{if(!G.life.w||done||Date.now()<t0)return;const paper=String(G.code).split("-")[0],used=new Set(G.ids),nid=shuffle(String(Math.random())).find(i=>subjOK(paper,i)&&!used.has(i));
+     if(nid===undefined){document.getElementById("msg").textContent="No spare questions to swap in.";return;}
+     G.life.w--;done=true;clearInterval(timer);document.getElementById("redv").style.opacity=0;document.body.classList.remove("asking");G.ids[G.n]=nid;
+     if(String(G.code).includes("!"))G.code=G.code.split("!")[0]+"!"+G.ids.map(i=>qh(Q[i])).join(".");ask();};}
   const tick=()=>{const pre=t0-Date.now(),left=pre>0?SECS*1000:Math.max(0,end-Date.now());
     const cd=document.getElementById("cdn");cd.style.display=pre>0?"block":"none";if(pre>0)cd.querySelector("b").textContent=Math.ceil(pre/1000);
     document.getElementById("go").disabled=pre>0||!document.getElementById("in").value.trim();
@@ -1292,6 +1312,8 @@ function results(){
    <p>You said: <b>${r.hit?esc(r.hit.name):"nothing accepted"}</b></p>
    ${r.tries.length?`<p class="mute">Not accepted: ${r.tries.map((t,k)=>`${esc(t)} <button class="alt rp2" data-i="${i}" data-k="${k}">Should count</button>`).join(" · ")}</p>`:""}
    <div>${[...r.q.a].sort((a,b)=>b.pts-a.pts).map(a=>`<span class="chip ${rc(a.pts)}${r.hit===a?" top":""}">${esc(a.name)} · ${a.pts}</span>`).join("")}</div></details>`).join("")}
+  ${G.vs?`<div class="card"><b>${total>G.vs.score?"You beat":total===G.vs.score?"You tied with":"You lost to"} ${esc(G.vs.name)}</b><p style="margin:.3em 0 0">You ${total} · ${esc(G.vs.name)} ${G.vs.score}</p></div>`:""}
+  <div class="hrow"><button class="alt" id="cram">Cram sheet</button>${USER&&!G.endless&&!G.revise&&G.ids.length&&(String(G.code).startsWith("daily-")||String(G.code).includes("!"))?`<button class="alt" id="chal">Challenge a friend</button>`:""}</div>
   <button id="sh">Copy result</button><div class="hrow"><button class="alt" id="mr">More ways to dive</button><button class="alt" id="rf">Friends</button></div><button class="alt" id="hm">Home</button><p id="msg" role="status"></p>`;
   document.getElementById("sh").onclick=async()=>{
     try{ if(navigator.share) await navigator.share({text}); else {await navigator.clipboard.writeText(text);document.getElementById("msg").textContent="Copied!";} }
@@ -1299,6 +1321,17 @@ function results(){
   };
   document.getElementById("hm").onclick=()=>home();document.getElementById("mr").onclick=()=>home("more");document.getElementById("rf").onclick=()=>USER?friendsScreen():openSet();
   {const rv=document.getElementById("rvp");if(rv)rv.onclick=startRevise;}
+  {const cr=document.getElementById("cram");if(cr)cr.onclick=()=>{
+     const miss=G.ids.map((_,i)=>({q:G.qs[G.ids[i]],p:G.res[i]||0})).filter(x=>x.p<60),line=x=>x.q.p+"\n  Aim for: "+[...x.q.a].sort((a,b)=>b.pts-a.pts).slice(0,4).map(a=>a.name).join(", ");
+     const txt="Revillion cram sheet\n\n"+miss.map(line).join("\n\n");
+     const m=modal(`<h2 style="margin:0 0 .4em">Cram sheet</h2>${miss.length?`<p class="mute">The rarest answers to the questions that went below 60. Screenshot it or copy it.</p>${miss.map(x=>`<p style="margin:.6em 0"><b>${esc(x.q.p)}</b><br>${[...x.q.a].sort((a,b)=>b.pts-a.pts).slice(0,4).map(a=>`<span class="chip ${rc(a.pts)}">${esc(a.name)}</span>`).join("")}</p>`).join("")}<button type="button" id="cc">Copy as text</button>`:`<p>Nothing to cram. Every answer scored 60 or more.</p>`}<button type="button" class="alt mx">Close</button>`);
+     const cc=m.querySelector("#cc");if(cc)cc.onclick=async()=>{try{await navigator.clipboard.writeText(txt);cc.textContent="Copied!";}catch{cc.textContent="Couldn't copy";}};};}
+  {const ch=document.getElementById("chal");if(ch)ch.onclick=async()=>{
+     const m=modal(`<h2 style="margin:0 0 .4em">Challenge a friend</h2><p class="mute">They get your exact dive to beat. Your score: ${total}.</p><div id="chl"><p class="mute">Loading friends…</p></div><button type="button" class="alt mx">Close</button>`);
+     const fl=await friendsList(),box=m.querySelector("#chl");
+     box.innerHTML=fl.length?fl.map(f=>`<button type="button" class="alt chs" data-id="${esc(f.id)}" data-n="${esc(f.name)}">${esc(f.name)}</button>`).join(""):`<p>No friends yet. Add some from Friends first.</p>`;
+     box.querySelectorAll(".chs").forEach(b=>b.onclick=async()=>{b.disabled=true;b.textContent="Sending…";try{await FB.addDoc(FB.collection(FB.db,"friendChallenges"),{from:USER.uid,fromName:((ACCT&&ACCT.name)||USER.displayName||"Player").split(" ")[0].slice(0,14),to:b.dataset.id,toName:b.dataset.n.slice(0,14),code:String(G.code).slice(0,380),score:total,n:G.ids.length,status:"new",ts:Date.now()});b.textContent="Sent to "+b.dataset.n+" ✓";}catch(e){b.textContent="Couldn't send ("+(e.code||"error")+")";}});};}
+  try{if(G.vs&&USER&&FB&&G.vs.id)FB.updateDoc(FB.doc(FB.db,"friendChallenges",G.vs.id),{status:"done",theirScore:total}).catch(()=>{});}catch{}
   if(G.code.startsWith("daily-")&&!G.endless)dayRank(Math.round(avg/50),G.code.split("~")[0]);
   {const nx=document.getElementById("nxt"),tick=()=>{if(!document.body.contains(nx))return clearInterval(iv);const m=new Date(),e=new Date(m.getFullYear(),m.getMonth(),m.getDate()+1)-m,p=n=>String(Math.floor(n)).padStart(2,"0");nx.textContent=p(e/36e5)+":"+p(e/6e4%60)+":"+p(e/1e3%60);},iv=setInterval(tick,1000);tick();}
   document.querySelectorAll(".rp2").forEach(b=>b.onclick=async()=>{const r=G.log[+b.dataset.i];b.disabled=true;b.textContent="Sending…";b.textContent=await reportAnswer(r.q,r.tries[+b.dataset.k]);});
@@ -1664,7 +1697,7 @@ async function loadFB(){
     if(!u&&was){try{PREFK.forEach(k=>localStorage.removeItem(k));}catch{}}   // progress belongs to the account, not this device
     try{setLogos();}catch{}
     if(u){try{const d=await FB.getDoc(FB.doc(FB.db,"users",u.uid));ACCT=d.exists()?d.data():{};
-      try{await ensureAcct();syncRequests().then(r=>{if(r.inc.length){toast("You have "+r.inc.length+" friend request"+(r.inc.length>1?"s":""));if(document.getElementById("day"))home();}});}catch(e){console.warn(e);}
+      try{await ensureAcct();syncRequests().then(r=>{if(r.inc.length||r.ch.length){toast(r.inc.length?"You have "+r.inc.length+" friend request"+(r.inc.length>1?"s":""):"A friend challenged you");if(document.getElementById("day"))home();}});}catch(e){console.warn(e);}
       mergePrefs(ACCT.prefs);SWIM=savedSwim();try{setLogos();}catch{}
       const mine=streakGet();  // merge: keep the better of this device and the account
       if(ACCT.day&&ACCT.day>(mine.day||0)){try{localStorage.rvStreak=JSON.stringify({day:ACCT.day,n:ACCT.streak||0});}catch{}}
@@ -1689,7 +1722,7 @@ async function ensureAcct(){
   return ACCT;
 }
 async function syncRequests(){
-  const inc=[],out=[];if(!USER||!FB)return{inc,out};const me=USER.uid,col=FB.collection(FB.db,"friendReqs");
+  const inc=[],out=[],ch=[],chDone=[];if(!USER||!FB)return{inc,out,ch,chDone};const me=USER.uid,col=FB.collection(FB.db,"friendReqs"),cc=FB.collection(FB.db,"friendChallenges");
   try{
     const [a,b]=await Promise.all([FB.getDocs(FB.query(col,FB.where("to","==",me))),FB.getDocs(FB.query(col,FB.where("from","==",me)))]);
     a.docs.forEach(d=>{const x=d.data();if(x.status==="pending")inc.push({id:d.id,...x});});
@@ -1698,7 +1731,10 @@ async function syncRequests(){
       else{if(x.status==="accepted"&&!(ACCT.friends||[]).includes(x.to)){try{await FB.updateDoc(FB.doc(FB.db,"users",me),{friends:FB.arrayUnion(x.to)});ACCT.friends=[...(ACCT.friends||[]),x.to];}catch{}}
         try{await FB.deleteDoc(FB.doc(FB.db,"friendReqs",d.id));}catch{}}}
   }catch(e){console.warn("requests",e);}
-  REQN=inc.length;return{inc,out};
+  try{const [a,b]=await Promise.all([FB.getDocs(FB.query(cc,FB.where("to","==",me))),FB.getDocs(FB.query(cc,FB.where("from","==",me)))]);
+    a.docs.forEach(d=>{const x=d.data();if(x.status==="new")ch.push({id:d.id,...x});});
+    b.docs.forEach(d=>{const x=d.data();if(x.status==="done")chDone.push({id:d.id,...x});});}catch(e){console.warn("challenges",e);}
+  REQN=inc.length+ch.length;return{inc,out,ch,chDone};
 }
 async function addFriendCode(c){
   c=String(c||"").trim().toUpperCase();if(c.length<4)return "Enter a friend's code.";
@@ -1727,16 +1763,20 @@ async function newFriendCode(){
 async function friendsScreen(msg){
   if(!USER)return openSet();
   fly(0);document.getElementById("scene").classList.add("home");
-  let RQ={inc:[],out:[]};try{await ensureAcct();RQ=await syncRequests();}catch(e){msg=msg||"Couldn't reach your account ("+(e.code||"error")+").";}
+  let RQ={inc:[],out:[],ch:[],chDone:[]};try{await ensureAcct();RQ=await syncRequests();}catch(e){msg=msg||"Couldn't reach your account ("+(e.code||"error")+").";}
   app.innerHTML=`<h1>Friends</h1><div class="card"><div class="mute">Your friend code</div><div class="pts" style="letter-spacing:.15em;font-size:2rem">${esc(ACCT&&ACCT.code||"…")}</div><p class="mute">Share it so friends can add you. Friends see your name, best score and streak. You can also send requests from the end screen of a Crew dive.</p></div>
   <div class="card"><label>Add a friend's code<input id="fc" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC123"></label><button id="fa">Send request</button><p id="msg" role="status">${esc(msg||"")}</p></div>
   ${RQ.inc.length?`<div class="card"><b>Friend requests</b>${RQ.inc.map(x=>`<div class="row"><span>${esc(x.fromName||"Someone")} wants to be friends</span><span><button class="alt rqa" data-id="${esc(x.id)}" style="width:auto;padding:2px 10px;margin:0 4px">Accept</button><button class="alt rqd" data-id="${esc(x.id)}" style="width:auto;padding:2px 10px;margin:0">Decline</button></span></div>`).join("")}</div>`:""}
   ${RQ.out.length?`<div class="card"><b>Waiting for a reply</b>${RQ.out.map(x=>`<div class="row"><span>${esc(x.toName||"Someone")}</span><span class="mute">Request sent</span></div>`).join("")}</div>`:""}
+  ${RQ.ch.length?`<div class="card"><b>Challenges for you</b>${RQ.ch.map(x=>`<div class="row"><span>${esc(x.fromName||"Someone")} scored ${x.score}</span><span><button class="alt chp" data-id="${esc(x.id)}" style="width:auto;padding:2px 10px;margin:0 4px">Play</button><button class="alt chx" data-id="${esc(x.id)}" style="width:auto;padding:2px 10px;margin:0">Dismiss</button></span></div>`).join("")}</div>`:""}
+  ${RQ.chDone.length?`<div class="card"><b>Challenge results</b>${RQ.chDone.map(x=>`<div class="row"><span>${esc(x.toName||"Friend")}: ${x.theirScore} vs your ${x.score}</span><span><button class="alt chx" data-id="${esc(x.id)}" style="width:auto;padding:2px 10px;margin:0">OK</button></span></div>`).join("")}</div>`:""}
   <div id="fl" class="card"><p class="mute">Loading…</p></div>${GAP}<button class="alt" id="bk">Back</button>`;
   document.getElementById("bk").onclick=home;
   const msgEl=()=>document.getElementById("msg");
   document.getElementById("fa").onclick=async()=>{msgEl().textContent="Sending…";const m=await addFriendCode(document.getElementById("fc").value);if(/^(Added|Request sent)/.test(m))friendsScreen(m);else msgEl().textContent=m;};
   app.querySelectorAll(".rqa").forEach(b=>b.onclick=async()=>{b.disabled=true;const x=RQ.inc.find(r=>r.id===b.dataset.id);try{await acceptReq(x);friendsScreen("You and "+(x.fromName||"them")+" are now friends!");}catch(e){msgEl().textContent="Couldn't accept ("+(e.code||"error")+").";}});
+  app.querySelectorAll(".chp").forEach(b=>b.onclick=()=>{const x=RQ.ch.find(r=>r.id===b.dataset.id);if(x)playChallenge(x);});
+  app.querySelectorAll(".chx").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await FB.deleteDoc(FB.doc(FB.db,"friendChallenges",b.dataset.id));}catch{}friendsScreen();});
   app.querySelectorAll(".rqd").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await FB.updateDoc(FB.doc(FB.db,"friendReqs",b.dataset.id),{status:"declined"});friendsScreen("Request declined.");}catch(e){msgEl().textContent="Couldn't decline ("+(e.code||"error")+").";}});
   try{
     const ids=(ACCT&&ACCT.friends)||[], docs=await Promise.all(ids.map(id=>FB.getDoc(FB.doc(FB.db,"users",id)).then(d=>({id,d:d.exists()?d.data():null}))));

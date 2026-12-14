@@ -21,6 +21,19 @@ service cloud.firestore {
       allow delete: if request.auth != null && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
     }
 
+    // Challenges: a friend sends you a dive to beat; only the two of you can see it
+    match /friendChallenges/{id} {
+      allow read: if request.auth != null && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.from == request.auth.uid
+                    && request.resource.data.to != request.auth.uid
+                    && request.resource.data.status == 'new'
+                    && request.resource.data.code is string && request.resource.data.code.size() < 400
+                    && request.resource.data.keys().hasOnly(['from','fromName','to','toName','code','score','n','status','ts']);
+      allow update: if request.auth != null && resource.data.to == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','theirScore']);
+      allow delete: if request.auth != null && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
     // "My answer should count" reports: anyone can send, anyone (the nightly job) can read
     match /reports/{id} {
       allow read: if true;
