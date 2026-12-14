@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Player profiles: anyone signed in can look a friend up by code, only you can change yours
+    match /users/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    // Friend requests: only the two people involved can see one; the receiver can accept or decline
+    match /friendReqs/{id} {
+      allow read: if request.auth != null && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if request.auth != null && request.resource.data.from == request.auth.uid
+                    && request.resource.data.to != request.auth.uid
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.keys().hasOnly(['from','to','fromName','toName','status','ts']);
+      allow update: if request.auth != null && resource.data.to == request.auth.uid
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if request.auth != null && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    // "My answer should count" reports: anyone can send, anyone (the nightly job) can read
+    match /reports/{id} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['subject','q','a','known','ts'])
+                    && request.resource.data.a is string
+                    && request.resource.data.a.size() < 100;
+      allow update, delete: if false;
+    }
+
+    // Anonymous answer counts used to work out rarity
+    match /stats/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['n','c']);
+      allow delete: if false;
+    }
+
+    // Anonymous daily-dive depth counts for "deeper than X% of today's divers"
+    match /days/{id} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['n','h']);
+      allow delete: if false;
+    }
+  }
+}
