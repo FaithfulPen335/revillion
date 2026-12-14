@@ -1058,7 +1058,7 @@ function home(mode){const more=mode==="more";
   const $m=id=>document.getElementById(id)||{};const go=(c,mine,en)=>start(c,mine,en);
   let pick=lsGet("rvSubj")||"m"; {const ps=parseSel(pick);pick=encSel(ps.sel,ps.tsel);}
   const p=()=>{const ps=parseSel(lsGet("rvSubj")||"m");return encSel(ps.sel,ps.tsel);};
-  $m("day").onclick=()=>go(FRESH?"daily-"+FRESH.date+(p()==="m"?"":"~"+p()):p()+"-"+today());
+  $m("day").onclick=()=>go(FRESH&&FRESH.date===today()?"daily-"+FRESH.date+(p()==="m"?"":"~"+p()):p()+"-"+today());
   $m("party").onclick=()=>partyHome();
   {const pb=document.getElementById("pile");if(pb)pb.onclick=startRevise;}
   $m("arc").onclick=()=>{

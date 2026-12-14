@@ -33,7 +33,7 @@ pts is 20, 40, 60, 80 or 100, higher for answers students are less likely to thi
 Reply with JSON only, in exactly this shape:
 {"questions":[{"t":"${subject}","p":"Name any ...","a":[{"names":["Display name","synonym"],"pts":20}]}]}`;
 
-const models = ["gemini-3.5-flash", "gemini-2.5-flash"];   // second one is the fallback
+const models = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];   // the later ones are fallbacks
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function ask(input) {
   let lastErr = "";
@@ -101,7 +101,7 @@ for (const subject of subjects) {
   await sleep(4000);   // be gentle with the rate limit
 }
 const covered = new Set(all.map((q) => q.t)).size;
-if (covered < 6) throw new Error(`Only ${covered} subjects produced questions, keeping yesterday's file`);
+if (covered < 1) throw new Error("No subject produced questions, keeping yesterday's file");   // a smaller set is fine: the game tops up from its built-in questions
 
 writeFileSync("daily-history.json", JSON.stringify([...history, ...all.map((q) => ({ d: date, t: q.t, p: q.p }))].slice(-2000)));
 writeFileSync("daily.json", JSON.stringify({ date, questions: all }));
