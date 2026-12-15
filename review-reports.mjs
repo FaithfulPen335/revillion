@@ -1,7 +1,8 @@
 // Reads "my answer should count" reports from Firestore, asks Gemini to judge each one, writes REPORTS.md
 import { writeFileSync, readFileSync, existsSync } from "node:fs";
 const key = process.env.GEMINI_API_KEY, project = process.env.FIREBASE_PROJECT || "revillion";
-if (!key) throw new Error("GEMINI_API_KEY missing");
+const groqKey = process.env.GROQ_API_KEY, ghToken = process.env.GITHUB_TOKEN;
+if (!key && !groqKey && !ghToken) throw new Error("No AI key is set");
 const seen = existsSync("reports-seen.json") ? JSON.parse(readFileSync("reports-seen.json", "utf8")) : [];
 const verdicts = existsSync("reports-verdicts.json") ? JSON.parse(readFileSync("reports-verdicts.json", "utf8")) : [];
 const canon = (s) => String(s).toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
@@ -26,16 +27,27 @@ For each item decide: "accept" (definitely correct, and consistent with the UK G
 Give a short reason (one or two sentences, quoting spec/mark-scheme terminology where you can) and, if accept, the display name plus synonyms to add.
 Items: ${JSON.stringify(items.map(([, g], i) => ({ i, subject: g.subject, question: g.q, answer: g.a, reportedTimes: g.count, alreadyAccepted: g.known })))}
 Reply with JSON only: {"verdicts":[{"i":0,"verdict":"accept","reason":"...","names":["Display","synonym"]}]}`;
-let out;
-for (const model of ["gemini-3.5-flash", "gemini-2.5-flash"]) {
+// Ask each provider in turn (Gemini, GitHub Models, Groq) until one answers; returns the reply text.
+async function chat(url, token, models) {
+  for (const model of models) {
+    const r = await fetch(url, { method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model, messages: [{ role: "user", content: prompt }], response_format: { type: "json_object" }, temperature: 0.2 }) });
+    if (r.ok) return (await r.json()).choices[0].message.content;
+    console.log(model, r.status);
+  }
+}
+let text;
+if (key) for (const model of ["gemini-3.5-flash", "gemini-2.5-flash"]) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST", headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
     body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json" } }) });
-  if (r.ok) { out = await r.json(); break; }
+  if (r.ok) { text = (await r.json()).candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text ?? "").join(""); break; }
   console.log(model, r.status);
 }
-if (!out) throw new Error("Gemini failed");
-const text = out.candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("").replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+if (!text && ghToken) text = await chat("https://models.github.ai/inference/chat/completions", ghToken, ["openai/gpt-4.1-mini", "openai/gpt-4o-mini"]);
+if (!text && groqKey) text = await chat("https://api.groq.com/openai/v1/chat/completions", groqKey, ["llama-3.3-70b-versatile"]);
+if (!text) throw new Error("All AI providers failed");
+text = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
 const vs = JSON.parse(text).verdicts || [];
 const date = new Date().toISOString().slice(0, 10);
 let md = `\n## ${date}\n\n`;
