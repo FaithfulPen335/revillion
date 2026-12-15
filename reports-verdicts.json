@@ -509,5 +509,29 @@
   "verdict": "reject",
   "reason": "A league is an obsolete historical unit of distance that is not recognized or used within the GCSE Science specification, which focuses on SI and standard scientific units.",
   "names": []
+ },
+ {
+  "d": "2026-12-15",
+  "subject": "Maths (Edexcel)",
+  "q": "Name any maths operation or symbol word",
+  "a": "intersection",
+  "count": 1,
+  "verdict": "accept",
+  "reason": "Intersection is a valid mathematical set operation covered in the Edexcel GCSE Maths specification (Set Notation).",
+  "names": [
+   "Intersection",
+   "Set intersection",
+   "Intersection symbol"
+  ]
+ },
+ {
+  "d": "2026-12-15",
+  "subject": "Economics (OCR)",
+  "q": "Name any economic indicator or measure",
+  "a": "global happiness index",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "The Global Happiness Index is not a recognised standard economic indicator within the OCR GCSE Economics specification, which focuses on measures such as GDP, CPI, and unemployment.",
+  "names": []
  }
 ]

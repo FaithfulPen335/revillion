@@ -123,3 +123,11 @@
   Imaginary numbers are not part of the Edexcel GCSE Maths specification (they are introduced in A-Level Further Maths), and the answer is also misspelled.
 - **REJECT** · Science · "Name any unit of measurement" → **league** (reported 2x)  
   A league is an obsolete historical unit of distance that is not recognized or used within the GCSE Science specification, which focuses on SI and standard scientific units.
+
+## 2026-12-15
+
+- **ACCEPT** · Maths (Edexcel) · "Name any maths operation or symbol word" → **intersection** (reported 1x)  
+  Intersection is a valid mathematical set operation covered in the Edexcel GCSE Maths specification (Set Notation).  
+  Add: Intersection, Set intersection, Intersection symbol
+- **REJECT** · Economics (OCR) · "Name any economic indicator or measure" → **global happiness index** (reported 1x)  
+  The Global Happiness Index is not a recognised standard economic indicator within the OCR GCSE Economics specification, which focuses on measures such as GDP, CPI, and unemployment.
