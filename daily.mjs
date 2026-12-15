@@ -8,7 +8,8 @@ const canon = (p) => p.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, 
 const used = new Set([...history.map((h) => canon(h.p)), ...builtin.map(canon)]);
 
 const key = process.env.GEMINI_API_KEY;
-if (!key) throw new Error("GEMINI_API_KEY secret is missing");
+const groqKey = process.env.GROQ_API_KEY;   // optional second provider, used when Gemini is out of quota
+if (!key && !groqKey) throw new Error("Neither GEMINI_API_KEY nor GROQ_API_KEY secret is set");
 const date = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
 
 const str = { type: "string" };
@@ -126,11 +127,11 @@ Reply with JSON only, in exactly this shape:
 
 const models = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];   // the later ones are fallbacks
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-async function ask(input) {
+async function askGemini(input) {
   let lastErr = "";
   for (const model of models) {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
-    for (let attempt = 1; attempt <= 5; attempt++) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -140,20 +141,65 @@ async function ask(input) {
             generationConfig: { responseMimeType: "application/json" },
           }),
         });
-        if (res.ok) return res;
+        if (res.ok) {
+          const data = await res.json();
+          return data.candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
+        }
         lastErr = `${model} ${res.status}: ${(await res.text()).slice(0, 300)}`;
         // 429 / 5xx are temporary: wait and retry. Anything else (bad key, bad request) won't fix itself.
         if (res.status !== 429 && res.status < 500) break;
+        if (/PerDay|per day|daily/i.test(lastErr)) break;   // the daily quota will not come back within this run
       } catch (e) {
         lastErr = `${model} network error: ${e.message}`;
       }
-      const wait = Math.min(60000, 5000 * 2 ** (attempt - 1)) + Math.random() * 1000;
-      console.log(`${lastErr}. Retrying in ${Math.round(wait / 1000)}s (attempt ${attempt}/5)`);
+      const wait = Math.min(40000, 5000 * 2 ** (attempt - 1)) + Math.random() * 1000;
+      console.log(`${lastErr}. Retrying in ${Math.round(wait / 1000)}s (attempt ${attempt}/3)`);
       await sleep(wait);
     }
     console.log(`Giving up on ${model}, trying the next model if there is one`);
   }
   throw new Error(`Gemini failed: ${lastErr}`);
+}
+
+// Second provider: Groq (free key, OpenAI-compatible). Only used when GROQ_API_KEY is set.
+const groqModels = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b"];
+async function askGroq(input) {
+  let lastErr = "";
+  for (const model of groqModels) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${groqKey}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model, messages: [{ role: "user", content: input }], response_format: { type: "json_object" }, temperature: 0.7 }),
+        });
+        if (res.ok) return (await res.json()).choices[0].message.content;
+        lastErr = `groq ${model} ${res.status}: ${(await res.text()).slice(0, 300)}`;
+        if (res.status !== 429 && res.status < 500) break;
+      } catch (e) {
+        lastErr = `groq ${model} network error: ${e.message}`;
+      }
+      const wait = Math.min(30000, 5000 * 2 ** (attempt - 1));
+      console.log(`${lastErr}. Retrying in ${Math.round(wait / 1000)}s`);
+      await sleep(wait);
+    }
+  }
+  throw new Error(`Groq failed: ${lastErr}`);
+}
+
+let geminiDown = !key;   // once Gemini is out of quota, stop wasting time on it for the rest of the run
+async function ask(input) {
+  if (!geminiDown) {
+    try { return await askGemini(input); }
+    catch (e) {
+      console.log(`${e.message}`);
+      if (!groqKey) throw e;
+      geminiDown = true;
+      console.log("Switching to Groq for the rest of this run");
+    }
+  }
+  if (!groqKey) throw new Error("Gemini is unavailable and no GROQ_API_KEY is set");
+  return askGroq(input);
 }
 
 function normTiers(q){   // every question: at least one answer per rank, and exactly one 100 (the abyss)
@@ -171,9 +217,7 @@ for (const subject of subjects) {
   try {
     let good = [];
     for (let tryN = 0; tryN < 2 && !good.length; tryN++) {
-      const res = await ask(promptFor(subject, tryN ? " | " + [...good, ...(globalThis.lastDup || [])].join(" | ") : ""));
-      const data = await res.json();
-      const text = data.candidates[0].content.parts.filter((p) => !p.thought).map((p) => p.text ?? "").join("");
+      const text = await ask(promptFor(subject, tryN ? " | " + [...good, ...(globalThis.lastDup || [])].join(" | ") : ""));
       const json = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
       const cand = JSON.parse(json).questions
         .filter((q) => q.p && Array.isArray(q.a) && q.a.length >= 15 && q.a.every((a) => a.names && a.names.length))
