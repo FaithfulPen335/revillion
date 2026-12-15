@@ -9,7 +9,8 @@ const used = new Set([...history.map((h) => canon(h.p)), ...builtin.map(canon)])
 
 const key = process.env.GEMINI_API_KEY;
 const groqKey = process.env.GROQ_API_KEY;   // optional second provider, used when Gemini is out of quota
-if (!key && !groqKey) throw new Error("Neither GEMINI_API_KEY nor GROQ_API_KEY secret is set");
+const ghToken = process.env.GITHUB_TOKEN;   // GitHub Models: free, uses the workflow's built-in token
+if (!key && !groqKey && !ghToken) throw new Error("No AI key is set (GEMINI_API_KEY, GROQ_API_KEY or GITHUB_TOKEN)");
 const date = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
 
 const str = { type: "string" };
@@ -187,19 +188,46 @@ async function askGroq(input) {
   throw new Error(`Groq failed: ${lastErr}`);
 }
 
-let geminiDown = !key;   // once Gemini is out of quota, stop wasting time on it for the rest of the run
-async function ask(input) {
-  if (!geminiDown) {
-    try { return await askGemini(input); }
-    catch (e) {
-      console.log(`${e.message}`);
-      if (!groqKey) throw e;
-      geminiDown = true;
-      console.log("Switching to Groq for the rest of this run");
+// GitHub Models (OpenAI-compatible). Free tier, no sign-up beyond GitHub itself.
+const ghModels = ["openai/gpt-4.1-mini", "openai/gpt-4o-mini"];
+async function askGitHub(input) {
+  let lastErr = "";
+  for (const model of ghModels) {
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const res = await fetch("https://models.github.ai/inference/chat/completions", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${ghToken}`, "Content-Type": "application/json", Accept: "application/vnd.github+json" },
+          body: JSON.stringify({ model, messages: [{ role: "user", content: input }], response_format: { type: "json_object" }, temperature: 0.7 }),
+        });
+        if (res.ok) return (await res.json()).choices[0].message.content;
+        lastErr = `github ${model} ${res.status}: ${(await res.text()).slice(0, 300)}`;
+        if (res.status !== 429 && res.status < 500) break;
+      } catch (e) {
+        lastErr = `github ${model} network error: ${e.message}`;
+      }
+      const wait = Math.min(30000, 5000 * 2 ** (attempt - 1));
+      console.log(`${lastErr}. Retrying in ${Math.round(wait / 1000)}s`);
+      await sleep(wait);
     }
   }
-  if (!groqKey) throw new Error("Gemini is unavailable and no GROQ_API_KEY is set");
-  return askGroq(input);
+  throw new Error(`GitHub Models failed: ${lastErr}`);
+}
+
+// Try each provider in turn; one that fails is skipped for the rest of the run.
+const providers = [
+  ["Gemini", !!key, askGemini],
+  ["GitHub Models", !!ghToken, askGitHub],
+  ["Groq", !!groqKey, askGroq],
+].filter((x) => x[1]).map(([name, , fn]) => ({ name, fn, down: false }));
+async function ask(input) {
+  let last = "";
+  for (const pr of providers) {
+    if (pr.down) continue;
+    try { return await pr.fn(input); }
+    catch (e) { last = e.message; console.log(last); pr.down = true; console.log(`${pr.name} is unavailable, trying the next provider`); }
+  }
+  throw new Error(`All AI providers failed. Last error: ${last}`);
 }
 
 function normTiers(q){   // every question: at least one answer per rank, and exactly one 100 (the abyss)
