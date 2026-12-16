@@ -279,7 +279,7 @@ function paintPreview(i,sw,ex){const c=document.createElement("canvas");c.width=
   cx=old;KU=oku;
   const b=document.createElement("canvas");b.width=c.width*4;b.height=c.height*4;const g=b.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(c,0,0,b.width,b.height);return b.toDataURL("image/png");}
 const SUBP0={k:"#1d1b38",y:"#ffd166",o:"#e0a030",w:"#d6f6ff",b:"#35b8ff"};
-const PAINTS=[["Crimson",0,"#ff2e4a","#b3102f","#5ff5e0"],["Sunny",3,"#ffd166","#e0a030","#ffffff"],["Lagoon",7,"#4fe0c4","#2a9f8c","#fff3a0"],["Violet",14,"#b58cf7","#7d56c9","#7af6ff"],["Golden",30,"#f3c24f","#b8862a","#ffffff"]];
+const PAINTS=[["Crimson",0,"#ff2e4a","#b3102f","#5ff5e0"],["Sunny",3,"#ffd166","#e0a030","#ffffff"],["Lagoon",7,"#4fe0c4","#2a9f8c","#fff3a0"],["Violet",14,"#b58cf7","#7d56c9","#7af6ff"],["Golden",30,"#f3c24f","#b8862a","#ffffff"],["Ember",0,"#ff7a2e","#b34a10","#ffe08a",5],["Aurora",0,"#6df0a0","#2a9f6a","#c9a7ff",10]];   // 6th item: best streak needed
 /* Everything about a player's progress lives on their account: paint, swimmer, extras, days played and daily depths.
    This device only keeps a cache, which is replaced when you sign in and wiped when you sign out. */
 const PREFK=["rvDays","rvHeat","rvPaint","rvSwim","rvEx","rvTS","rvAch","rvCam"];
@@ -359,10 +359,12 @@ function trackRun(){   // per-topic stats and achievements, both kept on the acc
   if(USER)got.forEach((id,j)=>setTimeout(()=>toast("🏆 Achievement: "+ACHS.find(t=>t[0]===id)[1]+(CREATURES[id]?" · "+CREATURES[id][2]+" will now swim by":DECOR_OF[id]?" · "+DECORS[DECOR_OF[id]].l+" will now drift by":"")),j*1200));}
 const EXTRAS=[["shades","Sunglasses",5],["crown","Crown",10],["trail","Glow trail",20]];
 const exOn=()=>{if(!USER)return[];try{return(localStorage.rvEx||"").split(",").filter(k=>EXTRAS.some(e=>e[0]===k&&daysPlayed()>=e[2]))}catch{return[]}};
-const bestStreak=()=>{try{return Math.max(+localStorage.rvBest||0,streakGet().n||0)}catch{return 0}};
 const daysGet=()=>{try{return JSON.parse(localStorage.rvDays||"[]")}catch{return []}};
-const daysPlayed=()=>Math.max(daysGet().length,bestStreak());
-const paintIdx=()=>{if(!USER)return 0;try{const i=+localStorage.rvPaint||0;return PAINTS[i]&&daysPlayed()>=PAINTS[i][1]?i:0}catch{return 0}};
+const longestRun=a=>{let b=0,r=0,l=-9;for(const d of [...new Set(a)].sort((x,y)=>x-y)){r=d-l===1?r+1:1;l=d;if(r>b)b=r;}return b;};
+const bestStreak=()=>{try{return Math.max(longestRun(daysGet()),streakGet().n||0)}catch{return 0}};   // from the days you played, so it follows your account
+const daysPlayed=()=>daysGet().length;
+const paintOK=p=>daysPlayed()>=p[1]&&bestStreak()>=(p[5]||0);
+const paintIdx=()=>{if(!USER)return 0;try{const i=+localStorage.rvPaint||0;return PAINTS[i]&&paintOK(PAINTS[i])?i:0}catch{return 0}};
 const subPal=()=>{const p=PAINTS[paintIdx()];return {...SUBP0,y:p[2],o:p[3]};};
 const FISH=["..oo....",".oooo..o","ooowooo.",".oooo..o","..oo...."],FISHP={o:"#ff9f43",w:"#fff"};
 const FISH2=["..cc....",".cccc..c","cccwccc.",".cccc..c","..cc...."],FISH2P={c:"#6fe3ff",w:"#fff"};
@@ -1908,17 +1910,25 @@ const FB_CONFIG={apiKey:"AIzaSyA8rnE1PLhDwieii41IUwUyKT_QGFMykvo",authDomain:"re
 const FBV="10.14.1";
 let FB=null, USER=null, ACCT=null;
 const dayNum=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/864e5);
+const weekNum=()=>Math.floor((dayNum()+3)/7);   // weeks start on Monday
 function streakGet(){try{return JSON.parse(localStorage.rvStreak||"{}")}catch{return {}}}
-function streakNow(){const s=streakGet();return s.day&&dayNum()-s.day<=1?s.n||0:0;}
+function streakNow(){const s=streakGet(),g=s.day?dayNum()-s.day:99;return s.day&&(g<=1||(g===2&&USER&&(s.f||0)>0))?s.n||0:0;}   // a streak freeze covers one missed day
 function subjSummary(){const ps=parseSel(lsGet("rvSubj")||"m"),n=[...ps.sel];return !n.length?"all mixed":n.length<=2?n.map(k=>SUBJECTS[k]).join(", "):n.length+" chosen";}
 function saveSubj(v){if(FB&&USER){if(ACCT)ACCT.subjects=v;try{return FB.setDoc(FB.doc(FB.db,"users",USER.uid),{subjects:v},{merge:true}).then(()=>true).catch(()=>false);}catch{return Promise.resolve(false);}}return Promise.resolve(null);}
 function recordRun(total,n){
   const s=streakGet(), d=dayNum();
   try{const dd=daysGet();if(!dd.includes(d)){dd.push(d);localStorage.rvDays=JSON.stringify(dd.slice(-400));}}catch{}
-  if(s.day!==d){s.n=(s.day&&d-s.day===1?s.n||0:0)+1;s.day=d;try{localStorage.rvStreak=JSON.stringify(s);localStorage.rvBest=Math.max(+localStorage.rvBest||0,s.n);}catch{}}
+  if(s.day!==d){const g=s.day?d-s.day:99;let keep=g===1;
+    if(g===2&&USER&&(s.f||0)>0){s.f--;keep=true;toast("Streak freeze used: your "+(s.n||0)+"-day streak is safe");}
+    s.n=(keep?s.n||0:0)+1;s.day=d;
+    if(USER&&s.n%7===0&&(s.f||0)<2){s.f=(s.f||0)+1;toast(s.n+"-day streak! You earned a streak freeze");}
+    else if([3,5,10,14,30,60,100].includes(s.n))toast(s.n+"-day streak!"+(s.n===5?" New paint: Ember":s.n===10?" New paint: Aurora":""));
+    try{localStorage.rvStreak=JSON.stringify(s);}catch{}}
   if(FB&&USER){const best=n===ROUNDS?Math.max(total,ACCT&&ACCT.best||0,store.get()):ACCT&&ACCT.best||0;
-    ACCT={...(ACCT||{}),best,streak:Math.max(s.n||0,0),day:s.day};
-    FB.setDoc(FB.doc(FB.db,"users",USER.uid),{name:USER.displayName||"",best,streak:s.n||0,day:s.day,updated:Date.now()},{merge:true}).catch(()=>{});}
+    const wn=weekNum(),wk=ACCT&&ACCT.wk&&ACCT.wk.w===wn?{w:wn,s:{...ACCT.wk.s}}:{w:wn,s:{}};   // one counted dive per day, for the leagues
+    if(n===ROUNDS)wk.s[d]=Math.max(wk.s[d]||0,total);
+    ACCT={...(ACCT||{}),best,streak:Math.max(s.n||0,0),day:s.day,wk};
+    FB.setDoc(FB.doc(FB.db,"users",USER.uid),{name:USER.displayName||"",best,streak:s.n||0,day:s.day,freezes:s.f||0,wk,updated:Date.now()},{merge:true}).catch(()=>{});}
 }
 async function loadFB(){
   if(!FB_CONFIG||FB)return FB;
@@ -1933,7 +1943,8 @@ async function loadFB(){
       try{await ensureAcct();syncRequests().then(r=>{if(r.inc.length||r.ch.length){toast(r.inc.length?"You have "+r.inc.length+" friend request"+(r.inc.length>1?"s":""):"A friend challenged you");if(document.getElementById("day"))home();}});}catch(e){console.warn(e);}
       mergePrefs(ACCT.prefs);SWIM=savedSwim();try{setLogos();}catch{}
       const mine=streakGet();  // merge: keep the better of this device and the account
-      if(ACCT.day&&ACCT.day>(mine.day||0)){try{localStorage.rvStreak=JSON.stringify({day:ACCT.day,n:ACCT.streak||0});}catch{}}
+      if(ACCT.day&&ACCT.day>(mine.day||0)){try{localStorage.rvStreak=JSON.stringify({day:ACCT.day,n:ACCT.streak||0,f:ACCT.freezes||0});}catch{}}
+      else if(ACCT.day&&ACCT.day===mine.day&&(ACCT.freezes||0)>(mine.f||0)){try{mine.f=ACCT.freezes;localStorage.rvStreak=JSON.stringify(mine);}catch{}}
       if((ACCT.best||0)>store.get())store.set(ACCT.best);
       {const lt=+lsGet("rvPileTs")||0;if(ACCT.pile&&(ACCT.pileTs||0)>lt){try{localStorage.rvPile=ACCT.pile;localStorage.rvPileTs=ACCT.pileTs;if(document.getElementById("day"))home();}catch{}}
        else if(lt>(ACCT.pileTs||0)){try{FB.setDoc(FB.doc(FB.db,"users",u.uid),{pile:localStorage.rvPile||"{}",pileTs:lt},{merge:true});}catch{}}}
@@ -2003,8 +2014,8 @@ async function friendsScreen(msg){
   ${RQ.out.length?`<div class="card"><b>Waiting for a reply</b>${RQ.out.map(x=>`<div class="row"><span>${esc(x.toName||"Someone")}</span><span class="mute">Request sent</span></div>`).join("")}</div>`:""}
   ${RQ.ch.length?`<div class="card"><b>Challenges for you</b>${RQ.ch.map(x=>`<div class="row"><span>${esc(x.fromName||"Someone")} scored ${x.score}</span><span><button class="alt chp" data-id="${esc(x.id)}" style="width:auto;padding:2px 10px;margin:0 4px">Play</button><button class="alt chx" data-id="${esc(x.id)}" style="width:auto;padding:2px 10px;margin:0">Dismiss</button></span></div>`).join("")}</div>`:""}
   ${RQ.chDone.length?`<div class="card"><b>Challenge results</b>${RQ.chDone.map(x=>`<div class="row"><span>${esc(x.toName||"Friend")}: ${x.theirScore} vs your ${x.score}</span><span><button class="alt chx" data-id="${esc(x.id)}" style="width:auto;padding:2px 10px;margin:0">OK</button></span></div>`).join("")}</div>`:""}
-  <div id="fl" class="card"><p class="mute">Loading…</p></div>${GAP}<button class="alt" id="bk">Back</button>`;
-  document.getElementById("bk").onclick=home;
+  <div id="fl" class="card"><p class="mute">Loading…</p></div><button id="lg">Leagues</button>${GAP}<button class="alt" id="bk">Back</button>`;
+  document.getElementById("bk").onclick=home;document.getElementById("lg").onclick=()=>leaguesScreen();
   const msgEl=()=>document.getElementById("msg");
   document.getElementById("fa").onclick=async()=>{msgEl().textContent="Sending…";const m=await addFriendCode(document.getElementById("fc").value);if(/^(Added|Request sent)/.test(m))friendsScreen(m);else msgEl().textContent=m;};
   app.querySelectorAll(".rqa").forEach(b=>b.onclick=async()=>{b.disabled=true;const x=RQ.inc.find(r=>r.id===b.dataset.id);try{await acceptReq(x);friendsScreen("You and "+(x.fromName||"them")+" are now friends!");}catch(e){msgEl().textContent="Couldn't accept ("+(e.code||"error")+").";}});
@@ -2021,9 +2032,50 @@ async function friendsScreen(msg){
     el.querySelectorAll("[data-rm]").forEach(b=>b.onclick=async()=>{await FB.updateDoc(FB.doc(FB.db,"users",USER.uid),{friends:FB.arrayRemove(b.dataset.rm)});ACCT.friends=ACCT.friends.filter(i=>i!==b.dataset.rm);friendsScreen();});
   }catch(e){const el=document.getElementById("fl");if(el)el.innerHTML=`<p class="mute">Couldn't load friends (${esc(e.code||"error")}).</p>`;}
 }
+/* ---------- Leagues: a private group (join by code) with a weekly table. Points = your best dive each day this week. ---------- */
+const LCH="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const weekPts=d=>d&&d.wk&&d.wk.w===weekNum()?Object.values(d.wk.s||{}).reduce((a,b)=>a+(+b||0),0):0;
+async function newLeagueCode(){for(let i=0;i<8;i++){let c="";for(let j=0;j<6;j++)c+=LCH[Math.floor(Math.random()*LCH.length)];
+  const d=await FB.getDoc(FB.doc(FB.db,"leagues",c));if(!d.exists())return c;}throw new Error("code");}
+async function leaguesScreen(msg){
+  if(!USER)return openSet();
+  fly(0);document.getElementById("scene").classList.add("home");
+  try{await ensureAcct();}catch{}
+  app.innerHTML=`<h1>Leagues</h1><div class="card"><p class="mute">A league is a private group with a table that resets every Monday. You score your best full dive of each day, so one good dive a day is enough. Share the league code with friends so they can join.</p></div>
+  <div class="card"><label>Start a league<input id="ln" maxlength="24" autocomplete="off" placeholder="League name"></label><button id="lc">Create</button></div>
+  <div class="card"><label>Join with a code<input id="lj" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC123"></label><button id="ljb">Join</button><p id="lm" role="status">${esc(msg||"")}</p></div>
+  <div id="ll"></div>${GAP}<button class="alt" id="bk">Back</button>`;
+  document.getElementById("bk").onclick=()=>friendsScreen();
+  const lm=()=>document.getElementById("lm");
+  document.getElementById("lc").onclick=async()=>{const name=document.getElementById("ln").value.trim().slice(0,24);if(!name){lm().textContent="Give your league a name first.";return;}
+    if(((ACCT&&ACCT.leagues)||[]).length>=5){lm().textContent="You can be in up to 5 leagues.";return;}
+    lm().textContent="Creating…";
+    try{const code=await newLeagueCode();await FB.setDoc(FB.doc(FB.db,"leagues",code),{name,owner:USER.uid,members:[USER.uid],ts:Date.now()});
+      await FB.updateDoc(FB.doc(FB.db,"users",USER.uid),{leagues:FB.arrayUnion(code)});ACCT.leagues=[...(ACCT.leagues||[]),code];leaguesScreen("League created. Share the code "+code+".");}
+    catch(e){lm().textContent="Couldn't create it ("+(e.code||"error")+"). Have the new rules been added in Firebase?";}};
+  document.getElementById("ljb").onclick=async()=>{const code=document.getElementById("lj").value.trim().toUpperCase();if(code.length!==6){lm().textContent="League codes have 6 characters.";return;}
+    if((ACCT.leagues||[]).includes(code)){lm().textContent="You're already in that league.";return;}
+    if((ACCT.leagues||[]).length>=5){lm().textContent="You can be in up to 5 leagues.";return;}
+    lm().textContent="Joining…";
+    try{const d=await FB.getDoc(FB.doc(FB.db,"leagues",code));if(!d.exists()){lm().textContent="No league with that code.";return;}
+      if((d.data().members||[]).length>=30){lm().textContent="That league is full.";return;}
+      await FB.updateDoc(FB.doc(FB.db,"leagues",code),{members:FB.arrayUnion(USER.uid)});
+      await FB.updateDoc(FB.doc(FB.db,"users",USER.uid),{leagues:FB.arrayUnion(code)});ACCT.leagues=[...(ACCT.leagues||[]),code];leaguesScreen("You joined "+d.data().name+"!");}
+    catch(e){lm().textContent="Couldn't join ("+(e.code||"error")+").";}};
+  const el=document.getElementById("ll");
+  try{
+    const codes=(ACCT&&ACCT.leagues)||[];
+    const ls=(await Promise.all(codes.map(c=>FB.getDoc(FB.doc(FB.db,"leagues",c)).then(d=>d.exists()?{c,...d.data()}:null)))).filter(Boolean);
+    const users={};await Promise.all([...new Set(ls.flatMap(l=>l.members||[]))].map(id=>id===USER.uid?(users[id]=ACCT):FB.getDoc(FB.doc(FB.db,"users",id)).then(d=>{users[id]=d.exists()?d.data():null;})));
+    el.innerHTML=ls.length?ls.map(l=>{const rows=(l.members||[]).map(id=>({id,n:id===USER.uid?"You":(users[id]&&users[id].name)||"Player",p:weekPts(users[id])})).sort((a,b)=>b.p-a.p);
+      return `<div class="card"><div class="row"><b>${esc(l.name)}</b><span class="mute">Code ${esc(l.c)}</span></div>${rows.map((r,i)=>`<div class="row"><span>${i+1}. ${esc(r.n)}</span><span>${r.p} pts</span></div>`).join("")}<p class="mute">Resets on Monday. <button class="alt lv" data-c="${esc(l.c)}" style="width:auto;padding:2px 10px;margin:0 0 0 6px;font-size:.85rem">Leave</button></p></div>`;}).join(""):`<p class="mute">You aren't in a league yet.</p>`;
+    el.querySelectorAll(".lv").forEach(b=>b.onclick=async()=>{b.disabled=true;const c=b.dataset.c;try{await FB.updateDoc(FB.doc(FB.db,"leagues",c),{members:FB.arrayRemove(USER.uid)});}catch{}
+      try{await FB.updateDoc(FB.doc(FB.db,"users",USER.uid),{leagues:FB.arrayRemove(c)});ACCT.leagues=(ACCT.leagues||[]).filter(x=>x!==c);}catch{}leaguesScreen("You left the league.");});
+  }catch(e){el.innerHTML=`<p class="mute">Couldn't load your leagues (${esc(e.code||"error")}).</p>`;}
+}
 function acctUI(){
   const el=document.getElementById("acct"); if(!el)return;
-  const st=streakNow(), streak=st?`<div>🔥 ${st}-day streak</div>`:"";
+  const st=streakNow(), fz=USER?(streakGet().f||0):0, streak=st?`<div>🔥 ${st}-day streak${fz?` · ${fz} streak freeze${fz>1?"s":""}`:""}</div>`:"";
   if(!FB_CONFIG){el.innerHTML=streak?`<div class="card">${streak}</div>`:"";return;}
   if(USER){el.innerHTML=`<div class="card"><div class="row"><b>${esc((USER.displayName||"Signed in").split(" ")[0])}</b><span>Best ${store.get()} / 700</span></div>${streak}<button id="fr">Friends${REQN?" ("+REQN+")":""}</button><button class="alt" id="so">Sign out</button></div>`;
     document.getElementById("fr").onclick=()=>friendsScreen();
@@ -2081,7 +2133,7 @@ function fillSet(){
   <div class="mute" style="margin-top:14px">Swimmer</div>${USER?"":`<p class="mute" style="margin:.3em 0">Sign in to unlock the Krill and the Submarine.</p>`}
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${[["shrimp","Shrimp"],["krill","Krill"],["sub","Submarine"]].filter(x=>USER||x[0]==="shrimp").map(([k,n])=>`<button class="alt swcard" data-k="${k}" style="text-align:center;padding:8px;${SWIM===k?"outline:3px solid #fff;":""}"><img alt="" src="${paintPreview(paintIdx(),k)}" style="width:100%;image-rendering:pixelated"><br><b>${n}</b><br><span style="font-size:.8rem">${SWIM===k?"✓ Selected":"Tap to use"}</span></button>`).join("")}</div>
   ${USER?"":`<p class="mute" style="margin:.3em 0">Paints, extras and your calendar colours are saved to your account. Sign in to unlock them.</p>`}<div class="mute" style="margin-top:14px">Paint · unlocked by days played (you have played ${daysPlayed()})</div>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${PAINTS.map((p,i)=>{const ok=daysPlayed()>=p[1],on=paintIdx()===i;return `<button class="alt pcard" data-i="${i}" ${ok?"":"disabled"} style="text-align:center;padding:8px;${on?"outline:3px solid #fff;":""}"><img alt="" src="${paintPreview(i)}" style="width:100%;image-rendering:pixelated;${ok?"":"opacity:.3;filter:grayscale(.6)"}"><br><b>${p[0]}</b><br><span style="font-size:.8rem">${on?"✓ Selected":ok?"Tap to use":p[1]-daysPlayed()+" more day"+(p[1]-daysPlayed()>1?"s":"")+" · unlocks at "+p[1]+" days"}</span></button>`;}).join("")}</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${PAINTS.map((p,i)=>{const ok=paintOK(p),on=paintIdx()===i;return `<button class="alt pcard" data-i="${i}" ${ok?"":"disabled"} style="text-align:center;padding:8px;${on?"outline:3px solid #fff;":""}"><img alt="" src="${paintPreview(i)}" style="width:100%;image-rendering:pixelated;${ok?"":"opacity:.3;filter:grayscale(.6)"}"><br><b>${p[0]}</b><br><span style="font-size:.8rem">${on?"✓ Selected":ok?"Tap to use":p[5]?"Dive "+p[5]+" days in a row to unlock":p[1]-daysPlayed()+" more day"+(p[1]-daysPlayed()>1?"s":"")+" · unlocks at "+p[1]+" days"}</span></button>`;}).join("")}</div>
   <div class="mute" style="margin-top:14px">Shrimp extras · unlocked by days played (tap to switch on or off)</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">${EXTRAS.map(([k,n,d])=>{const ok=daysPlayed()>=d,on=exOn().includes(k);return `<button class="alt excard" data-k="${k}" ${ok?"":"disabled"} style="text-align:center;padding:8px;${on?"outline:3px solid #fff;":""}"><img alt="" src="${paintPreview(paintIdx(),"shrimp",[k])}" style="width:100%;image-rendering:pixelated;${ok?"":"opacity:.3;filter:grayscale(.6)"}"><br><b>${n}</b><br><span style="font-size:.8rem">${on?"✓ On":ok?"Tap to wear":d-daysPlayed()+" more day"+(d-daysPlayed()>1?"s":"")+" · unlocks at "+d+" days"}</span></button>`;}).join("")}</div>
   <div class="mute" style="margin-top:14px">Offline play</div>
