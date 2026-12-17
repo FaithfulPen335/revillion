@@ -131,3 +131,8 @@
   Add: Intersection, Set intersection, Intersection symbol
 - **REJECT** · Economics (OCR) · "Name any economic indicator or measure" → **global happiness index** (reported 1x)  
   The Global Happiness Index is not a recognised standard economic indicator within the OCR GCSE Economics specification, which focuses on measures such as GDP, CPI, and unemployment.
+
+## 2026-12-17
+
+- **REJECT** · Further Maths (AQA) · "Name any type of equation or inequality" → **cauchy-schwarz bunjakowski** (reported 1x)  
+  The Cauchy-Schwarz (Bunyakovsky) inequality is an advanced mathematical theorem well beyond the AQA Level 2 Certificate in Further Mathematics specification, and is not a standard type of equation or inequality covered at this level.

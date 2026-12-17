@@ -533,5 +533,15 @@
   "verdict": "reject",
   "reason": "The Global Happiness Index is not a recognised standard economic indicator within the OCR GCSE Economics specification, which focuses on measures such as GDP, CPI, and unemployment.",
   "names": []
+ },
+ {
+  "d": "2026-12-17",
+  "subject": "Further Maths (AQA)",
+  "q": "Name any type of equation or inequality",
+  "a": "cauchy-schwarz bunjakowski",
+  "count": 1,
+  "verdict": "reject",
+  "reason": "The Cauchy-Schwarz (Bunyakovsky) inequality is an advanced mathematical theorem well beyond the AQA Level 2 Certificate in Further Mathematics specification, and is not a standard type of equation or inequality covered at this level.",
+  "names": []
  }
 ]
