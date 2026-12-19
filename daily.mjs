@@ -279,6 +279,19 @@ for (let i = 0; i < subjects.length; i += BATCH) {
     await sleep(3000);   // be gentle with the rate limit
   }
 }
+// Reserve pool: a subject the AI could not cover tonight takes the next unused question from backup.json (hand-written, so the daily dive never goes stale)
+if (existsSync("backup.json")) {
+  try {
+    const pool = JSON.parse(readFileSync("backup.json", "utf8"));
+    for (const subject of subjects) {
+      if (all.some((q) => q.t === subject)) continue;
+      const q = pool.find((x) => x.t === subject && !used.has(canon(x.p)) && (SPEC[subject] || []).includes(x.tp) && Array.isArray(x.a) && x.a.length >= 15);
+      if (!q) { console.log(`${subject}: no backup question left`); continue; }
+      normTiers(q); used.add(canon(q.p)); all.push(q); used_by["Backup"] = (used_by["Backup"] || 0) + 1;
+      console.log(`${subject}: used a backup question`);
+    }
+  } catch (e) { console.log("backup.json unreadable: " + e.message); }
+}
 const covered = new Set(all.map((q) => q.t)).size;
 if (covered < 1) throw new Error("No subject produced questions, keeping yesterday's file");   // a smaller set is fine: the game tops up from its built-in questions
 
