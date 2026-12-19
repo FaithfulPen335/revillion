@@ -118,17 +118,21 @@ const SPEC = {
  ]
 };
 const PER = 1;   // new questions per subject, every night (11 subjects = 11 a day)
-const promptFor = (subject, extra = "") => `Today is ${date}. Write ${PER} NEW revision question${PER > 1 ? "s" : ""} for UK GCSE students for the subject "${subject}", following the named exam board specification.
+// One request covers several subjects at once, so a whole night needs about 3-6 AI requests instead of 11-22 (the free daily limits are small).
+const BATCH = 4;
+const promptMany = (subs, dups = []) => `Today is ${date}. For EACH of the ${subs.length} subjects below write ${PER} NEW revision question${PER > 1 ? "s" : ""} for UK GCSE students, following the named exam board specification.
 Questions may go beyond the specification, but must never conflict with it: use the board's terminology and mark-scheme wording, and leave out any answer you are not sure is correct.
-Do NOT repeat or closely reword any of these existing questions: ${history.filter((h) => h.t === subject).slice(-60).map((h) => h.p).join(" | ") || "(none)"}${extra}
-Pick ONE topic from exactly this list and stay strictly inside it: ${(SPEC[subject]||[]).join(" | ")}. Do not write about any other topic of the subject, even if it is on the real specification (for example, no questions about topics that are not in the list above). Choose the one students find hardest, and vary it from day to day. The question must be VERY open-ended, in the style "Name any ...",
-with dozens of possible correct answers (for example "Name any organ in the human body"). Never ask something with fewer than 20 valid answers.
-For each: t = "${subject}" exactly; tp = the chosen topic from the list, copied exactly; p = the question;
+Each question must be VERY open-ended, in the style "Name any ...", with dozens of possible correct answers (for example "Name any organ in the human body"). Never ask something with fewer than 20 valid answers. Choose the topic students find hardest, and vary it from day to day.
+For each question: t = the subject name exactly as written; tp = the chosen topic copied exactly from that subject's topic list; p = the question;
 a = as many correct answers as you can, at least 20. names[0] is the display name, followed by
 synonyms, abbreviations, plurals and British and American spellings. Only include answers that are definitely correct.
 pts is 20, 40, 60, 80 or 100, higher for answers students are less likely to think of.
-Reply with JSON only, in exactly this shape:
-{"questions":[{"t":"${subject}","tp":"Topic from the list","p":"Name any ...","a":[{"names":["Display name","synonym"],"pts":20}]}]}`;
+${subs.map((subject) => `
+SUBJECT "${subject}"
+ Topic list (pick ONE, stay strictly inside it, never any other topic of the subject): ${(SPEC[subject] || []).join(" | ")}
+ Do NOT repeat or closely reword any of these existing questions: ${history.filter((h) => h.t === subject).slice(-25).map((h) => h.p).join(" | ") || "(none)"}${dups.length ? " | " + dups.join(" | ") : ""}`).join("\n")}
+Reply with JSON only, in exactly this shape, with ${subs.length * PER} question${subs.length * PER > 1 ? "s" : ""} in total:
+{"questions":[{"t":"Subject name","tp":"Topic from the list","p":"Name any ...","a":[{"names":["Display name","synonym"],"pts":20}]}]}`;
 
 const models = ["gemini-3.5-flash", "gemini-2.5-flash", "gemini-2.5-flash-lite"];   // the later ones are fallbacks
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -246,28 +250,34 @@ function normTiers(q){   // every question: at least one answer per rank, and ex
 }
 
 const all = [];
-for (const subject of subjects) {
-  try {
-    let good = [];
-    for (let tryN = 0; tryN < 2 && !good.length; tryN++) {
-      const text = await ask(promptFor(subject, tryN ? " | " + [...good, ...(globalThis.lastDup || [])].join(" | ") : ""));
+const dupsSeen = [];
+for (let i = 0; i < subjects.length; i += BATCH) {
+  let todo = subjects.slice(i, i + BATCH);
+  for (let tryN = 0; tryN < 2 && todo.length; tryN++) {   // the second pass only asks for the subjects still missing
+    try {
+      const text = await ask(promptMany(todo, tryN ? dupsSeen : []));
       const json = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
-      const cand = JSON.parse(json).questions
-        .filter((q) => q.p && Array.isArray(q.a) && q.a.length >= 15 && q.a.every((a) => a.names && a.names.length))
-        .map((q) => ({ ...q, t: subject, tp: (SPEC[subject] || []).find((x) => canon(x) === canon(q.tp || "")) }))
-        .filter((q) => !SPEC[subject] || q.tp);   // off-topic questions are dropped
-      globalThis.lastDup = cand.filter((q) => used.has(canon(q.p))).map((q) => q.p);
-      good = cand.filter((q) => !used.has(canon(q.p))).slice(0, PER);
-      if (!good.length) console.log(`${subject}: only repeats, retrying`);
+      const got = JSON.parse(json).questions || [];
+      for (const subject of [...todo]) {
+        const cand = got
+          .filter((q) => canon(q.t || "") === canon(subject) && q.p && Array.isArray(q.a) && q.a.length >= 15 && q.a.every((a) => a.names && a.names.length))
+          .map((q) => ({ ...q, t: subject, tp: (SPEC[subject] || []).find((x) => canon(x) === canon(q.tp || "")) }))
+          .filter((q) => !SPEC[subject] || q.tp);   // off-topic questions are dropped
+        dupsSeen.push(...cand.filter((q) => used.has(canon(q.p))).map((q) => q.p));
+        const good = cand.filter((q) => !used.has(canon(q.p))).slice(0, PER);
+        if (!good.length) { console.log(`${subject}: nothing usable${cand.length ? " (only repeats)" : ""}`); continue; }
+        good.forEach(normTiers);
+        good.forEach((q) => used.add(canon(q.p)));
+        all.push(...good);
+        todo = todo.filter((x) => x !== subject);
+        console.log(`${subject}: ${good.length} usable questions`);
+      }
+    } catch (e) {
+      console.log(`${todo.join(", ")}: skipped (${e.message})`);
+      break;   // every provider is busy: do not burn more requests on this group
     }
-    good.forEach(normTiers);
-    good.forEach((q) => used.add(canon(q.p)));
-    console.log(`${subject}: ${good.length} usable questions`);
-    all.push(...good);
-  } catch (e) {
-    console.log(`${subject}: skipped (${e.message})`);
+    await sleep(3000);   // be gentle with the rate limit
   }
-  await sleep(4000);   // be gentle with the rate limit
 }
 const covered = new Set(all.map((q) => q.t)).size;
 if (covered < 1) throw new Error("No subject produced questions, keeping yesterday's file");   // a smaller set is fine: the game tops up from its built-in questions
