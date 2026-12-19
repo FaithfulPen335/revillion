@@ -12,6 +12,10 @@ const groqKey = process.env.GROQ_API_KEY;   // optional second provider, used wh
 const ghToken = process.env.GITHUB_TOKEN;   // GitHub Models: free, uses the workflow's built-in token
 if (!key && !groqKey && !ghToken) throw new Error("No AI key is set (GEMINI_API_KEY, GROQ_API_KEY or GITHUB_TOKEN)");
 const date = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/London" });
+// Several scheduled attempts a day: if today's file is already complete, there is nothing to do (a manual run, FORCE=1, still redoes it)
+if (!process.env.FORCE && existsSync("daily.json")) {
+  try { const d = JSON.parse(readFileSync("daily.json", "utf8")); if (d.date === date && (d.questions || []).length >= 8) { console.log(`Today's questions (${d.questions.length}) are already saved, nothing to do`); process.exit(0); } } catch {}
+}
 
 const str = { type: "string" };
 const obj = (properties) => ({ type: "object", properties, required: Object.keys(properties) });

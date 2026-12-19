@@ -46,7 +46,7 @@ if (key) for (const model of ["gemini-3.5-flash", "gemini-2.5-flash"]) {
 }
 if (!text && ghToken) text = await chat("https://models.github.ai/inference/chat/completions", ghToken, ["openai/gpt-4.1-mini", "openai/gpt-4o-mini"]);
 if (!text && groqKey) text = await chat("https://api.groq.com/openai/v1/chat/completions", groqKey, ["llama-3.3-70b-versatile"]);
-if (!text) throw new Error("All AI providers failed");
+if (!text) { console.log("All AI providers failed this time; the reports stay unreviewed and the next run tries again"); process.exit(0); }
 text = text.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
 const vs = JSON.parse(text).verdicts || [];
 const date = new Date().toISOString().slice(0, 10);
