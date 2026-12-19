@@ -220,11 +220,12 @@ const providers = [
   ["GitHub Models", !!ghToken, askGitHub],
   ["Groq", !!groqKey, askGroq],
 ].filter((x) => x[1]).map(([name, , fn]) => ({ name, fn, down: false }));
+const used_by = {};   // which provider answered how many requests, saved into daily.json so a bad night can be diagnosed
 async function ask(input) {
   let last = "";
   for (const pr of providers) {
     if (pr.down) continue;
-    try { return await pr.fn(input); }
+    try { const out = await pr.fn(input); used_by[pr.name] = (used_by[pr.name] || 0) + 1; return out; }
     catch (e) { last = e.message; console.log(last); pr.down = true; console.log(`${pr.name} is unavailable, trying the next provider`); }
   }
   throw new Error(`All AI providers failed. Last error: ${last}`);
@@ -268,5 +269,5 @@ const covered = new Set(all.map((q) => q.t)).size;
 if (covered < 1) throw new Error("No subject produced questions, keeping yesterday's file");   // a smaller set is fine: the game tops up from its built-in questions
 
 writeFileSync("daily-history.json", JSON.stringify([...history, ...all.map((q) => ({ d: date, t: q.t, p: q.p }))].slice(-2000)));
-writeFileSync("daily.json", JSON.stringify({ date, questions: all }));
-console.log(`Saved ${all.length} questions across ${covered} subjects for ${date}`);
+writeFileSync("daily.json", JSON.stringify({ date, via: used_by, skipped: subjects.length - covered, questions: all }));
+console.log(`Saved ${all.length} questions across ${covered} subjects for ${date}. Providers used: ${JSON.stringify(used_by)}`);
